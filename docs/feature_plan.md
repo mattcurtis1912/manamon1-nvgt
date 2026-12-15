@@ -1,0 +1,58 @@
+# Manamon 1 NVGT port: feature plan
+
+Goal: the original Manamon 1 (story, inventory and everything else unchanged), with fewer bugs,
+custom server support, and the quality-of-life features of the Manamon 2 NVGT port.
+
+## Done
+- Decompiled the original game and runs it under NVGT; demo/registration removed
+- Own save folder (%APPDATA%/Manamon 1 NVGT); original saves untouched
+- Screen reader by default, "not recommended" warning removed; SAPI 5 through native/m1sapi
+- BGT data formats (sound pack, room maps, tamer data) converted or read natively
+
+## From the Manamon 2 port (changelog in C:\Program Files\Manamon 2\changelog.txt)
+Saves
+- [ ] Three independent save slots: New Game picks a slot, Load Game lists occupied slots
+- [ ] Delete a slot from Load Game (Delete key, confirmation; No selected by default)
+- [ ] Backups / restore points
+
+Menus
+- [ ] Type letters to jump to a menu item; Alt+letter shortcuts
+- [ ] Ctrl+Up/Down jumps 20 items (option: 20/40/60/80)
+- [ ] Focus returns to the chosen item when a menu reopens
+- [ ] Menus announce their purpose and title
+- [ ] New menu sounds (option to use the legacy sounds)
+- [ ] Number fields start with the current value selected
+
+Gameplay options
+- [ ] Automatic puzzle solving (ask the user exactly how it behaves in the M2 port)
+- [ ] Escape in the main battle menu does not cost a turn (option to restore)
+- [ ] Obtain perfect Manamon option (off by default)
+- [ ] Choose opening Manamon order for multi-battler battles
+- [ ] See all hidden items (Advanced menu)
+- [ ] Pocket Copter usable indoors (with the same restrictions as M2)
+- [ ] Complete trade-only Manapedia entries
+- [ ] Press N on an item for its description (bag, shop)
+- [ ] Realistic item names (optional; check whether wanted for M1)
+
+Audio and speech
+- [ ] Page Up/Down music volume; Ctrl = ambience, Shift = master
+- [ ] Optional HRTF world audio, with "behind pitch decrease" option
+- [ ] Storyline text auto-scroll with NVDA/ZDSR
+- [ ] ZDSR support
+
+Advanced (F1) menu
+- [ ] Obtain Manamon, set walking speed, coin-sized copter, edit levels/abilities, manage inventory
+
+Languages
+- [ ] Spanish (and possibly Romanian) translations (only if M1 text is available)
+
+## Custom server (based on E:\PlayPalace11\server)
+- [ ] Decentralised: anyone hosts; in-game server list with Add server (name, host, port)
+- [ ] Roles: owner, admin, user; self sign-up with optional manual approval
+- [ ] Unknown gifts served by the server (original: vgstorm.com/manamon/gifts/current.mgft)
+- [ ] Online battles and trades
+- [ ] Later: co-op help requests that reuse the story's partner system
+
+## Known issues to watch
+- "Load complete" voice loses its first word on every launch (M2 port fixed "truncated sounds"
+  in 1.3.7.8); temporary logging is in src/patches.json (DEBUG entries; remove when fixed)
