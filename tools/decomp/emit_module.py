@@ -25,6 +25,14 @@ class ModuleEmitter:
             ir.API_METHODS.update({k: tuple(v) for k, v in api.get('methods', {}).items()})
             ir.RENAME.update(api.get('globals', {}))
             ir.API_FUNCS.update(api.get('functions', {}))
+        self.overrides = {}
+        op = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'overrides.as')
+        if os.path.exists(op):
+            import re as _re
+            parts = _re.split(r'^// override: *(\S+) *$', open(op, encoding='utf-8').read(), flags=_re.M)
+            for k in range(1, len(parts), 2):
+                self.overrides[parts[k]] = parts[k + 1].strip()
+        self.used_overrides = set()
         ir.ENUM_VALUES = {ir.rn(e.name): {v: ir.rn(n) for n, v in e.enum_values} for e in m['enums']}
         self.out = []
         self.stats = {'functions': 0, 'problems': 0, 'exceptions': 0}
@@ -159,6 +167,13 @@ class ModuleEmitter:
             for f in methods_by_class.get(c.name, []):
                 if id(f) in ctor_ids:
                     continue
+                okey = '%s::%s' % (c.name, f.name)
+                if okey in self.overrides:
+                    self.w('\t// OVERRIDDEN (src/overrides.as)')
+                    self.w('\n'.join('\t' + l for l in self.overrides[okey].split('\n')))
+                    self.used_overrides.add(okey)
+                    self.w()
+                    continue
                 txt = self.decompile(f, indent=1)
                 if f.private:
                     txt = txt.replace('\t' + signature(mod, f, None, ['p%d' % i for i in range(len(f.params))]),
@@ -175,13 +190,27 @@ class ModuleEmitter:
         for f in m['global_functions']:
             if f.bytecode is None or id(f) in factories:
                 continue
+            if str(f.name) in self.overrides:
+                self.w('// OVERRIDDEN (src/overrides.as)')
+                self.w(self.overrides[str(f.name)])
+                self.used_overrides.add(str(f.name))
+                self.w()
+                continue
             self.w(self.decompile(f))
             self.w()
+        unused = set(self.overrides) - self.used_overrides
+        if unused:
+            print('WARNING: unused overrides', sorted(unused))
         return '\n'.join(self.out)
 
     def emit_global(self, nm0, ns, dt, init):
         mod = self.mod
         nm = ir.rn(nm0)
+        if '@' + nm0 in self.overrides:
+            self.w('// OVERRIDDEN (src/overrides.as)')
+            self.w(self.overrides['@' + nm0])
+            self.used_overrides.add('@' + nm0)
+            return
         t = mod.type_name(dt)
         if t.endswith('&'):
             t = t[:-1]

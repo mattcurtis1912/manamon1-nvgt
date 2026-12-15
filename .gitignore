@@ -5,3 +5,4 @@ ref/
 __pycache__/
 *.pyc
 game/
+backup_original_saves/

@@ -212,6 +212,10 @@ class FunctionDecompiler:
             lines.append(pad + '// DECOMP: ' + p)
         lines.append(pad + signature(mod, f, name, self.param_names))
         lines.append(pad + '{')
+        import os as _os
+        if _os.environ.get('M1_TRACE') and name is None or (_os.environ.get('M1_TRACE') and not str(name).startswith('~')):
+            owner = (f.objtype.name + '::') if f.objtype is not None else ''
+            lines.append(pad + '	m1_trace("%s%s");' % (owner, f.name))
         for typ, nm in self.decls:
             init = ''
             lines.append(pad + '\t%s %s;' % (typ, nm))

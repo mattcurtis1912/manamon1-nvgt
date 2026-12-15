@@ -6363,7 +6363,7 @@ class manhole : connection
 
 class tts_voice_manager
 {
-	tts_voice sapi_voice;
+	m1_tts_voice sapi_voice;
 	int volume;
 	int rate;
 	int pitch;
@@ -54084,7 +54084,9 @@ sound_effect se = sound_effect();
 sound@ current_sound = music;
 character@ current;
 map@ initial_map;
-string save_directory = get_DIRECTORY_APPDATA() + "\\Vgstorm.com\\Manamon/";
+// OVERRIDDEN (src/overrides.as)
+// The port keeps its own save folder so it never touches an original Manamon 1 installation.
+string save_directory = get_DIRECTORY_APPDATA() + "/Manamon 1 NVGT/";
 battle@ fight;
 array<collect@>@ menu_focus_item_list = null;
 shop@ menu_focus_shop;
@@ -54554,66 +54556,10 @@ string obtain_computer_id()
 	return generate_computer_id("originalmanamon10", false);
 }
 
+// OVERRIDDEN (src/overrides.as)
+// Beta-period bulletin check against vgstorm.com; it quit the game when offline.
 void handle_beta_registration()
 {
-	string v2;
-	bool v6;
-	string v9_0;
-	string v9_1;
-	if (connect_to_vgstorm)
-	{
-		v2 = url_get("http://www.vgstorm.com/playmmn.txt");
-		if (string_left(v2, 2) != "no")
-		{
-			if (string_left(v2, 3) != "yes")
-			{
-				speak("Unable to connect to the internet. The beta version of Manamon needs to be able to connect to the internet upon startup for beta bulletin messages and other various reasons.", true, true, false);
-				exit();
-			}
-			else
-			{
-				v9_0 = string_trim_left(v2, 3);
-				if (v9_0 != "")
-				{
-					speak(v9_0, true, true, true);
-				}
-			}
-		}
-		else
-		{
-			speak(string_trim_left(v2, 2), true, true, false);
-			exit();
-		}
-	}
-	if (varify_key(key))
-	{
-		return;
-	}
-	if (question("Registration", "Do you have a key and would like to register Manamon Beta?") == 2)
-	{
-		clipboard_copy_text(obtain_computer_id());
-		alert("Registration", "Your computer id was copied to your clipboard.");
-		exit();
-	}
-	v9_1 = input_box("Registration", "Please enter the key given to you by the developer.");
-	if (v9_1 == "")
-	{
-		v6 = get_last_error() == -12;
-	}
-	else
-	{
-		v6 = false;
-	}
-	if (v6)
-	{
-		exit();
-	}
-	if (!varify_key(v9_1))
-	{
-		alert("Error!", "Invalid key!");
-		exit();
-	}
-	key = v9_1;
 }
 
 void load_beta_registration()
@@ -55569,129 +55515,28 @@ string get_immunity_list(int p0)
 	return "";
 }
 
+// OVERRIDDEN (src/overrides.as)
+// Settings ("registry") also live in the port's own folder.
 void setup_registry()
 {
-	if (reg.setup("VGStorm", game_name, false))
+	if (reg.setup("Manamon 1 NVGT", game_name, false))
 	{
 		return;
 	}
-	alert("Error!", "Error creating the registry. " + get_last_error_text());
+	alert("Error!", "Error creating the settings store. " + get_last_error_text());
 }
 
-// DECOMP: goto B226
+// OVERRIDDEN (src/overrides.as)
 bool register_software()
 {
-	bool v1;
-	string v7;
-	string v10;
-	while (true)
-	{
-		v1 = false;
-		speak("Please enter the name you registered with.", false, true, true);
-		v7 = input_box("Name", "Please enter the name you registered with.");
-		if (v7 != "")
-		{
-			while (true)
-			{
-				speak("Please enter the registration key you received after purchasing the game.", false, true, true);
-				v10 = input_box("Key", "Please enter the registration key given to you when you purchased the game.");
-				if (v10 != "")
-				{
-					/* goto B226 */
-				}
-				if (get_last_error() == -12)
-				{
-					speak("cancelled.", true, true, false);
-					return false;
-				}
-				speak("This box cannot be left empty.", true, true, true);
-			}
-			if (v1)
-			{
-				break;
-			}
-		}
-		else
-		{
-			if (get_last_error() == -12)
-			{
-				speak("cancelled.", true, true, false);
-				return false;
-			}
-			speak("This box cannot be left empty.", true, true, true);
-		}
-	}
-	return false;
+	return true;
 }
 
+// OVERRIDDEN (src/overrides.as)
+// The free, unlocked edition: every player is registered.
 bool is_registered(bool p0 = true)
 {
-	bool v2;
-	bool v3_0;
-	bool v3_1;
-	if (p0)
-	{
-		v3_0 = reg.exists("bl01");
-	}
-	else
-	{
-		v3_0 = false;
-	}
-	if (!v3_0)
-	{
-		if (registry_username != "")
-		{
-			v3_1 = registry_key != "";
-		}
-		else
-		{
-			v3_1 = false;
-		}
-		if (!v3_1)
-		{
-			if (reg.exists("registry_username"))
-			{
-				if (reg.exists("registry_key"))
-				{
-					registry_username = reg.read_string("registry_username");
-					registry_key = reg.read_string("registry_key");
-					if (registry_username != "")
-					{
-						v2 = registry_key == "";
-					}
-					else
-					{
-						v2 = true;
-					}
-					if (!v2)
-					{
-						if (get_key(registry_username) != registry_key)
-						{
-							return false;
-						}
-						if (!is_blocked_key(registry_username, registry_key))
-						{
-							return true;
-						}
-						return false;
-					}
-					return false;
-				}
-				return false;
-			}
-			return false;
-		}
-		if (get_key(registry_username) != registry_key)
-		{
-			return false;
-		}
-		if (!is_blocked_key(registry_username, registry_key))
-		{
-			return true;
-		}
-		return false;
-	}
-	return false;
+	return true;
 }
 
 string get_key(string p0)
@@ -58419,88 +58264,17 @@ int check_reg_remote(int p0 = 5, int&out p1 = void)
 	return 3;
 }
 
+// OVERRIDDEN (src/overrides.as)
+// The original validated the registration key with vgstorm.com before online play.
 bool common_validator(int p0 = 5, bool p1 = true, string p2 = "", bool p3 = false, bool p4 = false)
 {
-	int v1;
-	int v2;
-	int v3;
-	int v4;
-	string v5;
-	bool v12;
-	v4 = check_reg_remote(p0, v2);
-	v1 = v2;
-	v3 = v4;
-	if (v3 != 3)
-	{
-		if (v3 != 4)
-		{
-			if (v3 != 2)
-			{
-				if (v1 <= 10)
-				{
-					if (p3)
-					{
-						v12 = v1 == 10;
-					}
-					else
-					{
-						v12 = false;
-					}
-					if (v12)
-					{
-						speak("Your running the latest version.", true, true, false);
-					}
-					if (v3 != 1)
-					{
-						if (v3 == 0)
-						{
-							return true;
-						}
-						speak("Unhandled error.", true, true, false);
-						return false;
-					}
-					if (!p4)
-					{
-						speak("Your not registered, you can't access this.", true, true, false);
-					}
-					return false;
-				}
-				if (p2 == "")
-				{
-					p2 = "Your version of Manamon is out of date. In order to use any online functionality, you must be using the latest version. Download it from V G Storm.com.";
-				}
-				speak(p2, true, true, true);
-				if (multiple_choice("Copy download link to clipboard?", "Yes[nc]No", "question", false, true, true) == 1)
-				{
-					clipboard_copy_text("http://www.vgstorm.com/manamon/manamon_installer.exe");
-				}
-				return false;
-			}
-			speak("Your access has been blocked due to probable piracy. Better luck next time, matey. If you think you've received this message in error, we'll be glad to look into it if you let us know.", true, true, false);
-			reg.write_string("bl01", "bl01");
-			if (game_loaded)
-			{
-				exit_game();
-			}
-			return false;
-		}
-		speak("An unknown error has occurred.", true, true, false);
-		return p1;
-	}
-	v5 = "Unable to setup your wireless connection";
-	if (p1)
-	{
-		v5 += ", but you may still be able to use this feature.";
-	}
-	speak(v5, true, true, false);
-	return p1;
+	return true;
 }
 
+// OVERRIDDEN (src/overrides.as)
+// The original asked vgstorm.com for updates. Updates will come from the community server later.
 void check_for_updates(bool p0 = true)
 {
-	speak("Checking for updates", false, true, true);
-	common_validator(5, true, "Your version is out of date", p0, true);
-	wait_for_voice(false);
 }
 
 dictionary@ serialize_all()
@@ -69429,24 +69203,15 @@ string get_wall_sonar_path()
 	return "old_sonar";
 }
 
+// OVERRIDDEN (src/overrides.as)
+// Used to quit when a demo player went past the demo area. No demo any more.
 void terminate_demo()
 {
-	speak_voice_message("forbidden_area");
-	exit_game();
 }
 
+// OVERRIDDEN (src/overrides.as)
 void end_demo()
 {
-	audio.fade(music, int(music.get_volume()), -60, 1000);
-	audio.fade(main_ambience, int(main_ambience.get_volume()), -60, 1000);
-	rest(50);
-	speak_voice_message("end_demo");
-	while (!audio.all_concluded())
-	{
-		waiting(true, true);
-	}
-	play_map_music();
-	play_map_ambience();
 }
 
 string get_species_name(int p0)
