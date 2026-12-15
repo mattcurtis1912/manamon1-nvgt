@@ -184,6 +184,21 @@ string m1_read_any_save(const string&in path)
 	return "";
 }
 
+// Trims spaces and the quotes Windows adds with "Copy as path".
+string m1_clean_path(string p)
+{
+	p = p.trim_whitespace();
+	if (p.length() >= 2 && p.substr(0, 1) == "\"" && p.substr(p.length() - 1) == "\"")
+	{
+		p = p.substr(1, p.length() - 2);
+	}
+	while (p.length() > 3 && (p.substr(p.length() - 1) == "\\" || p.substr(p.length() - 1) == "/"))
+	{
+		p = p.substr(0, p.length() - 1);
+	}
+	return p;
+}
+
 void m1_import_save_menu()
 {
 	string path;
@@ -198,19 +213,40 @@ void m1_import_save_menu()
 			menu_add_item("Original Manamon 1 save. " + m1_save_summary(m1_deserialize(original_plain)), "original", false);
 		}
 	}
-	menu_add_item("Choose a save file", "browse", false);
+	else
+	{
+		menu_add_item("The original Manamon 1 save was not found on this computer", "none", true);
+	}
+	menu_add_item("Browse for a save file", "browse", false);
+	menu_add_item("Type or paste the path to a save file", "type", false);
 	int choice = menu_run_extended("Import a Manamon 1 save", true, 1, true, false, true);
 	if (choice <= 0) return;
 	string plain;
-	if (menu_get_item_name(choice) == "original")
+	string kind = menu_get_item_name(choice);
+	if (kind == "none") return;
+	if (kind == "original")
 	{
 		plain = original_plain;
 	}
 	else
 	{
-		string start = file_exists(original) ? get_DIRECTORY_APPDATA() + "/VGStorm.com/Manamon" : "";
-		path = open_file_dialog("Manamon 1 save:dat|All files:*", start);
+		if (kind == "browse")
+		{
+			// No starting folder: the Windows dialog rejects some paths (error 12290).
+			path = open_file_dialog("Manamon 1 save:dat|All files:*", "");
+		}
+		else
+		{
+			path = input_box("Import a Manamon 1 save", "Type or paste the full path to the save file (usually data.dat). A folder containing data.dat also works.");
+		}
+		path = m1_clean_path(path);
 		if (path == "") return;
+		if (directory_exists(path)) path += "\\data.dat";
+		if (!file_exists(path))
+		{
+			speak("No file was found at " + path + ".", true, true, false);
+			return;
+		}
 		plain = m1_read_any_save(path);
 		if (plain == "")
 		{
