@@ -5938,6 +5938,7 @@ class sound_effect
 		v1.set_pan(double(p2));
 		v1.set_volume(double(p3));
 		v1.play();
+		m1_debug("se " + this.path + p0 + " active=" + v1.active + " playing=" + v1.playing + " vol=" + v1.volume + " pitch=" + v1.pitch);
 		this.sounds.insert_last(v1);
 		while (true)
 		{
@@ -46068,6 +46069,7 @@ class interact
 
 	void make_noise(string p0 = "sounds/interacts/")
 	{
+		m1_debug("make_noise " + this.sound_file + " hidden=" + this.hidden + " game_loaded=" + game_loaded + " paused=" + pause_new_interacts + " vol=" + this.volume + " at " + this.x + "," + this.y + " listener " + xpos + "," + ypos);
 		int v5;
 		if (this.sound_file != "")
 		{
@@ -46088,6 +46090,7 @@ class interact
 					}
 					pool.stream_new_items = this.stream_sound;
 					this.slot = pool.play_extended_2d(p0 + this.sound_file + ".wav", xpos, ypos, this.x, this.y, 0, get_delta(this.rx, this.x), get_delta(this.by, this.y), 0, true, double(random(0, 200)), 0.0f, float(v5), float(int(this.base_pitch)), true);
+					m1_debug("  -> slot " + this.slot + " max_distance " + pool.max_distance + " pitch " + this.base_pitch);
 					if (pause_new_interacts)
 					{
 						pool.pause_sound(this.slot);

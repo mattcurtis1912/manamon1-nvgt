@@ -43,5 +43,20 @@
   "why": "Screen reader mode is fully supported; no confirmation before switching",
   "old": "multiple_choice(\"Are you sure you want to continue to screen reader mode?\", \"Yes[nc]No\", \"question\", false, true, true) == 2",
   "new": "false"
+ },
+ {
+  "why": "DEBUG (temporary): log interact sound start conditions",
+  "old": "void make_noise(string p0 = \"sounds/interacts/\")\n\t{",
+  "new": "void make_noise(string p0 = \"sounds/interacts/\")\n\t{\n\t\tm1_debug(\"make_noise \" + this.sound_file + \" hidden=\" + this.hidden + \" game_loaded=\" + game_loaded + \" paused=\" + pause_new_interacts + \" vol=\" + this.volume + \" at \" + this.x + \",\" + this.y + \" listener \" + xpos + \",\" + ypos);"
+ },
+ {
+  "why": "DEBUG (temporary): log the pool slot of interact sounds",
+  "old": "this.slot = pool.play_extended_2d(p0 + this.sound_file + \".wav\", xpos, ypos, this.x, this.y, 0, get_delta(this.rx, this.x), get_delta(this.by, this.y), 0, true, double(random(0, 200)), 0.0f, float(v5), float(int(this.base_pitch)), true);",
+  "new": "this.slot = pool.play_extended_2d(p0 + this.sound_file + \".wav\", xpos, ypos, this.x, this.y, 0, get_delta(this.rx, this.x), get_delta(this.by, this.y), 0, true, double(random(0, 200)), 0.0f, float(v5), float(int(this.base_pitch)), true);\n\t\t\t\t\tm1_debug(\"  -> slot \" + this.slot + \" max_distance \" + pool.max_distance + \" pitch \" + this.base_pitch);"
+ },
+ {
+  "why": "DEBUG (temporary): log one-shot sound effects",
+  "old": "\t\tv1.set_volume(double(p3));\n\t\tv1.play();\n\t\tthis.sounds.insert_last(v1);",
+  "new": "\t\tv1.set_volume(double(p3));\n\t\tv1.play();\n\t\tm1_debug(\"se \" + this.path + p0 + \" active=\" + v1.active + \" playing=\" + v1.playing + \" vol=\" + v1.volume + \" pitch=\" + v1.pitch);\n\t\tthis.sounds.insert_last(v1);"
  }
 ]

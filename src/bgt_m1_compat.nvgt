@@ -281,3 +281,14 @@ dictionary@ m1_bgt_deserialize(const string&in data) {
 	}
 	return d;
 }
+
+// Debug log (m1_debug.log, cleared at start-up) for diagnosing problems reported by players.
+bool m1_debug_started = false;
+void m1_debug(const string&in text) {
+	file f;
+	if (f.open("m1_debug.log", m1_debug_started ? "ab" : "wb")) {
+		m1_debug_started = true;
+		f.write(text + "\r\n");
+		f.close();
+	}
+}
