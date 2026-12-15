@@ -1,0 +1,39 @@
+{
+ "methods": {
+  "array.get_length": [
+   "m",
+   "length"
+  ],
+  "string.get_length": [
+   "m",
+   "length"
+  ],
+  "pathfinder.create_map": [
+   "x",
+   "true"
+  ],
+  "pathfinder.destroy_map": [
+   "x",
+   "true"
+  ],
+  "network.request": [
+   "f",
+   "bgt_network_request"
+  ]
+ },
+ "globals": {
+  "KEY_NUMPAD0": "KEY_NUMPAD_0",
+  "KEY_NUMPAD1": "KEY_NUMPAD_1",
+  "KEY_NUMPAD2": "KEY_NUMPAD_2",
+  "KEY_NUMPAD3": "KEY_NUMPAD_3",
+  "KEY_NUMPAD4": "KEY_NUMPAD_4",
+  "KEY_NUMPAD5": "KEY_NUMPAD_5",
+  "KEY_NUMPAD6": "KEY_NUMPAD_6",
+  "KEY_NUMPAD7": "KEY_NUMPAD_7",
+  "KEY_NUMPAD8": "KEY_NUMPAD_8",
+  "KEY_NUMPAD9": "KEY_NUMPAD_9"
+ },
+ "functions": {
+  "garbage_collect": "bgt_garbage_collect"
+ }
+}

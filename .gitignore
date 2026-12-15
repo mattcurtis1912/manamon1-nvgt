@@ -1,0 +1,6 @@
+# build outputs and scratch
+src/*.zip
+work/
+ref/
+__pycache__/
+*.pyc

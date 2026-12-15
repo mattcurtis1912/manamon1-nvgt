@@ -1,0 +1,117 @@
+// bgt_m1_compat.nvgt
+// BGT behaviours used by Manamon 1 that NVGT (with bgt_compat.nvgt) does not provide.
+// The decompiler renames BGT types/functions to the names below (see tools/decomp/api_map.json).
+
+// BGT: garbage_collect(int). NVGT: garbage_collect(bool full = true).
+void bgt_garbage_collect(int mode) {
+	garbage_collect(true);
+}
+
+// BGT's http object: get(url) starts a request and returns the first data,
+// request() returns more data, get_progress() is true while downloading.
+// This synchronous version downloads everything in get().
+class bgt_http {
+	string return_code = "";
+	string get(const string&in url) {
+		string body = url_get(url);
+		return_code = body.length() > 0 ? "200 OK" : "404 Not Found";
+		return body;
+	}
+	string request() {
+		return "";
+	}
+	bool get_progress() {
+		return false;
+	}
+	string get_return_code() {
+		return return_code;
+	}
+}
+
+// BGT pack file reader ("SFPv" format).
+// Layout: "SFPv" u32 version, u32 count, u32 0; then per entry "SFPv" u32 name_len, u32 0, u32 size, name, data.
+class bgt_pack_entry {
+	string name;
+	uint64 offset;
+	uint size;
+}
+
+class bgt_pack_file {
+	string filename;
+	dictionary entries;
+	bool open(string&in fn) {
+		file f;
+		if (!f.open(fn, "rb")) return false;
+		string hdr = f.read(16);
+		if (hdr.length() < 16 || hdr.substr(0, 4) != "SFPv") return false;
+		uint count = read_u32(hdr, 8);
+		entries.clear();
+		uint64 pos = 16;
+		for (uint i = 0; i < count; i++) {
+			f.seek(pos);
+			string eh = f.read(16);
+			if (eh.length() < 16 || eh.substr(0, 4) != "SFPv") return false;
+			uint nl = read_u32(eh, 4);
+			uint sz = read_u32(eh, 12);
+			bgt_pack_entry e;
+			e.name = f.read(nl);
+			e.offset = pos + 16 + nl;
+			e.size = sz;
+			entries.set(e.name.lower(), @e);
+			pos = e.offset + sz;
+		}
+		filename = fn;
+		return true;
+	}
+	uint read_u32(const string&in s, uint pos) {
+		return uint(character_to_ascii(s[pos])) | (uint(character_to_ascii(s[pos + 1])) << 8) |
+			(uint(character_to_ascii(s[pos + 2])) << 16) | (uint(character_to_ascii(s[pos + 3])) << 24);
+	}
+	bool file_exists(string&in fn) {
+		return entries.exists(fn.lower());
+	}
+	string read_entry(const string&in fn) {
+		bgt_pack_entry@ e;
+		if (!entries.get(fn.lower(), @e)) return "";
+		file f;
+		if (!f.open(filename, "rb")) return "";
+		f.seek(e.offset);
+		return f.read(e.size);
+	}
+	// BGT returned a file handle; extract to a temporary file and open it.
+	file@ get_file(string&in fn) {
+		if (!file_exists(fn)) return null;
+		string tmp = DIRECTORY_TEMP + "m1_" + string_replace(string_replace(fn, "/", "_", true), "\\", "_", true);
+		file outf;
+		if (!outf.open(tmp, "wb")) return null;
+		outf.write(read_entry(fn));
+		outf.close();
+		file f;
+		if (!f.open(tmp, "rb")) return null;
+		return f;
+	}
+}
+
+// BGT network events were value objects that could be copied and queued.
+class bgt_network_event {
+	int type = 0;
+	uint peer_id = 0;
+	int channel = 0;
+	string message;
+	int get_type() const { return type; }
+	string get_message() const { return message; }
+	uint get_peer_id() const { return peer_id; }
+	int get_channel() const { return channel; }
+}
+
+bgt_network_event@ bgt_network_request(network@ n) {
+	bgt_network_event e;
+	const network_event@ ev = n.request();
+	if (ev !is null) {
+		e.type = ev.type;
+		e.peer_id = ev.peer_id;
+		e.channel = ev.channel;
+		e.message = ev.message;
+	}
+	return e;
+}
