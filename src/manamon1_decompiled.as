@@ -54305,8 +54305,11 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 		}
 		@v4 = play_se("load_done", false, 0.0f, 0, "sounds/game_voice/", false);
 	}
+	timer m1_ld_t;
+	int m1_ld_n = 0;
 	while (!interact_keys())
 	{
+		if (m1_ld_n < 40 && v4 !is null) { m1_ld_n++; m1_debug("load_done t=" + m1_ld_t.elapsed + " pos=" + v4.position + " playing=" + v4.playing + " vol=" + v4.volume + " master=" + get_sound_master_volume()); }
 		waiting(true, true);
 	}
 	audio.fade(manamon_intro, 0, -40, 500);
