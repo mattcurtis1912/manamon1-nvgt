@@ -40,6 +40,7 @@
   "string_decrypt": "m1_string_decrypt",
   "string_encrypt": "m1_string_encrypt",
   "screen_reader_speak": "m1_screen_reader_speak",
-  "screen_reader_speak_interrupt": "m1_screen_reader_speak_interrupt"
+  "screen_reader_speak_interrupt": "m1_screen_reader_speak_interrupt",
+  "deserialize": "m1_deserialize"
  }
 }

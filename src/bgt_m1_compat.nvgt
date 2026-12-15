@@ -244,3 +244,40 @@ bool m1_screen_reader_speak_interrupt(int reader, const string&in text) {
 	m1_log_speech("(interrupt) " + text);
 	return screen_reader_speak_interrupt(reader, text);
 }
+
+// BGT dictionary serialization. NVGT's deserialize() reads its own binary format only, but the
+// game's data files (tamer data, room maps) are in BGT's format:
+//   ["printf<count>" \0]  then repeated:  base64(key) \0 type value \0
+//   type 1 = integer, 2 = double, 3 = base64 string, 4 = bool ("0"/"1")
+dictionary@ m1_deserialize(const string&in data) {
+	if (m1_is_bgt_serialized(data)) {
+		dictionary@ d = m1_bgt_deserialize(data);
+		if (d !is null) return d;
+	}
+	return deserialize(data);
+}
+bool m1_is_bgt_serialized(const string&in data) {
+	if (data.length() == 0) return false;
+	if (data.substr(0, 6) == "printf") return true;
+	int c = character_to_ascii(data[0]);
+	return (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 43 || c == 47;
+}
+dictionary@ m1_bgt_deserialize(const string&in data) {
+	array<string>@ toks = data.split("\x00");
+	uint i = 0;
+	if (toks.length() > 0 && toks[0].substr(0, 6) == "printf") i = 1;
+	dictionary d;
+	for (; i + 1 < toks.length(); i += 2) {
+		string key = string_base64_decode(toks[i]);
+		const string v = toks[i + 1];
+		if (v.length() == 0) return null;
+		int t = character_to_ascii(v[0]);
+		string val = v.substr(1);
+		if (t == 1) d.set(key, int64(string_to_number(val)));
+		else if (t == 2) d.set(key, string_to_number(val));
+		else if (t == 3) d.set(key, string_base64_decode(val));
+		else if (t == 4) d.set(key, val == "1");
+		else return null;
+	}
+	return d;
+}

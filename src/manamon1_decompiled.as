@@ -2285,7 +2285,7 @@ class unknown_gift
 		p0 = m1_string_decrypt(p0, "Lewis\x00Object Info\x00sjrtttttttttttttttb\x00\x00\x00\r\n\n\r\n\x00\r\n\x00\x00");
 		if (p0 != "")
 		{
-			v1 = ::deserialize(p0);
+			v1 = ::m1_deserialize(p0);
 			if (!v1.is_empty())
 			{
 				this.deserialize(v1, "gft.");
@@ -2685,7 +2685,7 @@ class foreign_trade
 			{
 				if (v5 == "proptrade")
 				{
-					@v9 = deserialize(get_message_contents(v3));
+					@v9 = m1_deserialize(get_message_contents(v3));
 					if (v9 !is null)
 					{
 						v1_0 = v9.is_empty();
@@ -3222,7 +3222,7 @@ class foreign_battle
 		array<character@>@ v7;
 		uint v8;
 		uint v9;
-		@v1 = deserialize(p0);
+		@v1 = m1_deserialize(p0);
 		@v3 = tamer();
 		v3.deserialize(v1, "", false);
 		v3.foreign_tamer = true;
@@ -3572,7 +3572,7 @@ class foreign_battle
 			if (get_message_type(p0.get_message()) == "move")
 			{
 				@v6 = turn();
-				v6.deserialize(deserialize(get_message_contents(p0.get_message())), "", p1);
+				v6.deserialize(m1_deserialize(get_message_contents(p0.get_message())), "", p1);
 				@v10 = turn();
 				v10 = v6;
 				recorder.add_move(this.get_other_side(this.side), v10);
@@ -3700,7 +3700,7 @@ class foreign_battle
 		string v3;
 		string v4_0;
 		string v4_1;
-		@v1 = deserialize(p0);
+		@v1 = m1_deserialize(p0);
 		v3 = string();
 		v4_0 = string();
 		v1.get("random_seed", v4_1);
@@ -57642,7 +57642,7 @@ void load_options()
 	v1.open(save_directory + "settings.dat", "rb");
 	if (file_exists(save_directory + "settings.dat"))
 	{
-		deserialize_options(deserialize(v1.read(0.0)));
+		deserialize_options(m1_deserialize(v1.read(0.0)));
 		v1.close();
 		return;
 	}
@@ -58799,7 +58799,7 @@ dictionary@ load_save_file(bool&out p0 = void)
 	v5 = m1_string_decrypt(v5, "tamerdata.dat\x00Lilith\x00An error has occurred while activating a menu.\x00%appdata%/vgstorm.com/manamon/\x00data.dat\x00Logarithmic Functionality Not Supported.");
 	reg.read_string("regfh");
 	v2.close();
-	return deserialize(v5);
+	return m1_deserialize(v5);
 }
 
 bool save_file_exists()
@@ -58812,7 +58812,7 @@ dictionary@ open_data_file(string p0)
 	file@ v1;
 	@v1 = file();
 	v1.open("data/" + p0 + ".dat", "rb");
-	return deserialize(v1.read(0.0));
+	return m1_deserialize(v1.read(0.0));
 }
 
 void save_data_file(string p0, dictionary@ p1)
@@ -58939,7 +58939,7 @@ void load_recording(string p0)
 	v1.open(p0, "rb");
 	v4 = v1.read(0.0);
 	v4 = m1_string_decrypt(v4, "rwjerig\x00Manamon\x00V0.0.1\x00uniform_int_distribution");
-	@v9 = deserialize(v4);
+	@v9 = m1_deserialize(v4);
 	@v8 = dictionary();
 	v8 = v9;
 	@recorder = battle_recorder();
@@ -87711,7 +87711,7 @@ bool load_map_file(string p0, map@ p1)
 			@v7 = dictionary();
 			v8 = v4.read(0.0);
 			v8 = m1_string_decrypt(v8, "ze\x00levelinfo\x00dic\x000x08012373\x00ab00ffffffff");
-			v7 = deserialize(v8);
+			v7 = m1_deserialize(v8);
 			v7.get("level_height", v10_3);
 			p1.level_height = int(v10_3);
 			v7.get("level_width", v10_4);
