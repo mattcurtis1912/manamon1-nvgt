@@ -5938,7 +5938,18 @@ class sound_effect
 		v1.set_pan(double(p2));
 		v1.set_volume(double(p3));
 		v1.play();
-		m1_debug("se " + this.path + p0 + " active=" + v1.active + " playing=" + v1.playing + " vol=" + v1.volume + " pitch=" + v1.pitch);
+		if (!v1.playing && p0 != "")
+		{
+			string m1_err = get_last_error_text();
+			string m1_before = "active=" + v1.active + " pitch=" + v1.pitch;
+			v1.close();
+			@v1 = sound();
+			if (p4) v1.stream(this.path + p0 + ".wav"); else v1.load(this.path + p0 + ".wav");
+			v1.set_pan(double(p2));
+			v1.set_volume(double(p3));
+			v1.play();
+			m1_debug("se RETRY " + this.path + p0 + " first: " + m1_before + " error: " + m1_err + " retry: active=" + v1.active + " playing=" + v1.playing + " pitch=" + v1.pitch);
+		}
 		this.sounds.insert_last(v1);
 		while (true)
 		{

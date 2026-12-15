@@ -55,9 +55,9 @@
   "new": "this.slot = pool.play_extended_2d(p0 + this.sound_file + \".wav\", xpos, ypos, this.x, this.y, 0, get_delta(this.rx, this.x), get_delta(this.by, this.y), 0, true, double(random(0, 200)), 0.0f, float(v5), float(int(this.base_pitch)), true);\n\t\t\t\t\tm1_debug(\"  -> slot \" + this.slot + \" max_distance \" + pool.max_distance + \" pitch \" + this.base_pitch);"
  },
  {
-  "why": "DEBUG (temporary): log one-shot sound effects",
+  "why": "One-shot sounds that fail to start are reloaded once (diagnostics in m1_debug.log)",
   "old": "\t\tv1.set_volume(double(p3));\n\t\tv1.play();\n\t\tthis.sounds.insert_last(v1);",
-  "new": "\t\tv1.set_volume(double(p3));\n\t\tv1.play();\n\t\tm1_debug(\"se \" + this.path + p0 + \" active=\" + v1.active + \" playing=\" + v1.playing + \" vol=\" + v1.volume + \" pitch=\" + v1.pitch);\n\t\tthis.sounds.insert_last(v1);"
+  "new": "\t\tv1.set_volume(double(p3));\n\t\tv1.play();\n\t\tif (!v1.playing && p0 != \"\")\n\t\t{\n\t\t\tstring m1_err = get_last_error_text();\n\t\t\tstring m1_before = \"active=\" + v1.active + \" pitch=\" + v1.pitch;\n\t\t\tv1.close();\n\t\t\t@v1 = sound();\n\t\t\tif (p4) v1.stream(this.path + p0 + \".wav\"); else v1.load(this.path + p0 + \".wav\");\n\t\t\tv1.set_pan(double(p2));\n\t\t\tv1.set_volume(double(p3));\n\t\t\tv1.play();\n\t\t\tm1_debug(\"se RETRY \" + this.path + p0 + \" first: \" + m1_before + \" error: \" + m1_err + \" retry: active=\" + v1.active + \" playing=\" + v1.playing + \" pitch=\" + v1.pitch);\n\t\t}\n\t\tthis.sounds.insert_last(v1);"
  },
  {
   "why": "DEBUG (temporary): log load_done playback start",
