@@ -112,9 +112,13 @@ int m1_choose_slot_to_load()
 			speak("There are no more games to load.", true, true, false);
 			return 0;
 		}
+		// Borrow the menu callback for the Delete key, then give the game's own callback back
+		// (rpg_callback handles the Manapedia, party, shop and item keys).
+		menu_callback@ previous_callback = menu.callback_handle;
+		string previous_data = menu.callback_data;
 		menu.set_callback(m1_slot_menu_callback, "");
 		int choice = menu_run_extended("Load game. Press Delete to clear a slot.", true, 1, true, false, true);
-		menu.set_callback(null, "");
+		menu.set_callback(previous_callback, previous_data);
 		if (choice > 1000)
 		{
 			int pos = choice - 1000;
