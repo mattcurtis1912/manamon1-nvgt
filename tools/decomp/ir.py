@@ -734,7 +734,7 @@ def clone(e):
 def is_pure_read(e):
     """True for expressions with no side effects (reads of variables, fields, indexes, constants)."""
     for n in e.walk():
-        if isinstance(n, (Call, Construct, AssignExpr)):
+        if isinstance(n, (Call, Construct, AssignExpr)) or type(n).__name__ == 'FPtrCall':
             return False
         if isinstance(n, Un) and n.op in ('++', '--'):
             return False

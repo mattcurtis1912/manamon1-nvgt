@@ -122,6 +122,7 @@ class FuncLifter:
         self.param_slots = {s for s, _ in self.params}
         self.warnings = []
         self.listbufs = {}
+        self.slot_funcdef = {}   # slot -> funcdef name of the handle last stored there
 
     # ---------------- CFG ----------------
     def build_cfg(self):
@@ -164,15 +165,26 @@ class FuncLifter:
                 self.epilogue = rb.start
 
     def jump_table_size(self, i):
+        """Number of entries in the JMPP table at i, from the range checks on the switch value."""
         bc = self.bc
-        hi = lo = None
-        for j in range(max(0, i - 10), i):
+        var = bc[i][1][0]
+        lo = None
+        src = var
+        # SUBIi var, x, lo directly before JMPP (value - lowest case)
+        for j in range(i - 1, max(-1, i - 4), -1):
             op, a = bc[j]
-            if op == 'CMPIi' and j + 1 < i and bc[j + 1][0] == 'JP':
+            if op == 'SUBIi' and a[0] == var:
+                src, lo = a[1], a[2]
+                break
+        if lo is None:
+            lo = 0
+        hi = None
+        for j in range(i - 1, max(-1, i - 60), -1):
+            op, a = bc[j]
+            if op == 'CMPIi' and a[0] == src and j + 1 < len(bc) and bc[j + 1][0] == 'JP' and a[1] >= lo:
                 hi = a[1]
-            if op == 'CMPIi' and j + 1 < i and bc[j + 1][0] == 'JS':
-                lo = a[1]
-        if hi is not None and lo is not None:
+                break
+        if hi is not None and hi >= lo:
             return hi - lo + 1
         k = 0
         while i + 1 + k < len(bc) and bc[i + 1 + k][0] == 'JMP':
@@ -396,10 +408,42 @@ class FuncLifter:
             return e.lv
         return e
 
+    def funcdef_of(self, e):
+        """Name of the funcdef type of a handle expression, if it can be determined."""
+        if isinstance(e, Addr):
+            e = e.lv
+        dt = None
+        if isinstance(e, Index) and e.func is not None:
+            dt = e.func.ret
+        elif isinstance(e, Call) and e.func is not None:
+            dt = e.func.ret
+        elif isinstance(e, (Field, Glob)):
+            dt = e.typ
+        elif isinstance(e, Slot):
+            if e.n in self.slot_funcdef:
+                return self.slot_funcdef[e.n]
+            for s, pdt in self.params:
+                if s == e.n:
+                    dt = pdt
+            if dt is None:
+                ot = self.slot_objtype.get(e.n)
+                if ot is not None and ot.name in self.mod.funcdefs:
+                    return ot.name
+        elif isinstance(e, FuncRef):
+            return None
+        if dt is not None and getattr(dt, 'obj', None) is not None:
+            if dt.obj.name in self.mod.funcdefs:
+                return dt.obj.name
+            if dt.obj.kind == 'c':
+                return dt.obj.name
+        return None
+
     def call_ptr(self, slot):
         ot = self.slot_objtype.get(slot)
         fd = None
-        if ot is not None:
+        if slot in self.slot_funcdef:
+            fd = self.mod.funcdefs.get(self.slot_funcdef[slot])
+        if fd is None and ot is not None:
             fd = self.mod.funcdefs.get(ot.name)
         if fd is None:
             # parameters may also be funcdef handles
@@ -665,6 +709,9 @@ class FuncLifter:
         elif op == 'RefCpyV':
             e = self.stack[-1][0] if self.stack else Unknown('underflow')
             e = clone(e)
+            fdn = self.funcdef_of(e)
+            if fdn is not None:
+                self.slot_funcdef[a[0]] = fdn
             self.emit(Assign(S(a[0]), self.objexpr(e) if isinstance(e, Addr) and not isinstance(e.lv, (Slot, Glob, Field)) else e, handle=True))
         elif op == 'REFCPY':
             d = self.pop()[0]

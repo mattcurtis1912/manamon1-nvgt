@@ -14197,6 +14197,7 @@ class event_timer
 	{
 		if (this.failure_function !is null)
 		{
+			this.failure_function();
 		}
 		this.cleanup();
 	}
@@ -14210,6 +14211,7 @@ class event_timer
 	{
 		if (this.cleanup_function !is null)
 		{
+			this.cleanup_function();
 		}
 		this.destroy();
 	}
@@ -18500,6 +18502,10 @@ class character : class_type
 						v2_2 = v2_1 + calculate_stab_multiplier(p2.elements, this.get_elements(false));
 						if (this.intellect >= 90)
 						{
+							if (p2.effect_points_formula !is null)
+							{
+								p2.effect_points_formula(p3, true);
+							}
 							@p2.move = p3;
 							if (double(do_damage(p2.effect_points, this, p0, p3, true)) >= p0.stat[0].current)
 							{
@@ -46406,6 +46412,7 @@ class interact
 			wait_for_voice(false);
 			wait_for_fx();
 		}
+		this.events[int(this.mode)](this);
 		return true;
 	}
 
@@ -47861,6 +47868,7 @@ class timed_event : field_event
 		{
 			if (this.event_timer.get_elapsed() >= double(this.ms_value))
 			{
+				this.events[int(this.mode)](this);
 				this.event_timer.restart();
 				return;
 			}
@@ -63134,9 +63142,6 @@ void obtain_creature(character@ p0, bool p1 = false, string p2 = "", string p3 =
 	}
 }
 
-// DECOMP: switch table size guessed 9 at 77
-// DECOMP: switch table size guessed 6 at 183
-// DECOMP: switch table size guessed 7 at 870
 double type_effectiveness(int p0, int p1)
 {
 	if (p1 != -1)
@@ -85413,6 +85418,7 @@ void teleport(int p0, int p1, map@ p2, string p3 = "", bool p4 = true, int p5 = 
 		}
 		if (p6 !is null)
 		{
+			p6(null);
 		}
 		@current_map = p2;
 		if (!v11)
