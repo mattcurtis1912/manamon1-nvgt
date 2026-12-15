@@ -327,3 +327,11 @@ void m1_exit(int code = 0) {
 	}
 	exit(code);
 }
+
+// Developer/testing tools (F1 debug panel, F2 position) are enabled when the file
+// "debug_tools.on" exists in the game folder.
+int m1_debug_tools_state = -1;
+bool m1_debug_tools_enabled() {
+	if (m1_debug_tools_state < 0) m1_debug_tools_state = file_exists("debug_tools.on") ? 1 : 0;
+	return m1_debug_tools_state == 1;
+}

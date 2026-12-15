@@ -66,3 +66,143 @@ void setup_registry()
 // NVGT's pathfinder refuses BGT-style (legacy) callbacks while path caching is on, which aborted
 // the game during start-up. The game's callback depends on the current map, so caching is off.
 pathfinder locator(1024, false);
+
+// override: debug_panel_menu
+// The original developer debug panel (F1), extended with testing tools for the port.
+// Available when the file "debug_tools.on" exists in the game folder (see m1_debug_tools_enabled).
+void debug_panel_menu()
+{
+	int v6;
+	string v13;
+	menu_reset(false);
+	menu_add_item("Force encounter", "", false);
+	if (debug_encounters_off)
+	{
+		menu_add_item("Enable random encounters", "", false);
+	}
+	else
+	{
+		menu_add_item("Disable encounters", "", false);
+	}
+	menu_add_item("Battle Simulator", "", false);
+	menu_add_item("Edit Manamon", "edit", false);
+	menu_add_item("Create Unknown Gift", "", false);
+	menu_add_item("Warp", "", false);
+	menu_add_item("Heal party", "", false);
+	menu_add_item("Get gold", "", false);
+	menu_add_item("Get an item", "", false);
+	menu_add_item("Set level of a party Manamon", "", false);
+	menu_add_item("Warp to a map from a list", "", false);
+	menu_add_item("Save game now", "", false);
+	menu_add_item("Speak position", "", false);
+	v6 = menu_run_extended("Debug panel", true, 1, true, false, true);
+	if (v6 == 1)
+	{
+		current_map.encounter_enemy();
+	}
+	if (v6 == 2)
+	{
+		debug_encounters_off = !debug_encounters_off;
+		speak(debug_encounters_off ? "Encounters off." : "Encounters on.", true, true, false);
+	}
+	if (v6 == 3)
+	{
+		simulator();
+	}
+	if (v6 == 4)
+	{
+		debug_edit_manamon();
+	}
+	if (v6 == 5)
+	{
+		make_new_gift();
+	}
+	if (v6 == 6)
+	{
+		v13 = input_box("Input", "Input destination map.");
+		if (v13 == "")
+		{
+			v13 = current_map.internal_name;
+		}
+		teleport(int(string_to_number(input_box("X", "X position"))), int(string_to_number(input_box("Y", "Y position"))), map_from_name(v13), "", true, 0, null);
+	}
+	if (v6 == 7)
+	{
+		heal_all(your_party);
+		speak("Party healed.", true, true, false);
+	}
+	if (v6 == 8)
+	{
+		string amount = input_box("Gold", "How much gold?");
+		if (amount != "")
+		{
+			get_gold(int(string_to_number(amount)));
+		}
+	}
+	if (v6 == 9)
+	{
+		menu_reset(false);
+		array<int> ids;
+		for (int i = 0; i <= 72; i++)
+		{
+			item@ it = create_item(i);
+			if (it is null) continue;
+			ids.insert_last(i);
+			menu_add_item(it.name, string(i), false);
+		}
+		int pick = menu_run_extended("Which item?", true, 1, true, false, true);
+		if (pick > 0)
+		{
+			int item_id = ids[pick - 1];
+			string qty = input_box("Quantity", "How many " + get_item_name(item_id) + "? (blank for 1)");
+			int n = qty == "" ? 1 : int(string_to_number(qty));
+			if (n < 1) n = 1;
+			get_item(generate_item(item_id, n), "", true, true);
+		}
+	}
+	if (v6 == 10)
+	{
+		menu_reset(false);
+		for (uint i = 0; i < your_party.length(); i++)
+		{
+			menu_add_item(your_party[i].display_name + ", level " + your_party[i].level, string(i), false);
+		}
+		int pick = menu_run_extended("Choose a Manamon", true, 1, true, false, true);
+		if (pick > 0)
+		{
+			string lv = input_box("Level", "New level, 1 to 100.");
+			int level = int(string_to_number(lv));
+			if (level >= 1 && level <= 100)
+			{
+				your_party[pick - 1].set_level(level, true, true);
+				speak(your_party[pick - 1].display_name + " is now level " + level + ".", true, true, false);
+			}
+		}
+	}
+	if (v6 == 11)
+	{
+		menu_reset(false);
+		for (uint i = 0; i < world.length(); i++)
+		{
+			menu_add_item(world[i].name + " (" + world[i].internal_name + ")", world[i].internal_name, false);
+		}
+		int pick = menu_run_extended("Warp to which map?", true, 1, true, false, true);
+		if (pick > 0)
+		{
+			string x = input_box("X", "X position (blank for 0).");
+			string y = input_box("Y", "Y position (blank for 0).");
+			teleport(int(string_to_number(x)), int(string_to_number(y)), world[pick - 1], "", true, 0, null);
+		}
+	}
+	if (v6 == 12)
+	{
+		if (save())
+		{
+			speak("Game saved.", true, true, false);
+		}
+	}
+	if (v6 == 13)
+	{
+		speak(current_map.name + ", x " + xpos + ", y " + ypos, true, true, false);
+	}
+}

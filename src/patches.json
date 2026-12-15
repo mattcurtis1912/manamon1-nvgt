@@ -68,5 +68,15 @@
   "why": "Fleeing with no opponent left crashed (null strongest character); flee succeeds and the state is logged",
   "old": "\t@v3 = get_strongest_character(p2);\n",
   "new": "\t@v3 = get_strongest_character(p2);\n\tif (v3 is null || p0 is null)\n\t{\n\t\tm1_debug(\"flee_success: no opponent. own=\" + p1.length() + \" opp=\" + p2.length() + \" fleeing=\" + (p0 is null ? \"null\" : p0.name + \" hp \" + p0.stat[0].current + \" owner_is_your_party=\" + (p0.owner_party is your_party)));\n\t\tm1_flush_logs();\n\t\treturn true;\n\t}\n"
+ },
+ {
+  "why": "F1 debug panel available when debug_tools.on exists",
+  "old": "\tif (debug_panel)\n\t{\n\t\tv1_2 = m1_script_compiled();",
+  "new": "\tif (debug_panel || m1_debug_tools_enabled())\n\t{\n\t\tv1_2 = !m1_debug_tools_enabled();"
+ },
+ {
+  "why": "F2 speaks the position when debug tools are on",
+  "old": "\tif (!m1_script_compiled())\n\t{\n\t\tv2 = key_pressed(KEY_F2);",
+  "new": "\tif (m1_debug_tools_enabled())\n\t{\n\t\tv2 = key_pressed(KEY_F2);"
  }
 ]
