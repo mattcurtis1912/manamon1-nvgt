@@ -105,12 +105,14 @@ void m1_pump() {
 	if (m1_wait_timer.elapsed >= 250 && m1_pump_timer.elapsed >= 30) {
 		m1_pump_timer.restart();
 		refresh_window();
+		m1_poll_keys();
 	}
 }
 timer m1_wait_timer;
 void m1_wait(int ms) {
 	wait(ms);
 	m1_wait_timer.restart();
+	m1_poll_keys();
 }
 
 // Debug tracing (only used when the source is generated with M1_TRACE=1). Buffered.
@@ -385,14 +387,28 @@ string m1_bgt_save_decrypt(const string&in data) {
 	return head + p.substr(16);
 }
 
-// Key diagnostics (only while debug tools are on): logs every key that goes down to
-// m1_debug.log, using key_down so the game's own key_pressed checks are not affected.
-array<bool> m1_key_diag_prev(512);
-void m1_key_diag() {
-	if (!m1_debug_tools_enabled()) return;
-	for (int k = 1; k < 512; k++) {
+
+// BGT's key_pressed reports a press until the script checks for it. NVGT only reports it for the
+// frame in which it happened, so presses were lost wherever the game waits twice per frame (its
+// menu callback waits, then the menu waits again): Manapedia and item keys worked only some of the
+// time. The port tracks presses itself (with key_down, which never consumes anything): a press
+// stays pending until the game checks that key, and is dropped if nothing checks it within 500 ms.
+const int M1_KEY_COUNT = 300;
+array<bool> m1_key_was_down(M1_KEY_COUNT);
+array<double> m1_key_pending_at(M1_KEY_COUNT);
+timer m1_key_clock;
+void m1_poll_keys() {
+	double now = m1_key_clock.elapsed;
+	for (int k = 1; k < M1_KEY_COUNT; k++) {
 		bool d = key_down(k);
-		if (d && !m1_key_diag_prev[k]) m1_debug("key down " + k);
-		m1_key_diag_prev[k] = d;
+		if (d && !m1_key_was_down[k]) m1_key_pending_at[k] = now + 1;
+		m1_key_was_down[k] = d;
 	}
+}
+bool m1_key_pressed(int k) {
+	if (k <= 0 || k >= M1_KEY_COUNT) return key_pressed(k);
+	double t = m1_key_pending_at[k];
+	if (t <= 0) return false;
+	m1_key_pending_at[k] = 0;
+	return m1_key_clock.elapsed - (t - 1) <= 500;
 }

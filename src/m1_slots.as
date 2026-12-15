@@ -88,7 +88,7 @@ void m1_backup_slot_file(int slot, const string&in suffix)
 // Menu callback: Delete on an item ends the menu with 1000 + the item position.
 int m1_slot_menu_callback(dynamic_menu@ m, string data)
 {
-	if (key_pressed(KEY_DELETE)) return 1000 + m.get_position();
+	if (m1_key_pressed(KEY_DELETE)) return 1000 + m.get_position();
 	return 0;
 }
 

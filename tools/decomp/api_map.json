@@ -47,6 +47,7 @@
   "screen_reader_speak_interrupt": "m1_screen_reader_speak_interrupt",
   "deserialize": "m1_deserialize",
   "exit": "m1_exit",
-  "wait": "m1_wait"
+  "wait": "m1_wait",
+  "key_pressed": "m1_key_pressed"
  }
 }

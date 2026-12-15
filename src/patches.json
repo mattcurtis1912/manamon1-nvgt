@@ -61,8 +61,8 @@
  },
  {
   "why": "F2 speaks the position when debug tools are on",
-  "old": "\tif (!m1_script_compiled())\n\t{\n\t\tv2 = key_pressed(KEY_F2);",
-  "new": "\tif (m1_debug_tools_enabled())\n\t{\n\t\tv2 = key_pressed(KEY_F2);"
+  "old": "\tif (!m1_script_compiled())\n\t{\n\t\tv2 = m1_key_pressed(KEY_F2);",
+  "new": "\tif (m1_debug_tools_enabled())\n\t{\n\t\tv2 = m1_key_pressed(KEY_F2);"
  },
  {
   "why": "Puzzles option: pushing a box solves its puzzle when puzzles are off",
@@ -93,15 +93,5 @@
   "why": "Options menu: Puzzles option handler",
   "old": "\t\tv15 = menu_get_item_name(v10);\n\t\tif (v15 == \"tts\")\n",
   "new": "\t\tv15 = menu_get_item_name(v10);\n\t\tif (v15 == \"puzzles\")\n\t\t{\n\t\t\tm1_toggle_puzzles();\n\t\t}\n\t\tif (v15 == \"tts\")\n"
- },
- {
-  "why": "DEBUG (temporary): key diagnostics in waiting()",
-  "old": "alse;\n\t}\n\tif (v3_2)\n\t{\n\t\tonline.request_event(true);\n\t}\n\tif (key_pressed(KEY_F10))\n\t{\n\t\tif (fight !is null)\n\t\t{\n\t\t\tv3_3 = fight.debug_battle;\n\t\t}\n\t\telse\n\t\t{\n\t\t\tv3_3 = false;\n\t\t}\n\t\tif (v3_3)\n\t\t{\n\t\t\tfight.output_debug_messages();\n\t\t\tspeak(\"Debug log exported.\", true, true, false);\n\t\t}\n\t}\n\tm1_wait(5);\n",
-  "new": "alse;\n\t}\n\tif (v3_2)\n\t{\n\t\tonline.request_event(true);\n\t}\n\tif (key_pressed(KEY_F10))\n\t{\n\t\tif (fight !is null)\n\t\t{\n\t\t\tv3_3 = fight.debug_battle;\n\t\t}\n\t\telse\n\t\t{\n\t\t\tv3_3 = false;\n\t\t}\n\t\tif (v3_3)\n\t\t{\n\t\t\tfight.output_debug_messages();\n\t\t\tspeak(\"Debug log exported.\", true, true, false);\n\t\t}\n\t}\n\tm1_wait(5);\n\tm1_key_diag();\n"
- },
- {
-  "why": "DEBUG (temporary): log item description key handling",
-  "old": "void view_item_keystrokes(collect@ p0)\n{\n\tstring v5;\n\tequipment@ v9;\n",
-  "new": "void view_item_keystrokes(collect@ p0)\n{\n\tstring v5;\n\tequipment@ v9;\n\tif (m1_debug_tools_enabled() && key_down(KEY_N)) m1_debug(\"view_item_keystrokes: N held, item \" + (p0 is null ? \"null\" : p0.get_name()));\n"
  }
 ]

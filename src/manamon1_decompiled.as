@@ -4010,9 +4010,9 @@ class wireless_manager
 		{
 			while (true)
 			{
-				if (!key_pressed(KEY_I))
+				if (!m1_key_pressed(KEY_I))
 				{
-					v1 = key_pressed(KEY_P);
+					v1 = m1_key_pressed(KEY_P);
 				}
 				else
 				{
@@ -4041,7 +4041,7 @@ class wireless_manager
 					this.shutdown();
 					return;
 				}
-				if (key_pressed(KEY_RETURN))
+				if (m1_key_pressed(KEY_RETURN))
 				{
 					if (this.peers.length() != 0)
 					{
@@ -4143,7 +4143,7 @@ class wireless_manager
 						v15 = this.event;
 						this.add_queued_event(v15);
 					}
-					if (key_pressed(KEY_ESCAPE))
+					if (m1_key_pressed(KEY_ESCAPE))
 					{
 						this.shutdown();
 						return false;
@@ -4662,7 +4662,7 @@ class wireless_manager
 		v1 = online.event;
 		this.handle_text_message_event(v1);
 		this.handle_queued_text_message_events();
-		if (key_pressed(KEY_F3))
+		if (m1_key_pressed(KEY_F3))
 		{
 			if (online_text_messaging)
 			{
@@ -4683,7 +4683,7 @@ class wireless_manager
 		}
 		if (shift_keys_down())
 		{
-			v4 = key_pressed(KEY_F2);
+			v4 = m1_key_pressed(KEY_F2);
 		}
 		else
 		{
@@ -4696,7 +4696,7 @@ class wireless_manager
 		}
 		if (!shift_keys_down())
 		{
-			v3 = key_pressed(KEY_F2);
+			v3 = m1_key_pressed(KEY_F2);
 		}
 		else
 		{
@@ -28754,9 +28754,9 @@ class telephone
 			}
 			v3++;
 		}
-		if (!key_pressed(KEY_MINUS))
+		if (!m1_key_pressed(KEY_MINUS))
 		{
-			if (!key_pressed(KEY_EQUALS))
+			if (!m1_key_pressed(KEY_EQUALS))
 			{
 				return -1;
 			}
@@ -29253,12 +29253,12 @@ class piano_interface
 			waiting(true, true);
 			this.instrument.check();
 			this.check_piano_keys();
-			if (key_pressed(KEY_ESCAPE))
+			if (m1_key_pressed(KEY_ESCAPE))
 			{
 				this.close_piano();
 				return;
 			}
-			if (key_pressed(KEY_BACK))
+			if (m1_key_pressed(KEY_BACK))
 			{
 				this.close_piano();
 				return;
@@ -29268,55 +29268,55 @@ class piano_interface
 
 	void check_piano_keys()
 	{
-		if (key_pressed(KEY_A))
+		if (m1_key_pressed(KEY_A))
 		{
 			this.instrument.play("c" + this.octave);
 		}
-		if (key_pressed(KEY_W))
+		if (m1_key_pressed(KEY_W))
 		{
 			this.instrument.play("c#" + this.octave);
 		}
-		if (key_pressed(KEY_S))
+		if (m1_key_pressed(KEY_S))
 		{
 			this.instrument.play("d" + this.octave);
 		}
-		if (key_pressed(KEY_E))
+		if (m1_key_pressed(KEY_E))
 		{
 			this.instrument.play("d#" + this.octave);
 		}
-		if (key_pressed(KEY_D))
+		if (m1_key_pressed(KEY_D))
 		{
 			this.instrument.play("e" + this.octave);
 		}
-		if (key_pressed(KEY_F))
+		if (m1_key_pressed(KEY_F))
 		{
 			this.instrument.play("f" + this.octave);
 		}
-		if (key_pressed(KEY_T))
+		if (m1_key_pressed(KEY_T))
 		{
 			this.instrument.play("f#" + this.octave);
 		}
-		if (key_pressed(KEY_G))
+		if (m1_key_pressed(KEY_G))
 		{
 			this.instrument.play("g" + this.octave);
 		}
-		if (key_pressed(KEY_Y))
+		if (m1_key_pressed(KEY_Y))
 		{
 			this.instrument.play("g#" + this.octave);
 		}
-		if (key_pressed(KEY_H))
+		if (m1_key_pressed(KEY_H))
 		{
 			this.instrument.play("a" + this.octave);
 		}
-		if (key_pressed(KEY_U))
+		if (m1_key_pressed(KEY_U))
 		{
 			this.instrument.play("a#" + this.octave);
 		}
-		if (key_pressed(KEY_J))
+		if (m1_key_pressed(KEY_J))
 		{
 			this.instrument.play("b" + this.octave);
 		}
-		if (key_pressed(KEY_K))
+		if (m1_key_pressed(KEY_K))
 		{
 			this.instrument.play("c5");
 		}
@@ -34412,7 +34412,7 @@ class dynamic_menu
 							v22_3 = false;
 							if (this.allow_escape)
 							{
-								if (key_pressed(KEY_F5))
+								if (m1_key_pressed(KEY_F5))
 								{
 									play_cancel_noise();
 									all_menus_cancel = true;
@@ -34481,7 +34481,7 @@ class dynamic_menu
 							}
 							if (v5_7)
 							{
-								v36_3 = key_pressed(KEY_RIGHT);
+								v36_3 = m1_key_pressed(KEY_RIGHT);
 							}
 							else
 							{
@@ -34499,7 +34499,7 @@ class dynamic_menu
 								}
 								if (v1_7)
 								{
-									v2_3 = key_pressed(KEY_LEFT);
+									v2_3 = m1_key_pressed(KEY_LEFT);
 								}
 								else
 								{
@@ -34509,7 +34509,7 @@ class dynamic_menu
 								{
 									if (!control_keys_down())
 									{
-										v5_9 = key_pressed(this.get_backward_key());
+										v5_9 = m1_key_pressed(this.get_backward_key());
 									}
 									else
 									{
@@ -34527,7 +34527,7 @@ class dynamic_menu
 									{
 										if (control_keys_down())
 										{
-											v5_10 = key_pressed(this.get_backward_key());
+											v5_10 = m1_key_pressed(this.get_backward_key());
 										}
 										else
 										{
@@ -34537,7 +34537,7 @@ class dynamic_menu
 										{
 											if (control_keys_down())
 											{
-												v2_5 = key_pressed(this.get_forward_key());
+												v2_5 = m1_key_pressed(this.get_forward_key());
 											}
 											else
 											{
@@ -34547,7 +34547,7 @@ class dynamic_menu
 											{
 												if (!control_keys_down())
 												{
-													v1_0 = key_pressed(this.get_forward_key());
+													v1_0 = m1_key_pressed(this.get_forward_key());
 												}
 												else
 												{
@@ -34563,7 +34563,7 @@ class dynamic_menu
 												}
 												if (!v24_0)
 												{
-													if (key_pressed(KEY_F1))
+													if (m1_key_pressed(KEY_F1))
 													{
 														speak(p0, false, true, true);
 													}
@@ -51748,7 +51748,7 @@ class minigame
 	bool handle_exit()
 	{
 		int v3;
-		if (!key_pressed(KEY_ESCAPE))
+		if (!m1_key_pressed(KEY_ESCAPE))
 		{
 			return false;
 		}
@@ -51827,13 +51827,13 @@ class manaflex : minigame
 			{
 				return 0;
 			}
-			if (!key_pressed(KEY_RETURN))
+			if (!m1_key_pressed(KEY_RETURN))
 			{
 				if (v14.get_elapsed() >= double(v15))
 				{
 					this.game.play_stationary(this.path + "trigger.wav", false, false);
 					@v22 = timer();
-					while (!key_pressed(KEY_RETURN))
+					while (!m1_key_pressed(KEY_RETURN))
 					{
 						waiting(true, true);
 						if (v22.get_elapsed() >= 1000.0)
@@ -52236,7 +52236,7 @@ class coin_collector : minigame
 			}
 			v18 = this.game_x;
 			v19_0 = this.game_y;
-			if (key_pressed(KEY_DOWN))
+			if (m1_key_pressed(KEY_DOWN))
 			{
 				this.game_y--;
 				if (this.game_y < 0)
@@ -52244,11 +52244,11 @@ class coin_collector : minigame
 					this.game_y = 0;
 				}
 			}
-			if (key_pressed(KEY_UP))
+			if (m1_key_pressed(KEY_UP))
 			{
 				this.game_y++;
 			}
-			if (key_pressed(KEY_LEFT))
+			if (m1_key_pressed(KEY_LEFT))
 			{
 				this.game_x--;
 				if (this.game_x < 0)
@@ -52256,7 +52256,7 @@ class coin_collector : minigame
 					this.game_x = 0;
 				}
 			}
-			if (key_pressed(KEY_RIGHT))
+			if (m1_key_pressed(KEY_RIGHT))
 			{
 				this.game_x++;
 			}
@@ -52554,7 +52554,7 @@ class manamem : minigame
 				}
 				v4++;
 			}
-			if (key_pressed(KEY_ESCAPE))
+			if (m1_key_pressed(KEY_ESCAPE))
 			{
 				break;
 			}
@@ -52876,7 +52876,7 @@ class monseye : minigame
 				}
 				this.target.set_pitch(this.z);
 			}
-			if (key_pressed(KEY_BACK))
+			if (m1_key_pressed(KEY_BACK))
 			{
 				if (!this.loaded)
 				{
@@ -52888,7 +52888,7 @@ class monseye : minigame
 					continue;
 				}
 			}
-			if (!key_pressed(KEY_SPACE))
+			if (!m1_key_pressed(KEY_SPACE))
 			{
 				waiting(true, true);
 			}
@@ -53376,11 +53376,11 @@ class spacemon : minigame
 				v5.restart();
 			}
 			v17_1 = this.game_x;
-			if (key_pressed(KEY_SPACE))
+			if (m1_key_pressed(KEY_SPACE))
 			{
 				this.shoot();
 			}
-			if (key_pressed(KEY_LEFT))
+			if (m1_key_pressed(KEY_LEFT))
 			{
 				this.game_x--;
 				if (this.game_x < 0)
@@ -53388,7 +53388,7 @@ class spacemon : minigame
 					this.game_x = 0;
 				}
 			}
-			if (key_pressed(KEY_RIGHT))
+			if (m1_key_pressed(KEY_RIGHT))
 			{
 				this.game_x++;
 				if (this.game_x > 25)
@@ -53601,7 +53601,7 @@ class mathmon : minigame
 	void check_input()
 	{
 		int v3;
-		if (key_pressed(KEY_SPACE))
+		if (m1_key_pressed(KEY_SPACE))
 		{
 			this.repeat_problem();
 		}
@@ -53614,19 +53614,19 @@ class mathmon : minigame
 			}
 			v3++;
 		}
-		if (key_pressed(KEY_MINUS))
+		if (m1_key_pressed(KEY_MINUS))
 		{
 			this.type("-");
 		}
-		if (key_pressed(KEY_PERIOD))
+		if (m1_key_pressed(KEY_PERIOD))
 		{
 			this.type(".");
 		}
-		if (key_pressed(KEY_DELETE))
+		if (m1_key_pressed(KEY_DELETE))
 		{
 			this.clear();
 		}
-		if (!key_pressed(KEY_RETURN))
+		if (!m1_key_pressed(KEY_RETURN))
 		{
 			return;
 		}
@@ -54807,7 +54807,7 @@ void debug_hotkeys()
 	bool v3;
 	if (m1_debug_tools_enabled())
 	{
-		v2 = key_pressed(KEY_F2);
+		v2 = m1_key_pressed(KEY_F2);
 	}
 	else
 	{
@@ -54819,7 +54819,7 @@ void debug_hotkeys()
 	}
 	if (!m1_script_compiled())
 	{
-		v3 = key_pressed(KEY_F13);
+		v3 = m1_key_pressed(KEY_F13);
 	}
 	else
 	{
@@ -57293,9 +57293,9 @@ void learn_game_sounds()
 					play_cancel_noise();
 					return;
 				}
-				if (!key_pressed(KEY_UP))
+				if (!m1_key_pressed(KEY_UP))
 				{
-					if (key_pressed(KEY_DOWN))
+					if (m1_key_pressed(KEY_DOWN))
 					{
 						v1++;
 						pool.destroy_sound(v17);
@@ -57495,7 +57495,7 @@ void tts_configuration_menu()
 			waiting(false, true);
 			if (control_keys_down())
 			{
-				v12_0 = key_pressed(KEY_F);
+				v12_0 = m1_key_pressed(KEY_F);
 			}
 			else
 			{
@@ -57510,7 +57510,7 @@ void tts_configuration_menu()
 					speak_voice_name(v10, v1);
 				}
 			}
-			if (key_pressed(KEY_UP))
+			if (m1_key_pressed(KEY_UP))
 			{
 				v10--;
 				if (v10 < 0)
@@ -57519,7 +57519,7 @@ void tts_configuration_menu()
 				}
 				speak_voice_name(v10, v1);
 			}
-			if (key_pressed(KEY_DOWN))
+			if (m1_key_pressed(KEY_DOWN))
 			{
 				v10++;
 				if (v10 >= v4.length())
@@ -57541,7 +57541,7 @@ void tts_configuration_menu()
 				voice.set_current_voice(v10);
 				v11 = v10;
 			}
-			if (key_pressed(KEY_RIGHT))
+			if (m1_key_pressed(KEY_RIGHT))
 			{
 				v16_1 = voice.rate;
 				voice.rate = voice.rate + 1;
@@ -57554,7 +57554,7 @@ void tts_configuration_menu()
 					play_error_sound();
 				}
 			}
-			if (key_pressed(KEY_LEFT))
+			if (m1_key_pressed(KEY_LEFT))
 			{
 				v16_2 = voice.rate;
 				voice.rate = voice.rate - 1;
@@ -57567,7 +57567,7 @@ void tts_configuration_menu()
 					play_error_sound();
 				}
 			}
-			if (key_pressed(KEY_RBRACKET))
+			if (m1_key_pressed(KEY_RBRACKET))
 			{
 				v16_3 = voice.pitch;
 				voice.pitch = voice.pitch + 1;
@@ -57580,7 +57580,7 @@ void tts_configuration_menu()
 					play_error_sound();
 				}
 			}
-			if (key_pressed(KEY_LBRACKET))
+			if (m1_key_pressed(KEY_LBRACKET))
 			{
 				v16_4 = voice.pitch;
 				voice.pitch = voice.pitch - 1;
@@ -57595,7 +57595,7 @@ void tts_configuration_menu()
 			}
 			if (shift_keys_down())
 			{
-				v7 = key_pressed(KEY_V);
+				v7 = m1_key_pressed(KEY_V);
 			}
 			else
 			{
@@ -57616,7 +57616,7 @@ void tts_configuration_menu()
 			}
 			if (!shift_keys_down())
 			{
-				v3_0 = key_pressed(KEY_V);
+				v3_0 = m1_key_pressed(KEY_V);
 			}
 			else
 			{
@@ -57635,9 +57635,9 @@ void tts_configuration_menu()
 					play_error_sound();
 				}
 			}
-			if (!key_pressed(KEY_RETURN))
+			if (!m1_key_pressed(KEY_RETURN))
 			{
-				if (key_pressed(KEY_ESCAPE))
+				if (m1_key_pressed(KEY_ESCAPE))
 				{
 					voice.set_current_voice(get_voice_id(current_voice_name));
 					voice.rate = v13;
@@ -59170,7 +59170,7 @@ bool continue_story()
 	bool v2;
 	if (!interact_keys())
 	{
-		v2 = key_pressed(KEY_X);
+		v2 = m1_key_pressed(KEY_X);
 	}
 	else
 	{
@@ -59244,7 +59244,7 @@ void waiting(bool p0 = true, bool p1 = true)
 	{
 		online.request_event(true);
 	}
-	if (key_pressed(KEY_F10))
+	if (m1_key_pressed(KEY_F10))
 	{
 		if (fight !is null)
 		{
@@ -59261,7 +59261,6 @@ void waiting(bool p0 = true, bool p1 = true)
 		}
 	}
 	m1_wait(5);
-	m1_key_diag();
 	if (allow_reset_game)
 	{
 		v3_4 = shift_keys_down();
@@ -59272,7 +59271,7 @@ void waiting(bool p0 = true, bool p1 = true)
 	}
 	if (v3_4)
 	{
-		v7_4 = key_pressed(KEY_F12);
+		v7_4 = m1_key_pressed(KEY_F12);
 	}
 	else
 	{
@@ -59289,7 +59288,7 @@ void waiting(bool p0 = true, bool p1 = true)
 	}
 	if (key_down(KEY_LMENU))
 	{
-		v7_0 = key_pressed(KEY_F4);
+		v7_0 = m1_key_pressed(KEY_F4);
 	}
 	else
 	{
@@ -61675,7 +61674,7 @@ void speak(string p0, bool p1 = true, bool p2 = true, bool p3 = true)
 			{
 				if (!interact_keys())
 				{
-					v4_2 = key_pressed(KEY_X);
+					v4_2 = m1_key_pressed(KEY_X);
 				}
 				else
 				{
@@ -61723,7 +61722,7 @@ void menu_error()
 			}
 			if (v3)
 			{
-				v1 = key_pressed(KEY_SPACE);
+				v1 = m1_key_pressed(KEY_SPACE);
 			}
 			else
 			{
@@ -64492,7 +64491,7 @@ string get_input(string p0, bool p1 = false, int p2 = - 1, bool p3 = true)
 	{
 		if (p1)
 		{
-			v3_5 = key_pressed(KEY_ESCAPE);
+			v3_5 = m1_key_pressed(KEY_ESCAPE);
 		}
 		else
 		{
@@ -64507,7 +64506,7 @@ string get_input(string p0, bool p1 = false, int p2 = - 1, bool p3 = true)
 		v6 = get_characters();
 		if (control_keys_down())
 		{
-			v1_4 = key_pressed(KEY_V);
+			v1_4 = m1_key_pressed(KEY_V);
 		}
 		else
 		{
@@ -64611,9 +64610,9 @@ string get_input(string p0, bool p1 = false, int p2 = - 1, bool p3 = true)
 				continue;
 			}
 		}
-		if (!key_pressed(KEY_UP))
+		if (!m1_key_pressed(KEY_UP))
 		{
-			v3_1 = key_pressed(KEY_DOWN);
+			v3_1 = m1_key_pressed(KEY_DOWN);
 		}
 		else
 		{
@@ -64632,7 +64631,7 @@ string get_input(string p0, bool p1 = false, int p2 = - 1, bool p3 = true)
 		}
 		if (v5 != "")
 		{
-			v2_3 = key_pressed(KEY_BACK);
+			v2_3 = m1_key_pressed(KEY_BACK);
 		}
 		else
 		{
@@ -64643,7 +64642,7 @@ string get_input(string p0, bool p1 = false, int p2 = - 1, bool p3 = true)
 			speak(convert_to_speakable(string_right(v5, 1)) + " deleted", false, true, true);
 			v5 = string_trim_right(v5, 1);
 		}
-		if (key_pressed(KEY_RETURN))
+		if (m1_key_pressed(KEY_RETURN))
 		{
 			if (v5 == "")
 			{
@@ -65054,7 +65053,7 @@ void examine_skill(skill@ p0)
 	bool v7_2;
 	string v8;
 	array<int>@ v10;
-	if (key_pressed(KEY_D) && (p0.effect == 0))
+	if (m1_key_pressed(KEY_D) && (p0.effect == 0))
 	{
 		v3 = p0.effect_points;
 		if (v3 < 0)
@@ -65063,15 +65062,15 @@ void examine_skill(skill@ p0)
 		}
 		speak(v3 + " effect points", false, true, true);
 	}
-	if (key_pressed(KEY_R) && (p0.effect == 0))
+	if (m1_key_pressed(KEY_R) && (p0.effect == 0))
 	{
 		speak(p0.critical_rate + " percent critical rate", false, true, true);
 	}
-	if (key_pressed(KEY_N))
+	if (m1_key_pressed(KEY_N))
 	{
 		speak(p0.get_description(), false, true, true);
 	}
-	if (key_pressed(KEY_A))
+	if (m1_key_pressed(KEY_A))
 	{
 		if (!p0.target_self)
 		{
@@ -65082,7 +65081,7 @@ void examine_skill(skill@ p0)
 			speak("The attack targets the user.", false, true, true);
 		}
 	}
-	if (key_pressed(KEY_S))
+	if (m1_key_pressed(KEY_S))
 	{
 		v8 = "Physical";
 		if (!p0.target_self)
@@ -65098,7 +65097,7 @@ void examine_skill(skill@ p0)
 		}
 		speak(v8 + " attack", false, true, true);
 	}
-	if (key_pressed(KEY_T))
+	if (m1_key_pressed(KEY_T))
 	{
 		v1 = true;
 		v5_1 = true;
@@ -65109,7 +65108,7 @@ void examine_skill(skill@ p0)
 	}
 	if (false)
 	{
-		v7_2 = key_pressed(KEY_M);
+		v7_2 = m1_key_pressed(KEY_M);
 	}
 	else
 	{
@@ -65129,7 +65128,7 @@ void examine_skill(skill@ p0)
 	}
 	if (v2_0)
 	{
-		v7_0 = key_pressed(KEY_U);
+		v7_0 = m1_key_pressed(KEY_U);
 	}
 	else
 	{
@@ -65149,7 +65148,7 @@ void examine_skill(skill@ p0)
 	}
 	if (v7_1)
 	{
-		v5_0 = key_pressed(KEY_U);
+		v5_0 = m1_key_pressed(KEY_U);
 	}
 	else
 	{
@@ -69174,7 +69173,7 @@ void allow_copy_text(string p0)
 {
 	if (p0 != "")
 	{
-		if (!key_pressed(KEY_Z))
+		if (!m1_key_pressed(KEY_Z))
 		{
 			return;
 		}
@@ -82184,7 +82183,7 @@ void storyline_scroll(string p0, bool p1 = true, bool p2 = true, bool p3 = false
 							allow_copy_text(v7[v9]);
 							if (control_keys_down())
 							{
-								v13 = key_pressed(KEY_S);
+								v13 = m1_key_pressed(KEY_S);
 							}
 							else
 							{
@@ -82198,7 +82197,7 @@ void storyline_scroll(string p0, bool p1 = true, bool p2 = true, bool p3 = false
 							}
 							if (v6)
 							{
-								v14_3 = key_pressed(KEY_T);
+								v14_3 = m1_key_pressed(KEY_T);
 							}
 							else
 							{
@@ -82835,9 +82834,9 @@ bool interact_keys()
 	bool v1;
 	bool v2;
 	bool v3;
-	if (!key_pressed(KEY_RETURN))
+	if (!m1_key_pressed(KEY_RETURN))
 	{
-		v1 = key_pressed(KEY_SPACE);
+		v1 = m1_key_pressed(KEY_SPACE);
 	}
 	else
 	{
@@ -82847,7 +82846,7 @@ bool interact_keys()
 	{
 		if (!control_keys_down())
 		{
-			v3 = key_pressed(KEY_C);
+			v3 = m1_key_pressed(KEY_C);
 		}
 		else
 		{
@@ -82890,7 +82889,7 @@ void check_input()
 	{
 		v2_3 = false;
 	}
-	if (v2_3 && key_pressed(KEY_F1))
+	if (v2_3 && m1_key_pressed(KEY_F1))
 	{
 		pause_all(0, 0, 0.0, false);
 		main_ambience.pause();
@@ -82899,13 +82898,13 @@ void check_input()
 		main_ambience.play_looped();
 	}
 	debug_hotkeys();
-	if (key_pressed(KEY_G))
+	if (m1_key_pressed(KEY_G))
 	{
 		speak(total_gold + " gold", false, true, true);
 	}
 	if (!shift_keys_down())
 	{
-		v3 = key_pressed(KEY_T);
+		v3 = m1_key_pressed(KEY_T);
 	}
 	else
 	{
@@ -82925,7 +82924,7 @@ void check_input()
 	}
 	if (v1_0)
 	{
-		v2_0 = key_pressed(KEY_T);
+		v2_0 = m1_key_pressed(KEY_T);
 	}
 	else
 	{
@@ -82935,13 +82934,13 @@ void check_input()
 	{
 		speak(calculate_gametime(current_timer.get_time_remaining(), true), false, true, true);
 	}
-	if (key_pressed(KEY_R))
+	if (m1_key_pressed(KEY_R))
 	{
 		speak("Location, " + current_map.name, false, true, true);
 	}
-	if (!key_pressed(KEY_ESCAPE))
+	if (!m1_key_pressed(KEY_ESCAPE))
 	{
-		v1_1 = key_pressed(KEY_X);
+		v1_1 = m1_key_pressed(KEY_X);
 	}
 	else
 	{
@@ -83037,7 +83036,7 @@ void check_character(character@ p0, bool p1 = true, bool p2 = false)
 			manamon_name_hotkeys(p0);
 			if (!p2)
 			{
-				if (key_pressed(KEY_H))
+				if (m1_key_pressed(KEY_H))
 				{
 					if (!p1)
 					{
@@ -83050,7 +83049,7 @@ void check_character(character@ p0, bool p1 = true, bool p2 = false)
 				}
 				if (!shift_keys_down())
 				{
-					v3_4 = key_pressed(KEY_L);
+					v3_4 = m1_key_pressed(KEY_L);
 				}
 				else
 				{
@@ -83060,7 +83059,7 @@ void check_character(character@ p0, bool p1 = true, bool p2 = false)
 				{
 					speak(p0.display_name + " is level " + p0.level, false, true, true);
 				}
-				if (key_pressed(KEY_Y))
+				if (m1_key_pressed(KEY_Y))
 				{
 					if (!p0.creature_info.caught)
 					{
@@ -83106,11 +83105,11 @@ void check_character(character@ p0, bool p1 = true, bool p2 = false)
 						speak(v24_0, false, true, true);
 					}
 				}
-				if (key_pressed(KEY_N))
+				if (m1_key_pressed(KEY_N))
 				{
 					speak(p0.get_description(), false, true, true);
 				}
-				if (key_pressed(KEY_G))
+				if (m1_key_pressed(KEY_G))
 				{
 					v24_1 = "You have not captured " + a_or_an(p0.name, false, false);
 					if (p0.creature_info.caught)
@@ -83120,11 +83119,11 @@ void check_character(character@ p0, bool p1 = true, bool p2 = false)
 					v24_1 += ".";
 					speak(v24_1, false, true, true);
 				}
-				if (key_pressed(KEY_Q))
+				if (m1_key_pressed(KEY_Q))
 				{
 					speak(get_equipment_text(p0), false, true, true);
 				}
-				if (key_pressed(KEY_U))
+				if (m1_key_pressed(KEY_U))
 				{
 					v24_2 = get_status_message(p0);
 					if (v24_2 == "")
@@ -83140,31 +83139,31 @@ void check_character(character@ p0, bool p1 = true, bool p2 = false)
 				{
 					return;
 				}
-				if (key_pressed(KEY_P))
+				if (m1_key_pressed(KEY_P))
 				{
 					speak(p0.display_name + "'s training points, " + p0.get_usable_training_points(), false, true, true);
 				}
-				if (key_pressed(KEY_S))
+				if (m1_key_pressed(KEY_S))
 				{
 					speak(p0.display_name + "'s strength, " + p0.stat[1].display(), false, true, true);
 				}
-				if (key_pressed(KEY_F))
+				if (m1_key_pressed(KEY_F))
 				{
 					speak(p0.display_name + "'s speed, " + p0.stat[5].display(), false, true, true);
 				}
-				if (key_pressed(KEY_T))
+				if (m1_key_pressed(KEY_T))
 				{
 					speak(p0.display_name + "'s magic attack, " + p0.stat[3].display(), false, true, true);
 				}
-				if (key_pressed(KEY_E))
+				if (m1_key_pressed(KEY_E))
 				{
 					speak(p0.display_name + "'s magic defense, " + p0.stat[4].display(), false, true, true);
 				}
-				if (key_pressed(KEY_D))
+				if (m1_key_pressed(KEY_D))
 				{
 					speak(p0.display_name + "'s defense, " + p0.stat[2].display(), false, true, true);
 				}
-				if (key_pressed(KEY_O))
+				if (m1_key_pressed(KEY_O))
 				{
 					if (p0.held_item is null)
 					{
@@ -83177,7 +83176,7 @@ void check_character(character@ p0, bool p1 = true, bool p2 = false)
 				}
 				if (false)
 				{
-					v20 = key_pressed(KEY_M);
+					v20 = m1_key_pressed(KEY_M);
 				}
 				else
 				{
@@ -83189,7 +83188,7 @@ void check_character(character@ p0, bool p1 = true, bool p2 = false)
 				}
 				if (shift_keys_down())
 				{
-					v21_1 = key_pressed(KEY_L);
+					v21_1 = m1_key_pressed(KEY_L);
 				}
 				else
 				{
@@ -83230,9 +83229,9 @@ void manage_quick_item_keys()
 bool backup_keys()
 {
 	bool v1;
-	if (!key_pressed(KEY_ESCAPE))
+	if (!m1_key_pressed(KEY_ESCAPE))
 	{
-		v1 = key_pressed(KEY_X);
+		v1 = m1_key_pressed(KEY_X);
 	}
 	else
 	{
@@ -83249,11 +83248,11 @@ bool prior_key_pressed()
 {
 	bool v1;
 	bool v3;
-	if (!key_pressed(KEY_PRIOR))
+	if (!m1_key_pressed(KEY_PRIOR))
 	{
 		if (control_keys_down())
 		{
-			v3 = key_pressed(KEY_NUMPAD_9);
+			v3 = m1_key_pressed(KEY_NUMPAD_9);
 		}
 		else
 		{
@@ -83276,11 +83275,11 @@ bool next_key_pressed()
 {
 	bool v1;
 	bool v3;
-	if (!key_pressed(KEY_NEXT))
+	if (!m1_key_pressed(KEY_NEXT))
 	{
 		if (control_keys_down())
 		{
-			v3 = key_pressed(KEY_NUMPAD_3);
+			v3 = m1_key_pressed(KEY_NUMPAD_3);
 		}
 		else
 		{
@@ -83303,11 +83302,11 @@ bool home_key_pressed()
 {
 	bool v1;
 	bool v3;
-	if (!key_pressed(KEY_HOME))
+	if (!m1_key_pressed(KEY_HOME))
 	{
 		if (control_keys_down())
 		{
-			v3 = key_pressed(KEY_NUMPAD_7);
+			v3 = m1_key_pressed(KEY_NUMPAD_7);
 		}
 		else
 		{
@@ -83330,11 +83329,11 @@ bool end_key_pressed()
 {
 	bool v1;
 	bool v3;
-	if (!key_pressed(KEY_END))
+	if (!m1_key_pressed(KEY_END))
 	{
 		if (control_keys_down())
 		{
-			v3 = key_pressed(KEY_NUMPAD_1);
+			v3 = m1_key_pressed(KEY_NUMPAD_1);
 		}
 		else
 		{
@@ -83419,7 +83418,7 @@ void manamon_name_hotkeys(character@ p0)
 	string v5;
 	if (control_keys_down())
 	{
-		v2_0 = key_pressed(KEY_F4);
+		v2_0 = m1_key_pressed(KEY_F4);
 	}
 	else
 	{
@@ -83439,7 +83438,7 @@ void manamon_name_hotkeys(character@ p0)
 	}
 	if (v2_1)
 	{
-		v1_2 = key_pressed(KEY_M);
+		v1_2 = m1_key_pressed(KEY_M);
 	}
 	else
 	{
@@ -83465,7 +83464,7 @@ void manamon_name_hotkeys(character@ p0)
 	}
 	if (v2_2)
 	{
-		v1_0 = key_pressed(KEY_M);
+		v1_0 = m1_key_pressed(KEY_M);
 	}
 	else
 	{
@@ -83485,7 +83484,7 @@ void manamon_name_hotkeys(character@ p0)
 	}
 	if (v3)
 	{
-		v1_1 = key_pressed(KEY_M);
+		v1_1 = m1_key_pressed(KEY_M);
 	}
 	else
 	{
@@ -83515,9 +83514,9 @@ bool number_key_pressed(int p0)
 		switch (p0)
 		{
 			case 0:
-				if (!key_pressed(KEY_0))
+				if (!m1_key_pressed(KEY_0))
 				{
-					v1_3 = key_pressed(KEY_NUMPAD_0);
+					v1_3 = m1_key_pressed(KEY_NUMPAD_0);
 				}
 				else
 				{
@@ -83529,9 +83528,9 @@ bool number_key_pressed(int p0)
 				}
 				return true;
 			case 1:
-				if (!key_pressed(KEY_1))
+				if (!m1_key_pressed(KEY_1))
 				{
-					v3_3 = key_pressed(KEY_NUMPAD_1);
+					v3_3 = m1_key_pressed(KEY_NUMPAD_1);
 				}
 				else
 				{
@@ -83543,9 +83542,9 @@ bool number_key_pressed(int p0)
 				}
 				return true;
 			case 2:
-				if (!key_pressed(KEY_2))
+				if (!m1_key_pressed(KEY_2))
 				{
-					v1_4 = key_pressed(KEY_NUMPAD_2);
+					v1_4 = m1_key_pressed(KEY_NUMPAD_2);
 				}
 				else
 				{
@@ -83557,9 +83556,9 @@ bool number_key_pressed(int p0)
 				}
 				return true;
 			case 3:
-				if (!key_pressed(KEY_3))
+				if (!m1_key_pressed(KEY_3))
 				{
-					v3_4 = key_pressed(KEY_NUMPAD_3);
+					v3_4 = m1_key_pressed(KEY_NUMPAD_3);
 				}
 				else
 				{
@@ -83571,9 +83570,9 @@ bool number_key_pressed(int p0)
 				}
 				return true;
 			case 4:
-				if (!key_pressed(KEY_4))
+				if (!m1_key_pressed(KEY_4))
 				{
-					v1_0 = key_pressed(KEY_NUMPAD_4);
+					v1_0 = m1_key_pressed(KEY_NUMPAD_4);
 				}
 				else
 				{
@@ -83585,9 +83584,9 @@ bool number_key_pressed(int p0)
 				}
 				return true;
 			case 5:
-				if (!key_pressed(KEY_5))
+				if (!m1_key_pressed(KEY_5))
 				{
-					v3_0 = key_pressed(KEY_NUMPAD_5);
+					v3_0 = m1_key_pressed(KEY_NUMPAD_5);
 				}
 				else
 				{
@@ -83599,9 +83598,9 @@ bool number_key_pressed(int p0)
 				}
 				return true;
 			case 6:
-				if (!key_pressed(KEY_6))
+				if (!m1_key_pressed(KEY_6))
 				{
-					v1_1 = key_pressed(KEY_NUMPAD_6);
+					v1_1 = m1_key_pressed(KEY_NUMPAD_6);
 				}
 				else
 				{
@@ -83613,9 +83612,9 @@ bool number_key_pressed(int p0)
 				}
 				return true;
 			case 7:
-				if (!key_pressed(KEY_7))
+				if (!m1_key_pressed(KEY_7))
 				{
-					v3_1 = key_pressed(KEY_NUMPAD_7);
+					v3_1 = m1_key_pressed(KEY_NUMPAD_7);
 				}
 				else
 				{
@@ -83627,9 +83626,9 @@ bool number_key_pressed(int p0)
 				}
 				return true;
 			case 8:
-				if (!key_pressed(KEY_8))
+				if (!m1_key_pressed(KEY_8))
 				{
-					v1_2 = key_pressed(KEY_NUMPAD_8);
+					v1_2 = m1_key_pressed(KEY_NUMPAD_8);
 				}
 				else
 				{
@@ -83641,9 +83640,9 @@ bool number_key_pressed(int p0)
 				}
 				return true;
 			case 9:
-				if (!key_pressed(KEY_9))
+				if (!m1_key_pressed(KEY_9))
 				{
-					v3_2 = key_pressed(KEY_NUMPAD_9);
+					v3_2 = m1_key_pressed(KEY_NUMPAD_9);
 				}
 				else
 				{
@@ -83941,9 +83940,9 @@ collect@ inventory_menu(bool p0 = true, bool p1 = true, bool p2 = false)
 		pause_new_interacts = true;
 		while (true)
 		{
-			if (!key_pressed(KEY_ESCAPE))
+			if (!m1_key_pressed(KEY_ESCAPE))
 			{
-				v1_2 = key_pressed(KEY_X);
+				v1_2 = m1_key_pressed(KEY_X);
 			}
 			else
 			{
@@ -83955,7 +83954,7 @@ collect@ inventory_menu(bool p0 = true, bool p1 = true, bool p2 = false)
 				@v3 = null;
 				break;
 			}
-			if (!key_pressed(KEY_F5))
+			if (!m1_key_pressed(KEY_F5))
 			{
 				v1_5 = all_menus_cancel;
 			}
@@ -83975,9 +83974,9 @@ collect@ inventory_menu(bool p0 = true, bool p1 = true, bool p2 = false)
 			}
 			if (p0)
 			{
-				if (!key_pressed(KEY_RIGHT))
+				if (!m1_key_pressed(KEY_RIGHT))
 				{
-					if (key_pressed(KEY_LEFT))
+					if (m1_key_pressed(KEY_LEFT))
 					{
 						pocket_left();
 					}
@@ -83987,9 +83986,9 @@ collect@ inventory_menu(bool p0 = true, bool p1 = true, bool p2 = false)
 					pocket_right();
 				}
 			}
-			if (!key_pressed(KEY_UP))
+			if (!m1_key_pressed(KEY_UP))
 			{
-				if (!key_pressed(KEY_DOWN))
+				if (!m1_key_pressed(KEY_DOWN))
 				{
 					if (!home_key_pressed())
 					{
@@ -84203,12 +84202,11 @@ void view_item_keystrokes(collect@ p0)
 {
 	string v5;
 	equipment@ v9;
-	if (m1_debug_tools_enabled() && key_down(KEY_N)) m1_debug("view_item_keystrokes: N held, item " + (p0 is null ? "null" : p0.get_name()));
 	if (p0 is null)
 	{
 		return;
 	}
-	if (key_pressed(KEY_N))
+	if (m1_key_pressed(KEY_N))
 	{
 		v5 = p0.get_description();
 		if (v5 != "")
@@ -84221,35 +84219,35 @@ void view_item_keystrokes(collect@ p0)
 		return;
 	}
 	@v9 = cast<equipment>(p0);
-	if (key_pressed(KEY_S))
+	if (m1_key_pressed(KEY_S))
 	{
 		v9.speak_info(1);
 	}
-	if (key_pressed(KEY_D))
+	if (m1_key_pressed(KEY_D))
 	{
 		v9.speak_info(2);
 	}
-	if (key_pressed(KEY_F))
+	if (m1_key_pressed(KEY_F))
 	{
 		v9.speak_info(5);
 	}
-	if (key_pressed(KEY_T))
+	if (m1_key_pressed(KEY_T))
 	{
 		v9.speak_info(3);
 	}
-	if (key_pressed(KEY_E))
+	if (m1_key_pressed(KEY_E))
 	{
 		v9.speak_info(4);
 	}
-	if (key_pressed(KEY_R))
+	if (m1_key_pressed(KEY_R))
 	{
 		speak(plus_or_minus_number(v9.critical_rate) + " percent critical rate", false, true, true);
 	}
-	if (key_pressed(KEY_U))
+	if (m1_key_pressed(KEY_U))
 	{
 		speak(plus_or_minus_number(v9.get_stat_bonus(7)) + " accuracy", false, true, true);
 	}
-	!key_pressed(KEY_Q);
+	!m1_key_pressed(KEY_Q);
 }
 
 character@ select_party_member(array<character@>@ p0, bool p1 = false, string p2 = "%defaulttext%", int p3 = 1, bool p4 = true, item@ p5 = null)
@@ -86686,21 +86684,21 @@ int rpg_callback(dynamic_menu@ p0, string p1 = "")
 	bool v16;
 	double v27;
 	allow_copy_text(menu.get_option_text(p0.get_position() - 1));
-	if (!menu_viewing_recordings || !key_pressed(KEY_DELETE))
+	if (!menu_viewing_recordings || !m1_key_pressed(KEY_DELETE))
 	{
 		if (menu_manapedia)
 		{
-			if (key_pressed(KEY_S))
+			if (m1_key_pressed(KEY_S))
 			{
 				speak("You have seen " + get_seen_manamon_count() + " manamon.", false, true, true);
 			}
-			if (key_pressed(KEY_G))
+			if (m1_key_pressed(KEY_G))
 			{
 				speak("You have caught " + get_caught_manamon_count() + " manamon.", false, true, true);
 			}
-			if (!key_pressed(KEY_F))
+			if (!m1_key_pressed(KEY_F))
 			{
-				if (key_pressed(KEY_R))
+				if (m1_key_pressed(KEY_R))
 				{
 					return -3;
 				}
@@ -86793,12 +86791,12 @@ int rpg_callback(dynamic_menu@ p0, string p1 = "")
 		}
 		if (menu_focus_shop !is null)
 		{
-			if (key_pressed(KEY_G))
+			if (m1_key_pressed(KEY_G))
 			{
 				v27 = menu_focus_shop.get_total_money();
 				speak(v27 + " " + menu_focus_shop.get_currency(int(v27)) + ".", false, true, true);
 			}
-			if (key_pressed(KEY_I))
+			if (m1_key_pressed(KEY_I))
 			{
 				inventory_menu(true, false, false);
 			}
