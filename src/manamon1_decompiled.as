@@ -54337,6 +54337,10 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 			menu_add_item("Load game", "load", false);
 		}
 		menu_add_item("New Game", "new", false);
+		if (m1_any_story_moments())
+		{
+			menu_add_item("Replay a story moment", "replay", false);
+		}
 		menu_add_item("Import a Manamon 1 save", "import", false);
 		menu_add_item("Options", "options", false);
 		menu_add_item("Learn Game Sounds", "lgs", false);
@@ -54386,6 +54390,29 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 			new_game();
 			break;
 		}
+		if (v24 == "replay")
+		{
+			int slot = m1_story_replay_menu();
+			if (slot == 0)
+			{
+				continue;
+			}
+			dictionary@ d = m1_read_slot(slot);
+			if (d is null)
+			{
+				continue;
+			}
+			m1_set_active_slot(slot);
+			@save_data = d;
+			deserialize_calendar(start_adventure, save_data, "start_adventure");
+			if (start_adventure.get_year() <= 0)
+			{
+				start_adventure.reset();
+			}
+			allow_reset_game = true;
+			load(save_data);
+			break;
+		}
 		if (v24 == "import")
 		{
 			m1_import_save_menu();
@@ -54406,6 +54433,7 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 	}
 	initial_map.enter_map(xpos, ypos);
 	check_cheating();
+	m1_run_pending_story_event();
 	if (!applied_landscape_patch)
 	{
 		patch_landscapes();
@@ -69536,6 +69564,7 @@ void deviant_introduction(character@ p0)
 
 void meeting_rival(interact@ p0)
 {
+	m1_story_checkpoint(p0, "meeting_rival", "A young girl, about my age, approached me as I exited my house.");
 	storyline_scroll("A young girl, about my age, approached me as I exited my house.[/]I recognized her as a familiar former classmate named Sierra.[/]Oh, hey there " + player.name + "! sierra exclaimed as she reached me.[/]You must be headed to doctor murettes' office![/]I hear you are going to leave Sirot town to tame Manamon![/]Since Doctor Murettes is my mom, I'm going to start taming Manamon too![/]Well, tell you what.[/]I'll meet you at her office, kay?[/]She runs off.[/]As usual, couldn't even get a word in. I said.", true, true, false, null);
 	p0.add_mode(1);
 	cast<connection>(global_interacts[sirot_gate_slot]).set_lock(true, "The gate is locked.", -1, false);
@@ -69543,6 +69572,7 @@ void meeting_rival(interact@ p0)
 
 void at_murettes_house(interact@ p0)
 {
+	m1_story_checkpoint(p0, "at_murettes_house", "Doctor Murettes noticed me as I walked through the door.");
 	play_se("notice", false, 0.0f, 0, "", false);
 	rest(100);
 	storyline_scroll("Doctor Murettes noticed me as I walked through the door.[/]Oh, hi " + player.name + "! She said.[/]Sierra![/]Sierra, " + player.name + " is here!", false, true, false, null);
@@ -69563,6 +69593,7 @@ void at_murettes_house(interact@ p0)
 
 void choosing_wisely(interact@ p0)
 {
+	m1_story_checkpoint(p0, "choosing_wisely", "Right, here we are. Doctor Murettes said.");
 	storyline_scroll("Right, here we are. Doctor Murettes said.[/]My office.[/]You see those three creatures in the corner?[/]Their names are Leefox, Aquaffe, and Flammia.[/]You may take one of them to be your own Manamon.[/]" + player.name + ", why don't you choose first?", false, true, false, null);
 	p0.add_mode(1);
 }
@@ -69623,6 +69654,7 @@ void get_starter(character@ p0, interact@ p1)
 void sierra_battle(interact@ p0)
 {
 	battle@ v12;
+	m1_story_checkpoint(p0, "sierra_battle", "Hey wait! Sierra said as I approached the exit.");
 	change_music("rival", true, double(default_volume), true, true);
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("Hey wait! Sierra said as I approached the exit.[/]We should have a battle to see which of our manamon are better![/]Come on, unless you're, scared?", false, true, false, null);
@@ -69657,6 +69689,7 @@ void sierra_battle(interact@ p0)
 
 void helpful_healer(interact@ p0)
 {
+	m1_story_checkpoint(p0, "helpful_healer", "Your Manamon look tired.");
 	if (has_injured_manamon(your_party))
 	{
 		storyline_scroll("Your Manamon look tired.", true, true, false, null);
@@ -69675,12 +69708,14 @@ void helpful_healer(interact@ p0)
 
 void blockade_leaving(interact@ p0)
 {
+	m1_story_checkpoint(p0, "blockade_leaving", "Oh hello. A man said as he emerged from the forest ahead of me.");
 	storyline_scroll("Oh hello. A man said as he emerged from the forest ahead of me.[/]Who are you? I asked, mildly curious.[/]My name's officer Dale Rask. The man replied.[/]I was over in Hazeldale city checking out a recent theft.[/]Someone stole a bell from a belltower.[/]Oh, why would someone steel a bell? I asked, finding it slightly amusing.[/]Nobody knows, that's what makes this case odd. Officer Rask replied.[/]Anyway, sorry for wasting your time, I'll let you get on your way.", false, true, false, null);
 	p0.add_mode(1);
 }
 
 void yavon_intro(interact@ p0)
 {
+	m1_story_checkpoint(p0, "yavon_intro", "I bumped into a kid who looked about ten years old.");
 	play_se("bump_interact", true, 0.0f, 0, "sounds/interacts/", false);
 	storyline_scroll("I bumped into a kid who looked about ten years old.[/]Oops, sorry! I apologized.[/]No prob guy. He replied enthusiastically.[/]Say, you're a Manamon tamer, aren't you? He asked.[/]Yeah, I am, actually. I replied.[/]Neato! He exclaimed.[/]Can we have a battle?[/]Um, actually my Manamon are exhausted. I said.[/]I just finished traveling through the Amica Woods.[/]Oh. He said, sounding disappointed.[/]Hey, but how about we have a battle after you rest up?[/]I can do that. I said.[/]Cool! He said.[/]I'll be waiting for you in the hotel when you're all rested up.", true, true, false, null);
 	p0.add_mode(1);
@@ -69688,6 +69723,7 @@ void yavon_intro(interact@ p0)
 
 void yavon_battle(interact@ p0)
 {
+	m1_story_checkpoint(p0, "yavon_battle", "Hey!");
 	storyline_scroll("Hey!", true, true, false, null);
 	if (multiple_choice("Ya all rested up?", "Yes[nc]No", "question", false, true, true) != 2)
 	{
@@ -69704,6 +69740,7 @@ void yavon_battle(interact@ p0)
 void bellmaster_leader(interact@ p0)
 {
 	character@ v9;
+	m1_story_checkpoint(p0, "bellmaster_leader", "Oh, hello, didn't see you there. The man said.");
 	storyline_scroll("Oh, hello, didn't see you there. The man said.[/]I suppose you are here because you heard about the theft of the sacred bell.[/]I did hear about it, yes. I replied.[/]Why did you come here? The man asked.[/]Well, the stadium isn't opened and I thought I would come check this place out since there were lots of other people here. I said.[/]There were some strong tamers here as well, good practice for the stadium.[/]Then it is power you seek? He asked.[/]Well, um, not power, just um. I stopped speaking as I realized I didn't really have a response to this.[/]I understand. He said.[/]You will find no tamer more powerful than myself here at the belltower.[/]If you wish to become a stronger tamer then you should challenge me!", true, true, false, null);
 	battle_tamer(9, "saggoss", 0, -1, true);
 	storyline_scroll("You have bested me in a Manamon battle. Saggoss said.[/]This deserves some form of gift I think.[/]Here, have this Chingle I recently captured.", false, true, false, null);
@@ -69724,6 +69761,7 @@ void bellmaster_leader(interact@ p0)
 
 void amica_treasure_guard(interact@ p0)
 {
+	m1_story_checkpoint(p0, "amica_treasure_guard", "After you have one of the");
 	storyline_scroll("After you have one of the " + get_stadium_count() + " stadium keys, I'll let you past me.", true, true, false, null);
 	if (find_item(20, false) is null)
 	{
@@ -69736,6 +69774,7 @@ void amica_treasure_guard(interact@ p0)
 void stadium_oden(interact@ p0)
 {
 	battle@ v9;
+	m1_story_checkpoint(p0, "stadium_oden", "Hello challenger. Oden said.");
 	storyline_scroll("Hello challenger. Oden said.[/]What is your name?[/]Erm, " + player.name + ". I said.[/]I was mildly surprised to find out Oden was a woman.[/]With a name like Oden, I expected a man.[/]Is this your first stadium battle? She asked.[/]Yes. I acknowledged.[/]Then prepare for a fight you won't soon forget!", true, true, false, null);
 	@v9 = battle_tamer(11, "oden", 0, 1, false);
 	v9.bgm = "boss";
@@ -69755,6 +69794,7 @@ void stadium_oden(interact@ p0)
 void hazeldale_trade(interact@ p0)
 {
 	int v11;
+	m1_story_checkpoint(p0, "hazeldale_trade", "Rick: I'm not too fond of my Feruddae.");
 	storyline_scroll("Rick: I'm not too fond of my Feruddae.", true, true, false, null);
 	if (multiple_choice("Will you trade me a Jiminar for my Feruddae?", "Yes[nc]No", "question", false, true, true) == 1)
 	{
@@ -69786,6 +69826,7 @@ void pandourbit_in_amica_woods(interact@ p0)
 
 void heal_for_money(interact@ p0)
 {
+	m1_story_checkpoint(p0, "heal_for_money", "Your manamon look pretty beat up.");
 	if (has_injured_manamon(your_party))
 	{
 		storyline_scroll("Your manamon look pretty beat up.[/]I'll heal them if you pay me " + 250 + " gold.", true, true, false, null);
@@ -69811,6 +69852,7 @@ void heal_for_money(interact@ p0)
 
 void hazeldale_letters_from_sister(interact@ p0)
 {
+	m1_story_checkpoint(p0, "hazeldale_letters_from_sister", "Dear big brother.");
 	sleep_in_bed();
 	fade(music, music.get_volume(), -60.0, 3000.0, true);
 	change_music("dear_big_brother", true, double(default_volume), true, true);
@@ -69831,6 +69873,7 @@ void enter_octoross(interact@ p0)
 	battle@ v11;
 	character@ v18;
 	datapoint@ v22;
+	m1_story_checkpoint(p0, "enter_octoross", "Stop right there fool! A man shouted at me as I walked.");
 	change_music("shadows", true, double(default_volume), true, true);
 	storyline_scroll("Stop right there fool! A man shouted at me as I walked.[/]Hmm? I say.[/]You, what is your name? The man asked.[/]Umm, I think I'll keep that information to myself, thanks. I stated.[/]I was a bit unnerved by all of the weird people seemingly around the Sqien path.[/]Bah. The man said.[/]You'll tell me.[/]No, I, won't! I said, getting a little angry.[/]Never mind then. He said.[/]He then pushed me down and grabbed my bag.[/]Hey what are you-- I said, trailing off.[/]You are " + player.name + " the man stated.[/]He rummaged around in my bag for a moment and tossed it to the ground.[/]You haven't got anything of value in here I see.[/]That Amplify Key is about the most rare item you own, but I have no need for such trinkets.[/]Who the hell do you think you are? I asked, gasping for breath after being winded by him throwing me on the ground previously.[/]I am Octoross, leader of the Shadow Warrior Alliance. He said, proudly.[/]I bet you were thinking the Shadow Warriors were a joke of an organization after your encounters with the Shadow Apprentices earlier.[/]But they are new to the Shadow Warriors and do not understand that goofing off is absolutely not tolerated![/]Well, since you had nothing of value in that bag, I'll take a look at your Manamon.[/]They are superior to my apprentices it seems.[/]Never! I shouted.[/]Never? He taunted.[/]Never?[/]We'll see!", true, true, false, null);
 	@v11 = battle_tamer(13, "octoross", 0, 1, false);
@@ -69874,6 +69917,7 @@ void enter_octoross(interact@ p0)
 
 void weird_place_for_a_bed(interact@ p0)
 {
+	m1_story_checkpoint(p0, "weird_place_for_a_bed", "A bed?");
 	storyline_scroll("A bed?[/]Here?[/]That's kind of odd.[/]Well, it's a bed, it will work as good as any other.", true, true, false, null);
 	heal_all(your_party);
 	p0.add_mode(1);
@@ -69881,6 +69925,7 @@ void weird_place_for_a_bed(interact@ p0)
 
 void yavon_finds_you(interact@ p0)
 {
+	m1_story_checkpoint(p0, "yavon_finds_you", "Wo, hey! A young sounding voice said.");
 	storyline_scroll("Wo, hey! A young sounding voice said.[/]Who's there, I can't see you.[/]The voice was oddly familiar, but I could not, for the life of me, place it.[/]Well listen, I've got Manamon, and if you don't show yourself, I'll have them attack you. The voice continued.[/]I don't like creepsters creeping up on me when I'm just walking through a dark deserted cave.[/]Hello? I shouted.[/]It's me, " + player.name + ".[/]What's that guy? The voice said, and I suddenly realized who the voice belonged to.[/]Yavon? I asked.[/]He moved closer to me so we could both see each other.[/]You bet ya guy, how've you been since our battle? The kid asked.[/]A lot has happened after I last saw you, actually. I said.", false, true, false, null);
 	rest(750);
 	storyline_scroll("I proceeded to tell him about the belltower, the battle with Oden, and how I was pulverized by Octoross.[/]He told me in turn how he trained up for a day or so battling feral manamon and defeated the Hazeldale Stadium.", false, true, false, null);
@@ -69903,6 +69948,7 @@ void octoross_again(interact@ p0)
 	int v20_0;
 	int v20_1;
 	array<string>@ v30;
+	m1_story_checkpoint(p0, "octoross_again", "Shhhh. I whispered.");
 	change_music("shadows", true, double(default_volume), true, true);
 	storyline_scroll("Shhhh. I whispered.[/]It's him, Octoross.[/]I don't think he sees us.[/]Octoross? Yavon asked, suddenly very frightened.[/]Here?[/]Yes, move over here beside me. I responded.[/]Yavon did so, saw the man, and let out a held breath.[/]My god! He exclaimed, still whispering.[/]He looks just like how you described.[/]Yavon leaned forward to get a closer look, and tripped over my right foot.[/]Octoross turned to look at us, and Yavon bolted.[/]Hey, you! Octoross shouted.[/]Yavon turned, feeling he was at a safe distance.[/]His body was obscured in shadow.[/]Well if it isn't " + player.name + ". Octoross said quietly.[/]How interesting, I find it very very interesting you managed to survive this long without a Manamon to support you.[/]Actually it's your damn fault. I snarled, feeling very angry with the thief.[/]You dropped one of your nets, and it contained a Ratsal.[/]Did I indeed. He stated, sounding mildly surprised.[/]That's not like me at all![/]I am not used to making foolish mistakes like that.[/]No matter, the creatures you used to love so much shall now be your downfall, and not even your friend in the shadows can save you from this![/]Prepare to say your last goodbyes " + player.name + "!", true, true, false, null);
 	@v11 = tamer();
@@ -69967,6 +70013,7 @@ void lara_and_daxton(interact@ p0)
 	sound@ v8;
 	int v9;
 	move_scene@ v15;
+	m1_story_checkpoint(p0, "lara_and_daxton", "I'm sorry Daxton, I am sorry! A female voice said.");
 	audio.fade(music, int(music.get_volume()), -60, 5000);
 	@v8 = get_interact_sound(hansha_stream_slot);
 	v9 = int(v8.get_volume());
@@ -70001,6 +70048,7 @@ void lara_and_daxton(interact@ p0)
 void sierra_in_mineruff(interact@ p0)
 {
 	battle@ v14;
+	m1_story_checkpoint(p0, "sierra_in_mineruff", "Hey");
 	change_music("rival", true, double(default_volume), true, true);
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("Hey " + player.name + ", wait up! A familiar voice said.", false, true, false, null);
@@ -70024,6 +70072,7 @@ void guessing_game(interact@ p0)
 	int v18;
 	bool v19;
 	int v20;
+	m1_story_checkpoint(p0, "guessing_game", "Nobody ever wants to play with me.");
 	storyline_scroll("Nobody ever wants to play with me.[/]It makes me real sad.", true, true, false, null);
 	if (multiple_choice("Will you play with me?", "Yes[nc]No", "question", false, true, true) != 2)
 	{
@@ -70068,6 +70117,7 @@ void guessing_game(interact@ p0)
 
 void arcade_slot_machine(interact@ p0)
 {
+	m1_story_checkpoint(p0, "arcade_slot_machine", "The slot machines are locked until you have 4 Stadium Keys.");
 	if (has_item(46))
 	{
 		slot_machine().game_menu();
@@ -70078,6 +70128,7 @@ void arcade_slot_machine(interact@ p0)
 
 void arcade_manaflex(interact@ p0)
 {
+	m1_story_checkpoint(p0, "arcade_manaflex", "Manaflex is locked until you have 3 Stadium Keys.");
 	if (has_item(39))
 	{
 		manaflex().game_menu();
@@ -70088,6 +70139,7 @@ void arcade_manaflex(interact@ p0)
 
 void arcade_coin_collector(interact@ p0)
 {
+	m1_story_checkpoint(p0, "arcade_coin_collector", "Coin Collector is locked until you have 2 Stadium Keys.");
 	if (has_item(30))
 	{
 		coin_collector().game_menu();
@@ -70103,6 +70155,7 @@ void arcade_manamem(interact@ p0)
 
 void arcade_monseye(interact@ p0)
 {
+	m1_story_checkpoint(p0, "arcade_monseye", "Monseye is locked until you have 5 Stadium Keys.");
 	if (has_item(51))
 	{
 		monseye().game_menu();
@@ -70113,6 +70166,7 @@ void arcade_monseye(interact@ p0)
 
 void arcade_highlow(interact@ p0)
 {
+	m1_story_checkpoint(p0, "arcade_highlow", "The High Low game is locked until you have 6 Stadium Keys.");
 	if (has_item(63))
 	{
 		highlow().game_menu();
@@ -70123,6 +70177,7 @@ void arcade_highlow(interact@ p0)
 
 void arcade_spacemon(interact@ p0)
 {
+	m1_story_checkpoint(p0, "arcade_spacemon", "Spacemon is locked until you have a Stadium Key.");
 	if (has_item(20))
 	{
 		spacemon().game_menu();
@@ -70133,6 +70188,7 @@ void arcade_spacemon(interact@ p0)
 
 void arcade_mathmon(interact@ p0)
 {
+	m1_story_checkpoint(p0, "arcade_mathmon", "Mathmon is locked until you have all Stadium Keys.");
 	if (has_item(64))
 	{
 		mathmon().game_menu();
@@ -70155,6 +70211,7 @@ void arcade_manager(interact@ p0)
 	int v20_1;
 	int v20_2;
 	int v27;
+	m1_story_checkpoint(p0, "arcade_manager", "Welcome to the Hansha Arcade!");
 	storyline_scroll("Welcome to the Hansha Arcade!", true, true, false, null);
 	v7 = "What can I help you with today?";
 	while (true)
@@ -70261,6 +70318,7 @@ void arcade_manager(interact@ p0)
 void a_group_of_wizz(interact@ p0)
 {
 	battle@ v11;
+	m1_story_checkpoint(p0, "a_group_of_wizz", "Come back here you, you, rodents! A woman shouted as I emerged from the cave.");
 	storyline_scroll("Come back here you, you, rodents! A woman shouted as I emerged from the cave.[/]Can I help yo--", false, true, false, null);
 	play_manamon_sfx(67, false, 0);
 	rest(500);
@@ -70284,6 +70342,7 @@ void a_group_of_wizz(interact@ p0)
 void avalette_trade(interact@ p0)
 {
 	int v11;
+	m1_story_checkpoint(p0, "avalette_trade", "Terry: Autoson's a nice Manamon.");
 	storyline_scroll("Terry: Autoson's a nice Manamon.", true, true, false, null);
 	if (multiple_choice("Would you be interested in trading me a Lonar for my Autoson?", "Yes[nc]No", "question", false, true, true) == 1)
 	{
@@ -70309,6 +70368,7 @@ void avalette_trade(interact@ p0)
 void avalette_trade2(interact@ p0)
 {
 	int v11;
+	m1_story_checkpoint(p0, "avalette_trade2", "James: I am desperately trying to find someone who would be interested in trading with me.");
 	storyline_scroll("James: I am desperately trying to find someone who would be interested in trading with me.[/]I am looking for an Autoson between level 25 and 29.[/]I'm offering a Montor in exchange.", true, true, false, null);
 	if (multiple_choice("Are you interested?", "Yes[nc]No", "question", false, true, true) == 1)
 	{
@@ -70341,6 +70401,7 @@ void return_to_me_the_ring(interact@ p0)
 	bool v4_2;
 	collect@ v11;
 	item@ v13;
+	m1_story_checkpoint(p0, "return_to_me_the_ring", "Really?");
 	if (multiple_choice("Right, have you found my ring?", "Yes[nc]No", "question", false, true, true) != 2)
 	{
 		storyline_scroll("Really?[/]Please, show it to me!", true, true, false, null);
@@ -70405,6 +70466,7 @@ void return_to_me_the_ring(interact@ p0)
 
 void avalette_letters_from_sister(interact@ p0)
 {
+	m1_story_checkpoint(p0, "avalette_letters_from_sister", "Dear big brother.");
 	sleep_in_bed();
 	fade(music, music.get_volume(), -60.0, 3000.0, true);
 	change_music("dear_big_brother", true, double(default_volume), true, true);
@@ -70422,6 +70484,7 @@ void avalette_letters_from_sister(interact@ p0)
 void noll_in_the_graveyard(interact@ p0)
 {
 	move_scene@ v10;
+	m1_story_checkpoint(p0, "noll_in_the_graveyard", "Oh, hello!");
 	rest(1000);
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("Oh, hello![/]Didn't see you there.[/]Do you need anything? The man standing next to the gravestone asked.[/]No, just looking around. I replied.[/]A short pause followed.[/]I think you are the only one here. I said conversationally.[/]Yeah. He said, sounding almost timid.[/]I come here often to relax. He added.[/]I don't get to do that much, relax I mean.[/]I come here at noon a few times a week.[/]It is hard to get a break when challengers come from all over wanting to get my stadium key.[/]But of course, you are a tamer yourself, aren't you.[/]I nodded.[/]Thought so. He said.[/]Well don't worry, I was just headed back anyway.[/]You won't have to wait long for your battle.[/]Though I'd venture a guess you will be waiting a while for the key.[/]You strike me as being just a little over confident.[/]No doubt your journey has been easy so far, yeah?[/]It only gets harder friend, over confidence will be your downfall.[/]But it is not my job to lecture.[/]Come on.[/]I'm sure I'll see you very soon.", true, true, false, null);
@@ -70435,6 +70498,7 @@ void noll_in_the_graveyard(interact@ p0)
 void selfish_ring_scene(interact@ p0)
 {
 	int v9;
+	m1_story_checkpoint(p0, "selfish_ring_scene", "No, I thought not.");
 	storyline_scroll("No, I thought not.[/]You see, I was at a marketplace the other day and saw my ring on display.[/]In a panic, I went up to the store manager and asked for my ring back.[/]He responded, \"Your ring my dear lad?[/]This ring was sold to us by a young tamer named " + player.name + ", not you.\"[/]What do you have to say for yourself you despicable, selfish, opportunistic bully!", true, true, false, null);
 	v9 = multiple_choice("How would you like to respond?", "It was an ugly ring anyway[nc]Finders keepers, don't ya know[nc]Buy Lara another ring", "question", false, true, true);
 	if (v9 == 1)
@@ -70460,6 +70524,7 @@ void selfish_ring_scene(interact@ p0)
 void stadium_noll(interact@ p0)
 {
 	battle@ v7;
+	m1_story_checkpoint(p0, "stadium_noll", "Hello again. Stadium Leader Noll greeted.");
 	if (is_registered(true))
 	{
 		storyline_scroll("Hello again. Stadium Leader Noll greeted.[/]You know, many tamers expect me to be an easy challenge because of my love for standard type Manamon.[/]Standard type Manamon are anything but easy, however, as you will soon see.[/]We shall have a three on three battle.[/]Let's go!", true, true, false, null);
@@ -70486,6 +70551,7 @@ void enter_avalette_stadium(interact@ p0)
 {
 	int v3_0;
 	bool v3_1;
+	m1_story_checkpoint(p0, "enter_avalette_stadium", "Oh, am I in your way?");
 	if (int(global_interacts[avalette_bed_slot].mode) >= 1)
 	{
 		v3_0 = noll_leader_slot;
@@ -70506,6 +70572,7 @@ void enter_avalette_stadium(interact@ p0)
 
 void father_torture(interact@ p0)
 {
+	m1_story_checkpoint(p0, "father_torture", "Meanwhile...");
 	kick_if_not_registered();
 	audio.fade(main_ambience, int(main_ambience.get_volume()), -70, 5000);
 	fade(music, music.get_volume(), -30.0, 1000.0, true);
@@ -70562,6 +70629,7 @@ void father_torture(interact@ p0)
 void receiving_the_pocket_copter(interact@ p0)
 {
 	move_scene@ v11;
+	m1_story_checkpoint(p0, "receiving_the_pocket_copter", "Hey, wait up! A familiar voice said, barely recognizable.");
 	kick_if_not_registered();
 	play_se("notice", true, 0.0f, 0, "", false);
 	rest(500);
@@ -70578,12 +70646,14 @@ void receiving_the_pocket_copter(interact@ p0)
 
 void watch_out_for_fire(interact@ p0)
 {
+	m1_story_checkpoint(p0, "watch_out_for_fire", "Yikes!");
 	storyline_scroll("Yikes![/]I can see open flames![/]If I touch them, the first living Manamon in my party will suffer significant damage.", true, true, false, null);
 	p0.add_mode(1);
 }
 
 void ascend_the_rocky_stairs(interact@ p0)
 {
+	m1_story_checkpoint(p0, "ascend_the_rocky_stairs", "Steps built into the mountain, terrific!");
 	storyline_scroll("Steps built into the mountain, terrific![/]They will take me closer to my destination.", true, true, false, null);
 	p0.add_mode(1);
 }
@@ -70597,6 +70667,7 @@ void pendent_thievery(interact@ p0)
 {
 	battle@ v9;
 	sound@ v16;
+	m1_story_checkpoint(p0, "pendent_thievery", "To think you have my pendent. The familiar voice of Octoross said as he steps in front of me.");
 	kick_if_not_registered();
 	change_music("octoross", true, double(default_volume), true, true);
 	rest(1500);
@@ -70640,6 +70711,7 @@ void pendent_thievery(interact@ p0)
 void prepare_fall_event(interact@ p0)
 {
 	bool v1;
+	m1_story_checkpoint(p0, "prepare_fall_event", "Wait, I just had an idea.");
 	p0.set_check_event_function(1);
 	if (has_rope())
 	{
@@ -70672,6 +70744,7 @@ void fall_to_beach(interact@ p0)
 
 void cleanup_block(interact@ p0)
 {
+	m1_story_checkpoint(p0, "cleanup_block", "Sorry mate, just cleaning up a mess here, I'll be gone in just a bit.");
 	storyline_scroll("Sorry mate, just cleaning up a mess here, I'll be gone in just a bit.[/]Oh, and looks like you've got some Ketchup on your hand there.", true, true, false, null);
 	restore_player_position();
 }
@@ -70686,6 +70759,7 @@ void meeting_rena(interact@ p0)
 	move_scene@ v10;
 	move_scene@ v13;
 	move_scene@ v14;
+	m1_story_checkpoint(p0, "meeting_rena", "Oh, hey! The girl said.");
 	kick_if_not_registered();
 	rest(300);
 	play_se("notice", false, 0.0f, 0, "", false);
@@ -70728,6 +70802,7 @@ void meeting_rena(interact@ p0)
 
 void peggisen_captured(interact@ p0)
 {
+	m1_story_checkpoint(p0, "peggisen_captured", "");
 	kick_if_not_registered();
 	audio.fade(music, int(music.get_volume()), -80, 2500);
 	audio.fade(main_ambience, int(main_ambience.get_volume()), -80, 2500);
@@ -70745,6 +70820,7 @@ void peggisen_captured(interact@ p0)
 
 void sancot_letters_from_sister(interact@ p0)
 {
+	m1_story_checkpoint(p0, "sancot_letters_from_sister", "Hey big bro.");
 	kick_if_not_registered();
 	sleep_in_bed();
 	fade(music, music.get_volume(), -60.0, 5000.0, true);
@@ -70758,6 +70834,7 @@ void sancot_letters_from_sister(interact@ p0)
 
 void jemma_fights(interact@ p0)
 {
+	m1_story_checkpoint(p0, "jemma_fights", "I've been training and training, some day I'll be a real great tamer!");
 	storyline_scroll("I've been training and training, some day I'll be a real great tamer!", true, true, false, null);
 	if (multiple_choice("Want to give me a challenge?", "Yes[nc]No", "question", false, true, true) != 2)
 	{
@@ -70773,6 +70850,7 @@ void jemma_fights(interact@ p0)
 void play_the_piano(interact@ p0)
 {
 	int v7;
+	m1_story_checkpoint(p0, "play_the_piano", "It is a nice big piano.");
 	kick_if_not_registered();
 	storyline_scroll("It is a nice big piano.", true, true, false, null);
 	while (true)
@@ -70803,6 +70881,7 @@ void sleeping_in_renas_bed(interact@ p0)
 {
 	bool v4;
 	move_scene@ v5;
+	m1_story_checkpoint(p0, "sleeping_in_renas_bed", "And do you think it is appropriate to be lying in my bed like that?");
 	sleep_in_bed();
 	if (int(global_interacts[renas_suicide_slot].mode) >= 1)
 	{
@@ -70825,6 +70904,7 @@ void sleeping_in_renas_bed(interact@ p0)
 
 void father_and_rena(interact@ p0)
 {
+	m1_story_checkpoint(p0, "father_and_rena", "And where, may I ask, have you been? A middle aged man asked Rena, the girl I saw near the cliffs...");
 	kick_if_not_registered();
 	change_music("trapped", true, double(default_volume), true, true);
 	storyline_scroll("And where, may I ask, have you been? A middle aged man asked Rena, the girl I saw near the cliffs on the beach.[/]Been out. Rena said shily.[/]So your mother tells me. The man said sternly.[/]You disobeyed our instruction.[/]In disobeying us, you have disobeyed Zeognioss by disobeying his divinely appointed messenger.[/]Rena was silent.[/]Do you think that was wise or honorable?[/]Silence.", true, true, false, null);
@@ -70840,6 +70920,7 @@ void father_and_rena(interact@ p0)
 
 void church_service(interact@ p0)
 {
+	m1_story_checkpoint(p0, "church_service", "Sorry, this thing on? Seinarus asked the microphone stand.");
 	kick_if_not_registered();
 	rest(1000);
 	storyline_scroll("Sorry, this thing on? Seinarus asked the microphone stand.[/]Aha, well ehm.[/]Hello children of Zeognioss, his name be exalted.", true, true, false, null);
@@ -70861,6 +70942,7 @@ void renas_suicide(interact@ p0)
 	int v11;
 	int v12;
 	int v13;
+	m1_story_checkpoint(p0, "renas_suicide", "I cannot bring myself to describe to you the scene which presented itself to me when I entered...");
 	kick_if_not_registered();
 	change_music("bad_situation", true, double(default_volume), true, true);
 	rest(1500);
@@ -70902,6 +70984,7 @@ void talk_rena_down(interact@ p0)
 {
 	int v14;
 	move_scene@ v15;
+	m1_story_checkpoint(p0, "talk_rena_down", "May I sit here a second? I asked quietly.");
 	kick_if_not_registered();
 	fade(music, music.get_volume(), -60.0, 1500.0, true);
 	rest(1000);
@@ -70934,6 +71017,7 @@ void talk_rena_down(interact@ p0)
 
 void rena_opens_her_heart(interact@ p0)
 {
+	m1_story_checkpoint(p0, "rena_opens_her_heart", "Her parents looked at me expectantly, not saying a word.");
 	kick_if_not_registered();
 	change_music("trapped", true, double(default_volume), true, true);
 	rest(1000);
@@ -70950,6 +71034,7 @@ void sacred_relic_guard(interact@ p0)
 	collect@ v1;
 	string v5;
 	item@ v7;
+	m1_story_checkpoint(p0, "sacred_relic_guard", "");
 	@v1 = find_item(38, false);
 	v5 = "Five sacred relics there be; ";
 	if (v1 !is null)
@@ -70977,6 +71062,7 @@ void sacred_relic_guard(interact@ p0)
 void sancot_stadium_leader(interact@ p0)
 {
 	battle@ v7;
+	m1_story_checkpoint(p0, "sancot_stadium_leader", "Why have you poisoned my daughter against me. Seinarus growled.");
 	kick_if_not_registered();
 	rest(1000);
 	storyline_scroll("Why have you poisoned my daughter against me. Seinarus growled.[/]You poisoned the water, I merely told her about it. I retorted smartly.[/]Cheeky little sinner you are, aren't ya. He sneered.[/]So you haven't reconsidered, anything? I asked.[/]No! He shouted.[/]Right. I said.[/]This one's for Rena! I shouted.", true, true, false, null);
@@ -70999,6 +71085,7 @@ void sancot_stadium_leader(interact@ p0)
 void goodbye_rena(interact@ p0)
 {
 	int v1;
+	m1_story_checkpoint(p0, "goodbye_rena", "I think I'll head back to the hotel for a quick rest, then head on through the Brightwater Trail.");
 	v1 = default_volume;
 	change_music("trapped", true, -10.0, true, true);
 	if (music.get_volume() != -10.0)
@@ -71020,6 +71107,7 @@ void goodbye_rena(interact@ p0)
 
 void another_sancot_letter_from_sister(interact@ p0)
 {
+	m1_story_checkpoint(p0, "another_sancot_letter_from_sister", "Dear big brother.");
 	sleep_in_bed();
 	fade(music, music.get_volume(), -60.0, 3000.0, true);
 	change_music("dear_big_brother", true, double(default_volume), true, true);
@@ -71034,6 +71122,7 @@ void another_sancot_letter_from_sister(interact@ p0)
 void promolder_attacks(interact@ p0)
 {
 	battle@ v7;
+	m1_story_checkpoint(p0, "promolder_attacks", "Prah mah mah mah!");
 	storyline_scroll("Prah mah mah mah!", true, true, false, null);
 	create_enemy(58, 30, 1);
 	@v7 = normal_battle(false);
@@ -71044,12 +71133,14 @@ void promolder_attacks(interact@ p0)
 
 void meeting_eleazar(interact@ p0)
 {
+	m1_story_checkpoint(p0, "meeting_eleazar", "Urgh.");
 	storyline_scroll("Urgh.[/]What's all the noise! An old man's voice said from behind a house.[/]The man emerged and looked at me quizzically.[/]Tamer, certainly. He said.[/]I'd guess a halfway decent one at that.[/]No older than fourteen, may be as young as, twelve?[/]Probably stopping by here after his victory over the San-cot stadium.[/]Hoping to battle my good friend for the fourth stadium key in brightwater city no doubt.[/]Umm, err, sir, could you not, talk like I'm not here? I asked hesitantly.[/]Ah yes, sorry, my bad. The old man said.[/]I rarely see tamers, you see, or other people in general really.[/]I used to, but now I just live far away from the city and do my research all alone.[/]I prefer it that way.[/]No half-brained jackanaipe can claim your research as their own if you don't share your research with them.[/]Anyway, as I was saying, being alone makes me a little unfamiliar with common, er, politeness I guess you could say.[/]Ah! The man said with sudden gusto.[/]But I do know one polite thing I haven't yet done.[/]My name's Eleazar McManamon.[/]What brings you here on your way to Brightwater? He asked.[/]Well to be honest I just stumbled across this area and thought I'd come check it out. I said.[/]Oh. Eleazar said disappointed.[/]I thought you might want to know a bit about what I'm researching![/]Better hope I'm not a Jackanaipe. I thought to myself and smiled.[/]Well it does interest me. I said.[/]Actually, if you wouldn't mind, I'd like to ask you a question.[/]Fire a way kiddo, fire away! Eleazar exclaimed.[/]What can you tell me about Zeognioss, Tabalus, and Irroadium? I asked.[/]Apart from the legends, I mean?[/]Well. Eleazar sighed.[/]Most of the legends are probably true.[/]Zeognioss, Irroadium and Tabalus were certainly not gods, but they probably were the closest entities we have to gods.[/]They are creatures, transformed from their original species to such a great degree that they were the most powerful creatures in all the world, or at least Tangeria.[/]I doubt that still holds true today, but they certainly are extremely powerful.[/]I see. I said.[/]Come on inside and I'll tell you more about my research if you're interested. Eleazar said.[/]Sure. I agreed.", true, true, false, null);
 	p0.add_mode(1);
 }
 
 void eleazar_talks_some_more(interact@ p0)
 {
+	m1_story_checkpoint(p0, "eleazar_talks_some_more", "Ehm. Eleazar coughed.");
 	storyline_scroll("Ehm. Eleazar coughed.[/]Sorry, it's a bit, crowded in here.[/]I don't have visiters usually, well, er, ever really.[/]Anyway; though there wasn't much to tell, I told you what I know about Zeognioss Irroadium and Tabalus.[/]I like a good story, mind telling me about your journey so far?[/]Not at all. I said, and proceeded to tell him everything.[/]dot dot dot[/]dot dot dot.[/]I see. Eleazar said, vacantly gazing at the ceiling.[/]You've met Octoross twice?[/]Well yeah, twice near or in Mineruff tunnel and then again on the volcano. I said.[/]And you say he took your pendent? Eleazar asked.[/]Yeah. I said.[/]Do you know what he could want with it?[/]No. Eleazar said, though I got the impression he wasn't being altogether honest with me.[/]I have a hunch, but no.[/]What's your hunch? I asked.[/]", true, true, false, null);
 	global_interacts[eleazar_door_inside_slot].play_sound("entering_house3", true, 0.5f, 0.5f, "", false);
 	storyline_scroll("What in tarnation? Eleazar said bewildered.[/]Rena stepped into the house.[/]" + player.name + "! She exclaimed.[/]I've been looking all over for you.[/]I was hoping I could catch you before you entered the jungle.[/]What's up Rena? I asked.[/]Letter for you. She said.[/]From a kid named, Yavon I think?[/]He said he needs to see you.[/]Says its important and you should come as soon as possible.[/]He wants you to meet him in the Hansha Arcade.[/]Alright. I said slowly.[/]You came out all this way to tell me that?[/]Yeah. Rena said.[/]Won't your parents mind? I asked.[/]Probably, but I don't care. Rena said.[/]It felt so good to run through the gravel and walking in the water, I felt free, so free![/]Anyway, you better be going.[/]Alright. I said.[/]Sorry Eleazar, looks like I have to fly back to Hansha Village.[/]No problem. Eleazar said.[/]When your done there, you can fly back to my house any time you want. It puts you pretty close to the jungle, too.[/]Thanks. I said.", true, true, false, null);
@@ -71059,6 +71150,7 @@ void eleazar_talks_some_more(interact@ p0)
 
 void rip_flier_off_wall(interact@ p0)
 {
+	m1_story_checkpoint(p0, "rip_flier_off_wall", "The flier is hanging at an odd angle.");
 	storyline_scroll("The flier is hanging at an odd angle.", true, true, false, null);
 	if (multiple_choice("What do you want to do?", "Rip down the flier[nc]Leave it alone", "question", false, true, true) != 2)
 	{
@@ -71075,6 +71167,7 @@ void junior_administrator_cody(interact@ p0)
 {
 	tamer@ v10;
 	int v11;
+	m1_story_checkpoint(p0, "junior_administrator_cody", "Wait up their!");
 	change_music("shadows", true, double(default_volume), true, true);
 	storyline_scroll("Wait up their![/]I am junior administrator Cody.[/]I will heal your Manamon, then we will battle!", true, true, false, null);
 	heal_all(your_party);
@@ -71096,6 +71189,7 @@ void junior_administrator_cody(interact@ p0)
 void hideout_door_1(interact@ p0)
 {
 	manamem@ v7;
+	m1_story_checkpoint(p0, "hideout_door_1", "The door is locked.");
 	storyline_scroll("The door is locked.[/]A game pad and screen are where a nob usually is.[/]It looks like you'll have to play a game to pass.[/]The screen lights up.", true, true, false, null);
 	p0.check_event_function = 0;
 	@v7 = manamem();
@@ -71117,6 +71211,7 @@ void junior_administrator_april(interact@ p0)
 {
 	tamer@ v10;
 	int v11;
+	m1_story_checkpoint(p0, "junior_administrator_april", "Hold on a second tamer.");
 	change_music("shadows", true, double(default_volume), true, true);
 	storyline_scroll("Hold on a second tamer.[/]I am junior administrator April.[/]Though I must congr...[/]Congratuate.[/]Congradulate?[/]Though I must con-gra-ju-ate you for making it this far, I'll make sure you don't get further![/]Farther?[/]Further.[/]Hmmmm.[/]I will heal your Manamon, then we will battle!", true, true, false, null);
 	heal_all(your_party);
@@ -71138,6 +71233,7 @@ void junior_administrator_april(interact@ p0)
 void hideout_door_2(interact@ p0)
 {
 	spacemon@ v7;
+	m1_story_checkpoint(p0, "hideout_door_2", "The door is locked.");
 	storyline_scroll("The door is locked.[/]A game pad and screen are where a nob usually is.[/]It looks like you'll have to play a game to pass.[/]The screen lights up.", true, true, false, null);
 	p0.check_event_function = 0;
 	@v7 = spacemon();
@@ -71169,6 +71265,7 @@ void junior_administrator_charlotte(interact@ p0)
 {
 	tamer@ v10;
 	int v11;
+	m1_story_checkpoint(p0, "junior_administrator_charlotte", "Haha, halt in your tracks!");
 	change_music("shadows", true, double(default_volume), true, true);
 	storyline_scroll("Haha, halt in your tracks![/]It is I, Charlotte![/]You didn't react, don't you know me?[/]I'm only a supermodel![/]OK, a pretend supermodel, but I'm still super neato.[/]How dare you not recognize me, your time is, up!", true, true, false, null);
 	heal_all(your_party);
@@ -71191,6 +71288,7 @@ void junior_administrator_charlotte(interact@ p0)
 void hideout_door_3(interact@ p0)
 {
 	slot_machine@ v7;
+	m1_story_checkpoint(p0, "hideout_door_3", "The door is locked.");
 	storyline_scroll("The door is locked.[/]A game pad and screen are where a nob usually is.[/]It looks like you'll have to play a game to pass.[/]The screen lights up.", true, true, false, null);
 	@v7 = slot_machine();
 	v7.freeplay = true;
@@ -71214,6 +71312,7 @@ void hideout_door_3(interact@ p0)
 
 void yavon_in_secret_hideout(interact@ p0)
 {
+	m1_story_checkpoint(p0, "yavon_in_secret_hideout", "There you are guy, I've been waiting for you for ages. Yavon said, standing up from behind a very...");
 	storyline_scroll("There you are guy, I've been waiting for you for ages. Yavon said, standing up from behind a very nice looking desk.[/]I needed to talk to you guy.[/]Go on. I said through gritted teeth.[/]Well you see guy, Octoross is my dad. Yavon said.[/]Whenever something bad about the Shadow Warriors was broadcast on the telly, he explained to me how it was all lies because the media didn't like him very much.[/]I believed him, until I found you in the Mineruff tunnel and you explained what Octoross had done to you.[/]Then I started to question whether my father was all he claimed to be.[/]I tried to stay out of his sight when we fought him at the exit of Mineruff Tunnel, but he still recognized me, and asked me about that incident a few days later.[/]Anyway guy, Kage's daughter, you remember Kage?[/]Kage was the Shadow Administrator you fought on the top of Mount Cindar.[/]Anyway, Kage's daughter Makayla told me that you showed up on the top of Mount Cindar and that Octoross stole something from you while you were battling Kage.[/]After that, Makayla tells me Octoross pushed you right off the top of the mountain.[/]Damn.[/]I can't believe you survived, but when I went around asking about you in San-cot City, a girl named Rena said she'd seen you very recently.[/]All this to say, I'm sorry.[/]Sorry? I asked.[/]Sorry for helping my dad. Yavon said.[/]It seems like everyone in Tangeria is having daddy issues right now. I muttered to myself.[/]A few years ago, dad helped me to create a club which we called the Shadow Children. Yavon continued.[/]A group of kids who would grow up to help my dad.[/]What I realize now that I didn't before is we're really, like, brainwashing them.[/]Just like I was brainwashed.[/]So why didn't you tell me this outside in the arcade? I asked.[/]You took too long. Yavon wined.[/]I was waiting for ages and decided you just weren't showing up.[/]Then when I heard reports of someone matching your description infiltrating my clubhouse, I figured I'd let you come and find me.[/]I didn't think we were in any hurry or anything.[/]Besides, you need the training.[/]Speaking of which, well, we haven't battled in ages.[/]Would you, that is to say, could we, battle?", true, true, false, null);
 	battle_tamer(1, "yavon", 2, -1, true);
 	storyline_scroll("Good match. Yavon said, raising his hand and rubbing some sweat from his forehead.[/]I'm gonna go, ur.[/]I'm going to disband the Shadow Children club.[/]Wait, before you go, can you tell me anything about what Octoross is doing? I asked.[/]Why, for example, did he steal my pendent?[/]I don't know " + player.name + ". Yavon said darkly.[/]I don't know, but he's planning something big.[/]Something really big.[/]Earth shatteringly big I'll bet you my Fyrate.", true, true, false, null);
@@ -71234,6 +71333,7 @@ void pandourbit_in_dimbranch_jungle(interact@ p0)
 void jungle_terruffalo(interact@ p0)
 {
 	battle@ v7;
+	m1_story_checkpoint(p0, "jungle_terruffalo", "Hey, are you a Manamon tamer? A middle aged man asked me.");
 	storyline_scroll("Hey, are you a Manamon tamer? A middle aged man asked me.[/]Yeah. I replied.[/]Hi there, my name's Dustin. The man said.[/]I'm trying to calm down this Terruffalo who is digging up the earth in the jungle.[/]He's knocked down several trees.", true, true, false, null);
 	play_manamon_sfx(100, true, 0);
 	storyline_scroll("Hey, watch out tamer, he's coming right for you!", true, true, false, null);
@@ -71251,6 +71351,7 @@ void jungle_terruffalo(interact@ p0)
 void brightwater_stadium_leader(interact@ p0)
 {
 	battle@ v9;
+	m1_story_checkpoint(p0, "brightwater_stadium_leader", "Hello");
 	kick_if_not_registered();
 	storyline_scroll("Hello " + player.name + ", I knew I'd be seeing you soon. Dustin said.[/]A tamer of your caliber never passes up the opportunity for a stadium key, do they?[/]But hey " + player.name + ", I've got a little surprise for you, come on, let's battle so I can show you!", true, true, false, null);
 	@v9 = battle_tamer(11, "dustin", 0, 1, false);
@@ -71281,6 +71382,7 @@ void trading_center(interact@ p0)
 	int v7;
 	int v8;
 	string v13;
+	m1_story_checkpoint(p0, "trading_center", "Hello!");
 	if (unlocked_online_play)
 	{
 		v7 = 0;
@@ -71377,6 +71479,7 @@ void the_manamon_breeder(interact@ p0)
 	string v21_1;
 	int v24;
 	character@ v25;
+	m1_story_checkpoint(p0, "the_manamon_breeder", "Hello, my name's Jerome the Manamon Breeder!");
 	storyline_scroll("Hello, my name's Jerome the Manamon Breeder!", true, true, false, null);
 	v7 = 5000;
 	while (true)
@@ -71527,6 +71630,7 @@ void the_manamon_breeder(interact@ p0)
 void sierra_in_brightwater_trail(interact@ p0)
 {
 	battle@ v15;
+	m1_story_checkpoint(p0, "sierra_in_brightwater_trail", "Hey");
 	change_music("rival", true, double(default_volume), true, true);
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("Hey " + player.name + ", I haven't seen you in ages! Sierra said, approaching me.", false, true, false, null);
@@ -71546,6 +71650,7 @@ void sierra_in_brightwater_trail(interact@ p0)
 
 void unlock_online(interact@ p0)
 {
+	m1_story_checkpoint(p0, "unlock_online", "Oh hello");
 	storyline_scroll("Oh hello " + player.name + "! A man said.[/]I was in the audience watching your amazing stadium battle.[/]I'm terribly excited to talk to you after such a performance.[/]I was just here helping out with some repairs to the wireless communication center.[/]Some sort of system's failure, I dunno.[/]We got it fixed though, so if your interested, you can go over to the man in the upper righthand area of the hotel to use the wireless communication system.[/]You can trade and battle with other Manamon players all around the world.[/]Let me also give you this.", true, true, false, null);
 	get_item(generate_item(72, 1), "", false, true);
 	storyline_scroll("This device will allow you to record online battles and replay them at your leasure.[/]Another feature you can now use is Unknown Gifts.[/]Unknown Gifts are promotional gifts you can receive for free from the VGStorm website.[/]These gifts can include Manamon, items, equipment, or even money.[/]To access it, simply select Unknown Gifts from the menu.", true, true, false, null);
@@ -71562,6 +71667,7 @@ void tangeria_stone_tablet_1(interact@ p0)
 
 void meeting_up_with_dustin(interact@ p0)
 {
+	m1_story_checkpoint(p0, "meeting_up_with_dustin", "I knew you'd show up");
 	storyline_scroll("I knew you'd show up " + player.name + "! Dustin said cheerfully.[/]I'm not sure what's causing the loud noises the citizens were complaining about, but I'm sure we'll find out.[/]Come on then.[/]Oh blast, I just realized, the door onward is locked.[/]If I remember correctly, you have to move the stones into a certain configuration in order for the door to open.[/]The stones must be touching each other, too.[/]I'm sure you can figure it out.", true, true, false, null);
 	p0.add_mode(1);
 }
@@ -71570,6 +71676,7 @@ void the_6_apprentices(interact@ p0)
 {
 	tamer@ v9;
 	int v11;
+	m1_story_checkpoint(p0, "the_6_apprentices", "Suddenly, six shadow apprentices jumped out at me from the shadows.");
 	change_music("shadows", true, double(default_volume), true, true);
 	storyline_scroll("Suddenly, six shadow apprentices jumped out at me from the shadows.[/]Going somewhere? They all asked together.[/]Well not any more! They shouted.", true, true, false, null);
 	@v9 = get_tamer(12, "rmt1", 0, false);
@@ -71586,6 +71693,7 @@ void the_6_apprentices(interact@ p0)
 
 void dustin_on_f2(interact@ p0)
 {
+	m1_story_checkpoint(p0, "dustin_on_f2", "Hold on a second");
 	storyline_scroll("Hold on a second " + player.name + ". Dustin said.[/]Let me heal up your Manamon.", true, true, false, null);
 	play_se("heal", true, 0.0f, 0, "", false);
 	heal_all(your_party);
@@ -71601,6 +71709,7 @@ void tangeria_stone_tablet_2(interact@ p0)
 
 void dustin_on_f2_2(interact@ p0)
 {
+	m1_story_checkpoint(p0, "dustin_on_f2_2", "Oh no, I forgot about this. Dustin said.");
 	storyline_scroll("Oh no, I forgot about this. Dustin said.[/]What is it? I asked.[/]Well, if I recall from last time I ventured through this tower, you have to complete this next room in a certain time limit.[/]To check your remaining time, press shift T.[/]Time won't be running when your in a battle.", true, true, false, null);
 	if (has_injured_manamon(your_party))
 	{
@@ -71627,6 +71736,7 @@ void cleanup_tangeria_tower_f2_2()
 
 void dustin_on_f3(interact@ p0)
 {
+	m1_story_checkpoint(p0, "dustin_on_f3", "Aha! Dustin said.");
 	storyline_scroll("Aha! Dustin said.[/]With " + calculate_gametime(current_timer.get_time_remaining(), false) + " to spare![/]Well done " + player.name + ".[/]I'll heal you up again.", true, true, false, null);
 	play_se("heal", true, 0.0f, 0, "", false);
 	heal_all(your_party);
@@ -71646,6 +71756,7 @@ void tangeria_stone_tablet_3(interact@ p0)
 
 void dustin_on_f4(interact@ p0)
 {
+	m1_story_checkpoint(p0, "dustin_on_f4", "Oh know! Dustin exclaimed.");
 	storyline_scroll("Oh know! Dustin exclaimed.[/]I forgot about this room as well.[/]This is the room where you have to form the word antidisestablishmentarianism with the stones.[/]antidisestablishmentarianism is a big word, so this might take you some time.[/]What, stop looking at me like that, I was only joking.[/]You don't have to write the word antidisestablishmentarianism, that word didn't exist when this tower was built.[/]In truth, I think the word you have to form is Shadow.[/]Let me heal you up.", true, true, false, null);
 	play_se("heal", true, 0.0f, 0, "", false);
 	heal_all(your_party);
@@ -71665,6 +71776,7 @@ void tangeria_stone_tablet_4(interact@ p0)
 void the_second_admin(interact@ p0)
 {
 	battle@ v9;
+	m1_story_checkpoint(p0, "the_second_admin", "Young,");
 	storyline_scroll("Young, " + player.name + " was it? A dark haired woman said.[/]Hello, my name is Shadow Warrior Administrator Kuro.[/]My master is busy at the moment, so you'll have to deal with me instead!", true, true, false, null);
 	@v9 = battle_tamer(21, "kuro", 0, 1, false);
 	v9.bgm = "shadow_admin_battle";
@@ -71678,6 +71790,7 @@ void the_legend_awakens(interact@ p0)
 {
 	int v18;
 	map@ v20;
+	m1_story_checkpoint(p0, "the_legend_awakens", "Octoross was bent over, intently examining some ancient looking book.");
 	fade(music, music.get_volume(), -60.0, 1500.0, true);
 	storyline_scroll("Octoross was bent over, intently examining some ancient looking book.[/]He slowly turned around as we entered.[/]He grinned at us and laughed softly.", true, true, false, null);
 	change_music("octoross", true, double(default_volume), true, true);
@@ -71736,6 +71849,7 @@ void renamer(interact@ p0)
 {
 	int v7;
 	character@ v11;
+	m1_story_checkpoint(p0, "renamer", "Haa haa, hello hello!");
 	storyline_scroll("Haa haa, hello hello![/]My name is Alexander, the Manamon renamer![/]Free of charge, I can help you change the nickname of one of your Manamon!", true, true, false, null);
 	if (multiple_choice("So, whacha say, interested or no?", "I'm interested[nc]No, not right now", "question", false, true, true) != 2)
 	{
@@ -71770,6 +71884,7 @@ void renamer(interact@ p0)
 
 void stone_reset_guy(interact@ p0)
 {
+	m1_story_checkpoint(p0, "stone_reset_guy", "If you like, I'll reset the stone positions for you.");
 	storyline_scroll("If you like, I'll reset the stone positions for you.", true, true, false, null);
 	if (multiple_choice("Do you want me to reset the stone positions now?", "Yes[nc]No", "question", false, true, true) != 2)
 	{
@@ -71781,6 +71896,7 @@ void stone_reset_guy(interact@ p0)
 
 void police_in_brightwater(interact@ p0)
 {
+	m1_story_checkpoint(p0, "police_in_brightwater", "For the first time in my journey, I had no idea what to do.");
 	audio.fade(music, int(music.get_volume()), -60, 1000);
 	while (!audio.all_concluded())
 	{
@@ -71799,6 +71915,7 @@ void the_end_of_amica(interact@ p0)
 {
 	sound@ v1;
 	map@ v20;
+	m1_story_checkpoint(p0, "the_end_of_amica", "Another explosion.");
 	@v1 = play_se("scene/amica_explosion", false, 0.0f, 0, "", false);
 	rest(100);
 	change_music("chaos", true, double(default_volume), true, true);
@@ -71834,6 +71951,7 @@ void the_end_of_amica(interact@ p0)
 
 void yavon_talks_to_daddy(interact@ p0)
 {
+	m1_story_checkpoint(p0, "yavon_talks_to_daddy", "You know, you really scare me father. Yavon said to Octoross as he reclined in an armchair next to...");
 	current_map.silence_interact_ambiences();
 	audio.fade(main_ambience, int(main_ambience.get_volume()), -60, 1500);
 	fade(music, music.get_volume(), -60.0, 1000.0, true);
@@ -71855,6 +71973,7 @@ void yavon_talks_to_daddy(interact@ p0)
 
 void rope_giver(interact@ p0)
 {
+	m1_story_checkpoint(p0, "rope_giver", "There are a few trees in Tangeria which are different than all the others.");
 	storyline_scroll("There are a few trees in Tangeria which are different than all the others.[/]Its difficult to say exactly what's different about them, but that's irrelevant.[/]If you have a rope, you can climb the tree and reach a new area.[/]Here, take mine.", true, true, false, null);
 	get_item(generate_item(50, 1), "", false, true);
 	storyline_scroll("There are some trees back toward the Manhole.[/]You can test out your rope on one of them.[/]You'll end up in my treehouse.", true, true, false, null);
@@ -71908,6 +72027,7 @@ void climb_down_from_sky_planes(interact@ p0)
 
 void battle_domestress(interact@ p0)
 {
+	m1_story_checkpoint(p0, "battle_domestress", "I suddenly felt a nice, cooling breeze rub against my skin, and I sighed in contentment.");
 	storyline_scroll("I suddenly felt a nice, cooling breeze rub against my skin, and I sighed in contentment.[/]I suddenly felt like lying down in the grass and--[/]But then,", true, true, false, null);
 	create_enemy(62, 30, 1);
 	normal_battle(true);
@@ -71916,6 +72036,7 @@ void battle_domestress(interact@ p0)
 
 void rip_down_sisters_drawing(interact@ p0)
 {
+	m1_story_checkpoint(p0, "rip_down_sisters_drawing", "Its a flier hanging from the wall.");
 	storyline_scroll("Its a flier hanging from the wall.[/]Your face is drawn in crayon.[/]Your holding the Amplify and Classic keys.[/]There's also a smily face and heart underneath your likeness.", true, true, false, null);
 	if (multiple_choice("What do you want to do with it?", "Rip down the flier[nc]Leave it alone", "question", false, true, true) != 2)
 	{
@@ -71928,6 +72049,7 @@ void rip_down_sisters_drawing(interact@ p0)
 
 void reunited_with_sister(interact@ p0)
 {
+	m1_story_checkpoint(p0, "reunited_with_sister", "Big brother! My sister yelled with excitement.");
 	storyline_scroll("Big brother! My sister yelled with excitement.[/]She bounded toward me and rapped her arms unforgivingly around my chest.[/]I knew you'd come and see me![/]Her voice was high pitched with excitement, the timbre and intensity, but not the tone, sounding winy.[/]Calming down after a few seconds, she let go of me and stepped back a step.[/]I can't believe I'm seeing you in the flesh big brother! Melony said cheerfully.[/]I've really missed you too, Melony.[/]My grandmother walked into the room.[/]" + player.name + "! She said happily.[/]What a pleasant surprise![/]I needed to come see you guys, I've had a rough couple of days. I said, sinking down to the ground and curling my hands in my lap.[/]I know. My grandmother said, walking toward me.", true, true, false, null);
 	rest(1500);
 	storyline_scroll("I told my grandmother most of the highlights of my journey, detailing vividly the tower and the sacred Manamon Octoross had awakened.[/]Poor " + player.name + ". She said.[/]Back when I was a little girl, Manamon journeys weren't, well, weren't quite so dangerous.[/]Your welcome to stay here until the police are able to get Octoross under control. She offered.[/]I was astonished.[/]Sorry, do you not realize what my story meant? I asked.[/]Octoross awoke a powerful, god-like Manamon from a deep slumber![/]This isn't just some serial killer taking out random victems or some petty Manamon thief, he has the power to take over all of Tangeria, probably the world![/]And I don't want to sit here idle while the whole world comes crashing down around my ears.[/]Realizing my tone had been a bit uncalled for, I apologized softly.[/]Its just, I think I could stop Octoross, if only I could get more powerful! I exclaimed.[/]I've been meeting Octoross all through my journey, I feel there's like, some reason for it.[/]I think I could be the only person in all the world who can stop Octoross, except for maybe his own son Yavon.[/]So, while there's even so much as a fighting chance, I want to take it.[/]It was only an offer. My grandmother said, smiling.[/]To be honest, I would have been disappointed if you had taken it.[/]The fire in your eyes while you were telling me the story showed me that you wouldn't have it any other way.[/]I just wanted to give you an alternative option.[/]And if you want to get more powerful, and seeing how your here anyway, I think you should take on the Orianda stadium.", true, true, false, null);
@@ -71945,6 +72067,7 @@ void reunited_with_sister(interact@ p0)
 
 void orianda_stadium_race_1(interact@ p0)
 {
+	m1_story_checkpoint(p0, "orianda_stadium_race_1", "When I say go, you need to start running!");
 	storyline_scroll("When I say go, you need to start running![/]Your goal is the upper left-hand corner.", true, true, false, null);
 	speak("3, 2, 1, ", true, true, false);
 	rest(200);
@@ -71971,6 +72094,7 @@ void cleanup_orianda_race_1()
 
 void succeed_orianda_race_1(interact@ p0)
 {
+	m1_story_checkpoint(p0, "succeed_orianda_race_1", "Congrats, you made it!");
 	storyline_scroll("Congrats, you made it!", true, true, false, null);
 	remove_global_items_of_type(52);
 	map_from_name("orianda_stadium").deactivate_interacts_in_group(0);
@@ -71980,6 +72104,7 @@ void succeed_orianda_race_1(interact@ p0)
 
 void orianda_stadium_race_2(interact@ p0)
 {
+	m1_story_checkpoint(p0, "orianda_stadium_race_2", "When I say go, you need to start running!");
 	storyline_scroll("When I say go, you need to start running!", true, true, false, null);
 	speak("3, 2, 1, ", true, true, false);
 	rest(200);
@@ -72005,6 +72130,7 @@ void cleanup_orianda_race_2()
 
 void succeed_orianda_race_2(interact@ p0)
 {
+	m1_story_checkpoint(p0, "succeed_orianda_race_2", "Congrats, you made it!");
 	storyline_scroll("Congrats, you made it!", true, true, false, null);
 	remove_global_items_of_type(52);
 	current_map.deactivate_interacts_in_group(1);
@@ -72016,6 +72142,7 @@ void orianda_stadium_leader(interact@ p0)
 {
 	tamer@ v7;
 	battle@ v10;
+	m1_story_checkpoint(p0, "orianda_stadium_leader", "A teenage boy and girl stood in front of me.");
 	kick_if_not_registered();
 	storyline_scroll("A teenage boy and girl stood in front of me.[/]Hello challenger. The girl said.[/]We are the Orianda stadium leaders.[/]Both of you? I asked.[/]Both of us. The boy afirmed.[/]My name is Hans. The boy said.[/]And I'm Greta. The girl said.[/]Lets battle! They said in unison.", true, true, false, null);
 	@v7 = get_tamer(11, "hans", 0, false);
@@ -72037,6 +72164,7 @@ void orianda_stadium_leader(interact@ p0)
 void discovering_the_base(interact@ p0)
 {
 	bool v4;
+	m1_story_checkpoint(p0, "discovering_the_base", "Well, now what. I asked myself.");
 	if (has_item(51))
 	{
 		v4 = int(global_interacts[reunited_with_sister_slot].mode) > 0;
@@ -72079,6 +72207,7 @@ void move_relearner(interact@ p0)
 	int v24_1;
 	int v26_0;
 	int v26_1;
+	m1_story_checkpoint(p0, "move_relearner", "Hey there!");
 	storyline_scroll("Hey there![/]People call me the memory tutor!", true, true, false, null);
 	v7 = 3000;
 	while (true)
@@ -72168,6 +72297,7 @@ void show_me_manamon(interact@ p0)
 	int v2_1;
 	int v7;
 	character@ v20;
+	m1_story_checkpoint(p0, "show_me_manamon", "I was in an accident last year and really miss being able to see all of the wonderful Manamon.");
 	if (int(p0.mode) != 10)
 	{
 		v2_0 = p0.mode;
@@ -72244,6 +72374,7 @@ void show_me_manamon(interact@ p0)
 
 void getting_the_manalith_key(interact@ p0)
 {
+	m1_story_checkpoint(p0, "getting_the_manalith_key", "Damn. I said as I reached the locked door of Manalith Manufacturers Limited.");
 	storyline_scroll("Damn. I said as I reached the locked door of Manalith Manufacturers Limited.[/]I forgot the door is locked![/]Hmmmmmm.[/]Well, there's got to be some shadow warriors around here somewhere, I just need to find one.[/]I can defeat them in a Manamon battle and take their key away.", true, true, false, null);
 	p0.add_mode(1);
 	global_interacts[warrior_seek_1_slot].set_active();
@@ -72252,6 +72383,7 @@ void getting_the_manalith_key(interact@ p0)
 void warrior_seek_1(interact@ p0)
 {
 	move_scene@ v7;
+	m1_story_checkpoint(p0, "warrior_seek_1", "Hello, don't have time to talk I'm afraid.");
 	storyline_scroll("Hello, don't have time to talk I'm afraid.[/]My shift at the Manalith Factory starts in five minutes.[/]", true, true, false, null);
 	@v7 = move_scene(33, 21, 38, 30, 150, 0);
 	v7.set_sound_values(1.5f, 1.5f);
@@ -72263,6 +72395,7 @@ void warrior_seek_1(interact@ p0)
 void warrior_seek_2(interact@ p0)
 {
 	move_scene@ v7;
+	m1_story_checkpoint(p0, "warrior_seek_2", "Eek!");
 	storyline_scroll("Eek![/]Why are you chasing me![/]I ain't done nothin'![/]I'm not a shadow apprentice, I'm not!", true, true, false, null);
 	@v7 = move_scene(39, 39, 47, 39, 140, 0);
 	v7.set_sound_values(1.5f, 1.5f);
@@ -72274,6 +72407,7 @@ void warrior_seek_2(interact@ p0)
 void warrior_seek_3(interact@ p0)
 {
 	move_scene@ v7;
+	m1_story_checkpoint(p0, "warrior_seek_3", "Give it up, will you!");
 	storyline_scroll("Give it up, will you!", true, true, false, null);
 	@v7 = move_scene(24, 27, 30, 38, 130, 0);
 	v7.set_sound_values(1.5f, 1.5f);
@@ -72285,6 +72419,7 @@ void warrior_seek_3(interact@ p0)
 void warrior_seek_4(interact@ p0)
 {
 	move_scene@ v10;
+	m1_story_checkpoint(p0, "warrior_seek_4", "I'm tired of running.");
 	storyline_scroll("I'm tired of running.[/]I can't run no more.[/]If I have to physically fight you off, Zeognioss help me I will!", true, true, false, null);
 	battle_tamer(12, "mfdn", 0, -1, true);
 	storyline_scroll("What do you want from me! The shadow apprentice said, starting to cry.[/]Your really just a coward underneath your rough exterior aren't you! I snarled.[/]Give me your key to the Manalith Factory.[/]OK, OK. He wined.[/]I'll give it to you.", true, true, false, null);
@@ -72299,6 +72434,7 @@ void warrior_seek_4(interact@ p0)
 
 void manalith_healing_unit(interact@ p0)
 {
+	m1_story_checkpoint(p0, "manalith_healing_unit", "Its the Manalith Healing Unit.");
 	storyline_scroll("Its the Manalith Healing Unit.[/]A new device designed to make healing Manamon quicker and simpler.", true, true, false, null);
 	if (multiple_choice("Launch it?", "Yes[nc]No", "question", false, true, true) != 1)
 	{
@@ -72310,6 +72446,7 @@ void manalith_healing_unit(interact@ p0)
 
 void factory_security_1(interact@ p0)
 {
+	m1_story_checkpoint(p0, "factory_security_1", "Hey sorry kid, this is  a restricted area, beat it!");
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("Hey sorry kid, this is  a restricted area, beat it!", true, true, false, null);
 	teleport(88, 14, map_from_name("manalith_factory_f2_1"), "", true, 0, null);
@@ -72318,6 +72455,7 @@ void factory_security_1(interact@ p0)
 void second_fight_with_kage(interact@ p0)
 {
 	battle@ v12;
+	m1_story_checkpoint(p0, "second_fight_with_kage", "Aha! Kage said as the door opened.");
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("Aha! Kage said as the door opened.[/]Are you here with my-- He trailed off.[/]You! He sneered.[/]What are you doing here![/]I'm here to make the Shadow Warriors pay for their crimes! I shouted right back at him.[/]Well, I still need to avenge myself for our mount Cindar encounter.[/]Brace yourself " + player.name + "!", true, true, false, null);
 	@v12 = battle_tamer(21, "kage", 1, 1, false);
@@ -72333,6 +72471,7 @@ void second_fight_with_kage(interact@ p0)
 void second_fight_with_kuro(interact@ p0)
 {
 	battle@ v12;
+	m1_story_checkpoint(p0, "second_fight_with_kuro", "There you are");
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("There you are " + player.name + ", Kage told me I'd be seeing you. Kuro said, swiftly jumping out in front of me.[/]Kage is a push over, but me, well, not so much.[/]I had been battling all day at the Tangeria Tower when we last battled, hardly a fare matchup.[/]I fought all day at the tower too, so that's irrelevant. I jeered.[/]Regardless, say goodbye to your days of, being alive!", true, true, false, null);
 	@v12 = battle_tamer(21, "kuro", 1, 1, false);
@@ -72359,6 +72498,7 @@ void manalith_basement_to_factory(interact@ p0)
 
 void factory_security_2(interact@ p0)
 {
+	m1_story_checkpoint(p0, "factory_security_2", "Hey!");
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("Hey![/]What's your ID Number.[/]Uhuh, that's what I thought, get out of here!", true, true, false, null);
 	teleport(34, 38, map_from_name("manalith_factory_basement"), "", true, 0, null);
@@ -72366,6 +72506,7 @@ void factory_security_2(interact@ p0)
 
 void several_warriors(interact@ p0)
 {
+	m1_story_checkpoint(p0, "several_warriors", "We've cornered you now!");
 	storyline_scroll("We've cornered you now![/]You can't fight the both of us off!", true, true, false, null);
 	battle_tamer(20, "keyebett", 0, -1, true);
 	storyline_scroll("Get em bro!", true, true, false, null);
@@ -72404,6 +72545,7 @@ void frozen_time_prison(interact@ p0)
 {
 	battle@ v15;
 	int v17;
+	m1_story_checkpoint(p0, "frozen_time_prison", "What is this place. I asked myself.");
 	audio.fade(music, int(music.get_volume()), -15, 2000);
 	storyline_scroll("What is this place. I asked myself.[/]It was a concrete, rectangular room.[/]It was empty.[/]Mostly empty.[/]There was an odd vortex in the left hand area, and what may have been a shadowy silhouette of a human inside of the whirling colors of the vortex.[/]There was also a boy, maybe ten years old standing with his hands in his pockets and his back pressed against the cold prison wall.[/]Yavon. I gasped.[/]Hello " + player.name + ", I knew you'd be here, sooner or later. Yavon said.[/]I came down here when Kuro alerted me of your invasion.[/]Dad's not here right now, you see, and Kuro couldn't contact my dad.[/]So she alerted me instead.[/]I decided to come down here and wait for you.[/]I knew you'd come here, I knew you would.[/]Why? I asked.[/]He motioned at the vortex.[/]I only just found out myself. Yavon said.[/]Found out what? I asked.[/]Yavon seemed surprised.[/]You don't know? He asked.[/]Well why then did you come here?[/]Its the only area of the factory I've not yet visited. I replied.[/]What's going on, Yavon?[/]Your father. Yavon said.[/]I stiffened.[/]What about him. I asked.[/]Octoross has created an incredible and dreadful method of torture. Yavon said softly.[/]He injures and tortures a victem to within an inch of their life and then sticks them in there. He said, motioning at the vortex.[/]In the vortex? I asked.[/]Yup. Yavon replied.[/]The vortex is essentially an area of the room where time is, well, slightly distorted.[/]Time is frozen.[/]The victem is trapped in the perpetual state of intense agony.[/]The vortex itself is not stuck in time, so time does pass, in a sense, but any repairitive capabilities of the body are non-functional.[/]The victem also cannot age or die.[/]And what does that have to do with-- I started to ask, but stopped.[/]I realized exactly what that had to do with my father.[/]You are kidding me. I said, breathlessly.[/]Octoross tortured your father in order to find out where the Irod Pendent was located. Yavon explained.[/]Your father fought valiantly, or so I'm told.[/]But it was too much for him.[/]After he was reduced to a shell of his former self, he garbled the answer Octoross wanted.[/]\"" + player.name + ", pendent has he got; My-i, son.\"[/]After this, Octoross trapped your father in the prison of frozen time and, well, there you have it.[/]He came to Mount Cindar, where he knew you'd be traveling, and forcibly took your pendent.", true, true, false, null);
 	play_se("notice", true, 0.0f, 0, "", false);
@@ -72435,6 +72577,7 @@ void frozen_time_prison(interact@ p0)
 
 void medical_assistance(interact@ p0)
 {
+	m1_story_checkpoint(p0, "medical_assistance", "Hey you! I yelled at somebody casually strolling across the beach.");
 	storyline_scroll("Hey you! I yelled at somebody casually strolling across the beach.[/]Hey, I need help here![/]What's going on! The woman said, rushing over.[/]My dad. I said.[/]He's very badly hurt, please go get a doctor or something.", true, true, false, null);
 	rest(1500);
 	storyline_scroll("Within five minutes, a doctor was carrying my father away in a stretcher.[/]I sat there, thinking.[/]Was it not near this very same spot that I first contemplated the fact, faced the realism that my own father had betrayed me to Octoross?[/]Wasn't it then that I wished to hurt him, to kill him even?[/]And now being given the opportunity and not going through with it.[/]Because, of course, I didn't really blame my father now.[/]How could I.[/]If subjected to such atrocities, I might do the same thing.[/]He wasn't right in the head when he betrayed me.[/]He wasn't, he wasn't.[/]The image of my father as a wise and moral man fought to reassert itself in my mind after being torn apart when I nearly fell to my death from the top of Mount Cindar.[/]I wanted to have my father back, the man I didn't always agree with, but the father I loved and respected.[/]If he survives, I would be able to have that father again.[/]Or would I?[/]Can a person ever be the same after facing such torture?[/]Presently I decided it would behoove me to return to Orianda City and tell my Grandmother and Sister the horrible news, omitting some of the detail for my sister's sake.", true, true, false, null);
@@ -72444,6 +72587,7 @@ void medical_assistance(interact@ p0)
 
 void back_to_grandmothers(interact@ p0)
 {
+	m1_story_checkpoint(p0, "back_to_grandmothers", "Hey big bro! My sister shouted.");
 	storyline_scroll("Hey big bro! My sister shouted.[/]Where've you been?", true, true, false, null);
 	fade(music, music.get_volume(), -60.0, 3000.0, true);
 	change_music("dear_big_brother", true, double(default_volume), true, true);
@@ -72469,12 +72613,14 @@ void back_to_grandmothers(interact@ p0)
 
 void starwalk_off_limits(interact@ p0)
 {
+	m1_story_checkpoint(p0, "starwalk_off_limits", "Hold up there, kiddo.");
 	storyline_scroll("Hold up there, kiddo.[/]You can't come this way right now.[/]They're recording a film up ahead, no tamers can come through until they're done.", true, true, false, null);
 	restore_player_position();
 }
 
 void starwalk_rock_fall_f3(interact@ p0)
 {
+	m1_story_checkpoint(p0, "starwalk_rock_fall_f3", "Hey there traveler!");
 	storyline_scroll("Hey there traveler![/]Felt it only right to tell you about the rockslides here.[/]They're very frequent, so its very hazardous.[/]I'd say you've only got maybe, 2 and a half minutes until the next one.[/]If your going through this area, be careful, that's all I'm saying.", true, true, false, null);
 	p0.add_mode(1);
 	start_event_timer(150, @failed_starwalk_f3, @cleanup_starwalk_f3, true).set_allowed_maps("starwalk_mountain_f4");
@@ -72502,6 +72648,7 @@ void cleared_rock_fall_f3(interact@ p0)
 
 void starwalk_heal_for_money(interact@ p0)
 {
+	m1_story_checkpoint(p0, "starwalk_heal_for_money", "Your manamon look pretty beat up.");
 	if (has_injured_manamon(your_party))
 	{
 		storyline_scroll("Your manamon look pretty beat up.[/]I'll heal them if you pay me " + 500 + " gold.", true, true, false, null);
@@ -72532,6 +72679,7 @@ void starwalk_impact_switch_1(interact@ p0)
 
 void starwalk_rock_fall_f5(interact@ p0)
 {
+	m1_story_checkpoint(p0, "starwalk_rock_fall_f5", "Hey there, another rock fall's coming soon.");
 	storyline_scroll("Hey there, another rock fall's coming soon.[/]You've got maybe 5 minutes.", true, true, false, null);
 	p0.add_mode(1);
 	start_event_timer(300, @failed_starwalk_f5, @cleanup_starwalk_f5, true).set_allowed_maps("upper_starwalk_mountain");
@@ -72568,6 +72716,7 @@ void interviewer(interact@ p0)
 	int v7_3;
 	bool v10;
 	int v11;
+	m1_story_checkpoint(p0, "interviewer", "Hey, got a sec?");
 	storyline_scroll("Hey, got a sec?[/]I'd like to interview you.", true, true, false, null);
 	if (multiple_choice("How do you want to respond.", "Oh sure, I'd love to.[nc]No, I'm in a bit of a hurry.", "question", false, true, true) != 2)
 	{
@@ -72680,6 +72829,7 @@ void snowstar_trade(interact@ p0)
 {
 	character@ v11;
 	int v13;
+	m1_story_checkpoint(p0, "snowstar_trade", "Aaron: I'm very fond of my Bearran, but I feel I'm holding my Bearran back.");
 	storyline_scroll("Aaron: I'm very fond of my Bearran, but I feel I'm holding my Bearran back.[/]You see, I've got a job now and can't find much time for Manamon Training and taming..[/]I see your a tamer, though.", true, true, false, null);
 	if (multiple_choice("I'll trade you my level 30 Bearran for a Merembear that's at least level forty-five, you interested?", "Yes[nc]No", "question", false, true, true) == 1)
 	{
@@ -72707,6 +72857,7 @@ void snowstar_trade(interact@ p0)
 void stadium_goes_boom(interact@ p0)
 {
 	map@ v19;
+	m1_story_checkpoint(p0, "stadium_goes_boom", "I awoke in a room.");
 	audio.fade(music, int(music.get_volume()), -60, 1500);
 	audio.fade(main_ambience, int(main_ambience.get_volume()), -60, 2500);
 	play_se("scene/stadium_explosion", true, 0.0f, 0, "", false);
@@ -72756,6 +72907,7 @@ void stadium_goes_boom(interact@ p0)
 
 void sierra_at_paladin_point(interact@ p0)
 {
+	m1_story_checkpoint(p0, "sierra_at_paladin_point", "Here we are, this is the place. Sierra said.");
 	rest(1000);
 	storyline_scroll("Here we are, this is the place. Sierra said.[/]Its just as beautiful as everyone said, isn't it " + player.name + "?[/]Yeah, I suppose it is. I replied.", true, true, false, null);
 	rest(1000);
@@ -72772,6 +72924,7 @@ void sierra_at_paladin_point(interact@ p0)
 void paladin_point_sierra_battle(interact@ p0)
 {
 	battle@ v11;
+	m1_story_checkpoint(p0, "paladin_point_sierra_battle", "There you are.");
 	storyline_scroll("There you are.", true, true, false, null);
 	if (multiple_choice("Ready to battle?", "Yes[nc]No", "question", false, true, true) != 2)
 	{
@@ -72792,6 +72945,7 @@ void paladin_point_sierra_battle(interact@ p0)
 void seinarus_praise(interact@ p0)
 {
 	int v7;
+	m1_story_checkpoint(p0, "seinarus_praise", "I'm moving my family to San-cot city.");
 	storyline_scroll("I'm moving my family to San-cot city.[/]We want to find a place where everyone loves Zeognioss the way we do.[/]Seinarus Cranvel is the best follower of Zeognioss in the world.[/]He's such a kind hearted gentleman.", true, true, false, null);
 	v7 = multiple_choice("How do you want to respond?", "Friggle off![nc]Your rather ignorant.[nc]To be honest, there are few people I have less respect for than Seinarus bloody cranvel.[nc]I agree, what a hero.[nc]When I'm done on my journey, I will move there myself, Zeognioss be praised![nc]I can't believe you really think that.", "question", false, true, true);
 	if (v7 == 1)
@@ -72824,6 +72978,7 @@ void seinarus_praise(interact@ p0)
 void equipment_collector(interact@ p0)
 {
 	shop@ v11;
+	m1_story_checkpoint(p0, "equipment_collector", "Hey,how are you!");
 	storyline_scroll("Hey,how are you![/]My name's sammy, the equipment collector![/]I've got some neato equipment I could sell ya.", true, true, false, null);
 	if (multiple_choice("Wanna have a look?", "Yes[nc]No", "question", false, true, true) != 2)
 	{
@@ -72845,6 +73000,7 @@ void equipment_collector(interact@ p0)
 
 void yavon_talks_to_daddy_some_more(interact@ p0)
 {
+	m1_story_checkpoint(p0, "yavon_talks_to_daddy_some_more", "Yavon and Octoross sat in a small, comfortable looking room.");
 	current_map.silence_interact_ambiences();
 	audio.fade(main_ambience, int(main_ambience.get_volume()), -60, 1500);
 	fade(music, music.get_volume(), -60.0, 1000.0, true);
@@ -72866,6 +73022,7 @@ void yavon_talks_to_daddy_some_more(interact@ p0)
 
 void verlorene_in_ruins(interact@ p0)
 {
+	m1_story_checkpoint(p0, "verlorene_in_ruins", "The first fact evident to me as I entered Verlorene city was the fact that it was no longer...");
 	storyline_scroll("The first fact evident to me as I entered Verlorene city was the fact that it was no longer Verlorene city.[/]Octoross had apparently visited Verlorene city before me, and had left the place in smokey ruin.[/]The attack seemed to have taken place maybe yesterday or the day before, not as recent as I was used to seeing the ruins, though some hot fires still burnt in the rubble here and there.[/]I selfishly thanked Zeognioss that I had not been here to hear the explosion as I had been for the distruction of Amica City, Tangeria Tower, and the Snowstar Stadium.[/]I started to walk around to see if there were any people still here.", true, true, false, null);
 	p0.add_mode(1);
 	global_interacts[sister_at_your_house_again_slot].set_inactive();
@@ -72873,6 +73030,7 @@ void verlorene_in_ruins(interact@ p0)
 
 void leader_jeanne(interact@ p0)
 {
+	m1_story_checkpoint(p0, "leader_jeanne", "Oh, hello! The woman said.");
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("Oh, hello! The woman said.[/]" + player.name + ", is it?[/]Yeah. I said.[/]Bet you didn't expect this when you got here, huh. The woman said.[/]No, I must confess I'm shocked. I replied.[/]I used to be Stadium Leader here, you know? The woman said.[/]No I didn't. I replied.[/]Jeanne, the multitype stadium leader, strongest of all the seven leaders. She said synicly.[/]Now look at my life.[/]Look at my stadium![/]All a bunch of glass and ruins all across the city![/]I know you came for a battle.[/]I've watched every Stadium Battle you've had since you demolished Seinarus' stadium.[/]I knew I would some day battle you, I looked forward to it.[/]But now...[/]She surveyed her surroundings.[/]Well nothing says we can't battle without a stadium building.[/]You can come back and battle me when you want.[/]Until then I'll continue to try and help the citizens rebuild our great city.[/]I look forward to the distraction.", true, true, false, null);
 	p0.add_mode(1);
@@ -72884,6 +73042,7 @@ void battle_leader_jeanne(interact@ p0)
 	array<interact@>@ v15;
 	int v17_0;
 	int v17_1;
+	m1_story_checkpoint(p0, "battle_leader_jeanne", "Back already?");
 	storyline_scroll("Back already?", true, true, false, null);
 	if (multiple_choice("Are you ready?", "Yes[nc]No", "question", false, true, true) != 2)
 	{
@@ -72939,6 +73098,7 @@ void give_a_gift(interact@ p0)
 	int v14_0;
 	int v14_1;
 	int v21;
+	m1_story_checkpoint(p0, "give_a_gift", "We're collecting money for the church of Zeognioss.");
 	storyline_scroll("We're collecting money for the church of Zeognioss.[/]It is your appointed requirement to make a donation to Zeognioss.[/]Give back a little.", true, true, false, null);
 	if (multiple_choice("Do you want to make a donation to the Church of Zeognioss?", "Yes[nc]No", "question", false, true, true) != 2)
 	{
@@ -73020,6 +73180,7 @@ void give_a_gift(interact@ p0)
 
 void shadow_kingdom_block_battle(interact@ p0)
 {
+	m1_story_checkpoint(p0, "shadow_kingdom_block_battle", "Well hello there");
 	storyline_scroll("Well hello there " + player.name + ", we've been expecting you!", true, true, false, null);
 	battle_tamer(20, "hiperbolan", 0, -1, true);
 	storyline_scroll("Look at mister nice guy, trying to save his sister from Octoross, how", true, true, false, null);
@@ -73049,6 +73210,7 @@ void leaving_the_shadow_kingdom(interact@ p0)
 
 void shadow_kingdom_impact_switch_1(interact@ p0)
 {
+	m1_story_checkpoint(p0, "shadow_kingdom_impact_switch_1", "An intruder, here?");
 	global_interacts[shadow_kingdom_teleporter_1].set_active();
 	rest(500);
 	play_se("notice", true, 0.0f, 0, "", false);
@@ -73062,6 +73224,7 @@ void shadow_kingdom_impact_switch_1(interact@ p0)
 
 void shadow_kingdom_impact_switch_2(interact@ p0)
 {
+	m1_story_checkpoint(p0, "shadow_kingdom_impact_switch_2", "Not all of the warriors know your actually supposed to be here");
 	global_interacts[shadow_kingdom_teleporter_2].set_active();
 	rest(500);
 	play_se("notice", true, 0.0f, 0, "", false);
@@ -73075,6 +73238,7 @@ void shadow_kingdom_impact_switch_2(interact@ p0)
 
 void kingdom_security_1(interact@ p0)
 {
+	m1_story_checkpoint(p0, "kingdom_security_1", "Hey, you know the rules, no uniform, no entry!");
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("Hey, you know the rules, no uniform, no entry![/]Don't let me catch you again!", true, true, false, null);
 	teleport(45, 39, map_from_name("shadow_kingdom"), "", true, 0, null);
@@ -73082,6 +73246,7 @@ void kingdom_security_1(interact@ p0)
 
 void shadow_kingdom_timed_1(interact@ p0)
 {
+	m1_story_checkpoint(p0, "shadow_kingdom_timed_1", "Warning tamer, you have 2 minutes to reach the end of this room.");
 	storyline_scroll("Warning tamer, you have 2 minutes to reach the end of this room.", true, true, false, null);
 	p0.add_mode(1);
 	start_event_timer(120, @failed_shadow_kingdom_timed_1, @cleanup_shadow_kingdom_timed_1, true).set_allowed_maps("shadow_kingdom_f2_3");
@@ -73108,6 +73273,7 @@ void cleared_shadow_kingdom_timed_1(interact@ p0)
 
 void shadow_kingdom_race_1(interact@ p0)
 {
+	m1_story_checkpoint(p0, "shadow_kingdom_race_1", "When I say go, you need to start running!");
 	storyline_scroll("When I say go, you need to start running![/]Make sure to collect the speed boost items and avoid the speed reduction items.[/]You have forty-five seconds!", true, true, false, null);
 	speak("3, 2, 1, ", true, true, false);
 	rest(200);
@@ -73141,6 +73307,7 @@ void succeed_shadow_kingdom_race_1(interact@ p0)
 
 void kingdom_security_2(interact@ p0)
 {
+	m1_story_checkpoint(p0, "kingdom_security_2", "We're not blind, you know.");
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("We're not blind, you know.[/]I've never seen someone who looked less like a Shadow Warrior.", true, true, false, null);
 	teleport(15, 98, map_from_name("shadow_kingdom_f4"), "", true, 0, null);
@@ -73157,6 +73324,7 @@ void the_three_admins(interact@ p0)
 	tamer@ v9;
 	tamer@ v10;
 	battle@ v11;
+	m1_story_checkpoint(p0, "the_three_admins", "Ooooooo! Kage said as I climbed the ladder.");
 	storyline_scroll("Ooooooo! Kage said as I climbed the ladder.[/]Look at the prince, come to save the maiden in distress![/]Oh yes, isn't he such a hero! Kuro said.[/]Quite the selfless sibling! Kumori said.[/]Well too bad for him his journey has been wasted! Kuro said.[/]You can't take us all out, at least not at one time! Kage sneered.[/]I mean, we get that three on one is a bit unfare, but hey, we never claimed to be fare! Kumori said.", true, true, false, null);
 	@v7 = get_tamer(21, "kage", 1, false);
 	v7.defeat_text = "I shall not rest until I have defeated you!";
@@ -73179,6 +73347,7 @@ void shadowy_finale_part_1(interact@ p0)
 	move_scene@ v11;
 	battle@ v16;
 	int v20;
+	m1_story_checkpoint(p0, "shadowy_finale_part_1", "There you are");
 	kick_if_not_registered();
 	change_music("the_maniac", true, double(default_volume), true, true);
 	storyline_scroll("There you are " + player.name, true, true, false, null);
@@ -73270,6 +73439,7 @@ void shadowy_finale_part_2(interact@ p0)
 	string v21;
 	string v22;
 	map@ v23;
+	m1_story_checkpoint(p0, "shadowy_finale_part_2", "Right then");
 	kick_if_not_registered();
 	heal_all(your_party);
 	storyline_scroll("Right then " + player.name + ", let the battle begin!", true, true, false, null);
@@ -73349,6 +73519,7 @@ void irroadium_boss_battle(int p0 = 50, string p1 = "Yavon's Irroadium advances 
 void snowstar_stadium_leader(interact@ p0)
 {
 	battle@ v13;
+	m1_story_checkpoint(p0, "snowstar_stadium_leader", "Prepare for a stunning performance!");
 	kick_if_not_registered();
 	storyline_scroll(player.name + "! The woman said.[/]My name's Electra![/]I very nearly missed my opportunity to battle you, but thankfully we both survived the distruction of my stadium.[/]Your all over the news, ja know that " + player.name + ", did ya?[/]Anyway, I've made sure to bring a stronger party of Manamon with me to battle you.[/]I'm not used to fighting tamers who've already gone on to collect the Elemental Key.[/]And so many people have showed up to watch the battle, its going to be just like normal stadium battles![/]Well I can hardly contain my excitement!", true, true, false, null);
 	if (multiple_choice("Shall we begin?", "Yes[nc]No", "question", false, true, true) != 2)
@@ -73372,6 +73543,7 @@ void snowstar_stadium_leader(interact@ p0)
 
 void ascendance_path_impact_switch_1(interact@ p0)
 {
+	m1_story_checkpoint(p0, "ascendance_path_impact_switch_1", "A loud noise could be heard from the floor below.");
 	rest(500);
 	pause_game(true);
 	play_se("scene/tree_fall", true, 0.0f, 0, "", false);
@@ -73382,6 +73554,7 @@ void ascendance_path_impact_switch_1(interact@ p0)
 
 void climb_to_ascendance_path_f2_2(interact@ p0)
 {
+	m1_story_checkpoint(p0, "climb_to_ascendance_path_f2_2", "You need a rope to climb the tree.");
 	if (has_rope())
 	{
 		climb_rope(58, 36, map_from_name("ascendance_path_f2_2"), true, "", "");
@@ -73397,6 +73570,7 @@ void climb_down_from_ascendance_path_f2_2(interact@ p0)
 
 void ascendance_path_impact_switch_2(interact@ p0)
 {
+	m1_story_checkpoint(p0, "ascendance_path_impact_switch_2", "A switch on Ascendance Path F3 has been activated.");
 	global_interacts[ascendance_path_impact_switch_3_slot].set_active();
 	rest(500);
 	pause_game(true);
@@ -73406,6 +73580,7 @@ void ascendance_path_impact_switch_2(interact@ p0)
 
 void ascendance_path_impact_switch_3(interact@ p0)
 {
+	m1_story_checkpoint(p0, "ascendance_path_impact_switch_3", "A loud noise could be heard from the floor below.");
 	rest(500);
 	pause_game(true);
 	play_se("scene/tree_fall", true, 0.0f, 0, "", false);
@@ -73427,6 +73602,7 @@ void climb_down_from_ascendance_path_f2_3(interact@ p0)
 void master_tamer_charles(interact@ p0)
 {
 	battle@ v7;
+	m1_story_checkpoint(p0, "master_tamer_charles", "Fire Manamon are my creatures of choice!");
 	storyline_scroll("Fire Manamon are my creatures of choice![/]What more powerful force in the world is there than fire?[/]I just get so heated with excitement when I see the fire in the eyes of every tamer who shows up here.[/]So if you think you've got the skill to challenge a fire master such as I, I am happy to accept your challenge![/]Prepare to be burned!", true, true, false, null);
 	@v7 = battle_tamer(36, "charles", int(master_stadium_mode), 1, false);
 	v7.bgm = "boss";
@@ -73441,6 +73617,7 @@ void master_tamer_charles(interact@ p0)
 void master_tamer_aerial(interact@ p0)
 {
 	battle@ v7;
+	m1_story_checkpoint(p0, "master_tamer_aerial", "I'm a very optimistic woman.");
 	storyline_scroll("I'm a very optimistic woman.[/]I enjoy the little things in life.[/]My greatest ambission is a simple, widely held desire.[/]I want to fly free of any Manamon or vehicle.[/]I want to be a powerful Martiagle flying through the sky or a beautiful sacroloon diving for a fish dinner.[/]But just because I'm easy going doesn't mean I'm an easy tamer to defeat![/]Most certainly not![/]When I am fighting, I am like a tornado.[/]Let's go!", true, true, false, null);
 	@v7 = battle_tamer(36, "aerial", int(master_stadium_mode), 1, false);
 	v7.bgm = "boss";
@@ -73455,6 +73632,7 @@ void master_tamer_aerial(interact@ p0)
 void master_tamer_washington(interact@ p0)
 {
 	battle@ v7;
+	m1_story_checkpoint(p0, "master_tamer_washington", "Water.");
 	storyline_scroll("Water.[/]It looks so innocent.[/]But its taken more lives than any other element, I'd be willing to swear it I would.[/]Ahar, cause once a smooth image of perfection is transformed by a storm, nobody would question an old seaman's wise words.[/]So if you think your ready to take on such a cappen as meself, I have no right to refuse ye the battle!", true, true, false, null);
 	@v7 = battle_tamer(36, "washington", int(master_stadium_mode), 1, false);
 	v7.bgm = "boss";
@@ -73469,6 +73647,7 @@ void master_tamer_washington(interact@ p0)
 void master_tamer_oden(interact@ p0)
 {
 	battle@ v9;
+	m1_story_checkpoint(p0, "master_tamer_oden", "You seem surprised.");
 	storyline_scroll("You seem surprised.[/]Well I don't blaim you.[/]I'm Oden, as you know.[/]Shortly after our battle in Hazeldale, I applied to become a member of the Master Stadium.[/]I was accepted, nothing else to it.[/]Hazeldale stadium has been taken over by what I am sure is a perfectly capable tamer.[/]But enough of that.[/]Its time to have a rematch " + player.name + ", and I can't wait to see what 6 stadiums and an evil organization have taught you about Manamon!", true, true, false, null);
 	@v9 = battle_tamer(36, "oden", int(master_stadium_mode), 1, false);
 	v9.bgm = "boss";
@@ -73486,6 +73665,7 @@ void master_matthew(interact@ p0)
 	battle@ v17;
 	int v24;
 	string v27;
+	m1_story_checkpoint(p0, "master_matthew", "Hello");
 	audio.fade(music, int(music.get_volume()), -60, 3000);
 	@v8 = move_scene(xpos, 29, xpos, ypos + 1, 750, 0);
 	v8.set_sound_values(1.5f, 1.5f);
@@ -73617,6 +73797,7 @@ void polosses_statue(interact@ p0)
 	string v10;
 	character@ v16;
 	battle@ v19;
+	m1_story_checkpoint(p0, "polosses_statue", "Its the statue of a mythic Manamon.");
 	@v1 = find_item(66, false);
 	v5 = 0;
 	if (v1 !is null)
@@ -73666,6 +73847,7 @@ void galvana_battle(interact@ p0)
 
 void zeognioss_block(interact@ p0)
 {
+	m1_story_checkpoint(p0, "zeognioss_block", "You have proven your value by becoming the master.");
 	if (beat_game)
 	{
 		storyline_scroll("You have proven your value by becoming the master.[/]Zeognioss welcomes you to continue.", true, true, false, null);
@@ -73701,6 +73883,7 @@ void battle_zeognioss(interact@ p0)
 
 void climb_to_shadow_rest_area(interact@ p0)
 {
+	m1_story_checkpoint(p0, "climb_to_shadow_rest_area", "Its a metal post.");
 	storyline_scroll("Its a metal post.", true, true, false, null);
 	if (has_rope())
 	{
@@ -73724,6 +73907,7 @@ void climb_down_from_shadow_rest_area(interact@ p0)
 
 void irroadium_block(interact@ p0)
 {
+	m1_story_checkpoint(p0, "irroadium_block", "You have proven your value by becoming the master.");
 	if (beat_game)
 	{
 		storyline_scroll("You have proven your value by becoming the master.[/]Irroadium beckons you onward.", true, true, false, null);
@@ -73738,6 +73922,7 @@ void battle_irroadium(interact@ p0)
 {
 	character@ v7;
 	battle@ v10;
+	m1_story_checkpoint(p0, "battle_irroadium", "Irroadium is still in his god form!");
 	play_manamon_sfx(161, true, 0);
 	storyline_scroll("Irroadium is still in his god form![/]Your going to have to subdue him once more before you have the means to capture him.", true, true, false, null);
 	irroadium_boss_battle(65, "Irroadium appears to be preparing for vengance.");
@@ -73758,6 +73943,7 @@ void battle_irroadium(interact@ p0)
 void introducing_the_postgame(interact@ p0)
 {
 	int v14;
+	m1_story_checkpoint(p0, "introducing_the_postgame", "Hey");
 	play_se("notice", false, 0.0f, 0, "", false);
 	change_music("home", true, double(default_volume), true, true);
 	storyline_scroll("Hey " + player.name + "! Doctor Murettes and Sierra greeted me.[/]Oh, good morning, you two. I said.[/]I've been waiting for you to wake up and leave the house.", true, true, false, null);
@@ -73797,6 +73983,7 @@ void shadow_shop(interact@ p0)
 {
 	int v7;
 	shop@ v11;
+	m1_story_checkpoint(p0, "shadow_shop", "Hey there, kid!");
 	storyline_scroll("Hey there, kid![/]I'm trying to raise money to leave the Shadow Warrior organization.[/]As long as you promise to keep closed lips about this, I'll sell you some merchandise.", true, true, false, null);
 	v7 = multiple_choice("What do you say?", "I'll have a look[nc]Not now, thanks", "question", false, true, true);
 	if (v7 == 1)
@@ -73825,6 +74012,7 @@ void shadow_shop(interact@ p0)
 
 void getting_the_gamanet(interact@ p0)
 {
+	m1_story_checkpoint(p0, "getting_the_gamanet", "Oh hello");
 	change_music("world04", true, double(default_volume), true, true);
 	rest(200);
 	play_se("notice", true, 0.0f, 0, "", false);
@@ -73837,6 +74025,7 @@ void getting_the_gamanet(interact@ p0)
 
 void welcome_to_the_space_center(interact@ p0)
 {
+	m1_story_checkpoint(p0, "welcome_to_the_space_center", "Hello!");
 	storyline_scroll("Hello![/]Welcome to the Conyoray Space Center!", true, true, false, null);
 	if (multiple_choice("I take it your hear to watch the Vibrogen Rocket blast off?", "Yes[nc]No", "question", false, true, true) != 2)
 	{
@@ -73850,6 +74039,7 @@ void welcome_to_the_space_center(interact@ p0)
 
 void vibrogen_blast_off(interact@ p0)
 {
+	m1_story_checkpoint(p0, "vibrogen_blast_off", "Do you always have to show up late for everything? Sierra griped.");
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("Do you always have to show up late for everything? Sierra griped.[/]Well someone could have offered me a ride on her Pocket copter. I quipped.[/]My model of pocket copter can only carry one person at a time. She countered.[/]Right. I grunted.[/]Shhhh, it's about to launch!", true, true, false, null);
 	rest(2500);
@@ -73870,6 +74060,7 @@ void vibrogen_blast_off(interact@ p0)
 void tabalus_block(interact@ p0)
 {
 	bool v1;
+	m1_story_checkpoint(p0, "tabalus_block", "I'm not moving away from this door, ever!");
 	if (manamon_table[155].caught)
 	{
 		v1 = manamon_table[156].caught;
@@ -73921,6 +74112,7 @@ void battle_peggisen(interact@ p0)
 void victory_over_seinarus(interact@ p0)
 {
 	battle@ v18;
+	m1_story_checkpoint(p0, "victory_over_seinarus", "It would be smart for us never to speak again.");
 	if (!has_species_in_party(155, your_party))
 	{
 		storyline_scroll("It would be smart for us never to speak again.[/]Good day, sir!", true, true, false, null);
@@ -73944,6 +74136,7 @@ void preston_battles_you(interact@ p0)
 {
 	tamer@ v11;
 	int v12;
+	m1_story_checkpoint(p0, "preston_battles_you", "Hey man! A teenager said.");
 	storyline_scroll("Hey man! A teenager said.[/]What's up? I asked.[/]Hold on, speak again! The teen requested.[/]OK, what should I say? I asked bewildered.[/]Your the guy from the phone, aren't ya? The guy exclaimed.[/]The name's preston, don't you remember?[/]You called my number earlier.", true, true, false, null);
 	if (multiple_choice("What do you want to say in reply?", "Yes, I remember[nc]No, I'm drawing a blank man.", "question", false, true, true) != 1)
 	{
@@ -73983,6 +74176,7 @@ void placebot_equipment_salesman(interact@ p0)
 {
 	arcade_shop@ v12;
 	int v13;
+	m1_story_checkpoint(p0, "placebot_equipment_salesman", "Heya heya, beautiful day, isn't it?");
 	if (manamon_table[144].caught)
 	{
 		storyline_scroll("Heya heya, beautiful day, isn't it?[/]Noh, you don't think so?[/]Well regardless, I've got some great murchandise for you to behold.[/]I develop add ons for the Manamon Placebot, so none of the equipment I sell works on species other than Placebot.[/]I'm only interested in selling my products for Arcade Credits.", true, true, false, null);
@@ -74009,6 +74203,7 @@ void placebot_equipment_salesman(interact@ p0)
 void stadium_sonika(interact@ p0)
 {
 	battle@ v12;
+	m1_story_checkpoint(p0, "stadium_sonika", "Excuse me, Sonika? I asked the woman standing where Oden used to stand.");
 	storyline_scroll("Excuse me, Sonika? I asked the woman standing where Oden used to stand.", true, true, false, null);
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll(player.name + "! She said.[/]To what do I owe the pleasure?[/]I believe Matthew did not get around to testing your skill as Stadium Leader before I defeated him. I said.[/]He just didn't have time.[/]So, as his successor, it is my job to evaluate your performance as a Manamon Tamer.[/]You will, of course, be using a stronger team against me than on the rest of your challengers.[/]I am here to evaluate your skill as a tamer, and not to judge your individual Manamon.[/]Are you ready?[/]Yes Stadium Master, I am!", true, true, false, null);
@@ -74032,6 +74227,7 @@ void stadium_sonika(interact@ p0)
 void stadium_cosmo(interact@ p0)
 {
 	battle@ v7;
+	m1_story_checkpoint(p0, "stadium_cosmo", "Oh hello Stadium Master, what brings you to Brightwater Stadium? Cosmo asked.");
 	storyline_scroll("Oh hello Stadium Master, what brings you to Brightwater Stadium? Cosmo asked.[/]You've been stadium leader here for a bit now, so I think it is time for your official evaluation. I said.[/]Alright. Cosmo said apprehensively.[/]Let's go.", true, true, false, null);
 	@v7 = battle_tamer(11, "cosmo", 0, 1, false);
 	v7.bgm = "boss";
@@ -74063,6 +74259,7 @@ void deactivate_dustin_stadium_objects()
 
 void welcome_to_the_arcade(interact@ p0)
 {
+	m1_story_checkpoint(p0, "welcome_to_the_arcade", "Hey there!");
 	storyline_scroll("Hey there![/]Welcome to the Hansha Arcade.[/]I've not seen you around here before, this must be your first time.[/]I'll give you 10 free tokens you can use to play our arcade games.[/]Oh wait a second.[/]You don't have an arcade case![/]Let me give you one.", true, true, false, null);
 	get_item(generate_item(71, 1), "", false, true);
 	tokens = tokens + 10;
@@ -74072,6 +74269,7 @@ void welcome_to_the_arcade(interact@ p0)
 
 void unlocked_stronger_master_stadium(interact@ p0)
 {
+	m1_story_checkpoint(p0, "unlocked_stronger_master_stadium", "Hold on a second");
 	play_se("notice", true, 0.0f, 0, "", false);
 	storyline_scroll("Hold on a second " + player.name + ".[/]you've been playing for a while now, and I'd like to tell you about something.[/]You can enable a stronger version of the Master's Stadium which will allow you to train very high leveled Manamon much quicker.[/]I'll be waiting near the door leading into the main stadium.[/]Just talk to me to enable and disable the stronger Master Stadium.", true, true, false, null);
 	global_interacts[master_stadium_difficulty_slot].set_active();
@@ -74081,6 +74279,7 @@ void unlocked_stronger_master_stadium(interact@ p0)
 void manipulate_master_stadium_difficulty(interact@ p0)
 {
 	string v1;
+	m1_story_checkpoint(p0, "manipulate_master_stadium_difficulty", "Hi.");
 	v1 = "original mode";
 	if (int(master_stadium_mode) == 1)
 	{
@@ -74105,6 +74304,7 @@ void headstone_amulet_guy(interact@ p0)
 	bool v4;
 	int v5;
 	int v6;
+	m1_story_checkpoint(p0, "headstone_amulet_guy", "These tombstones tell us such interesting stories, don't they?");
 	@v1 = current_map.interacts;
 	v3 = true;
 	v5 = v1.length();
@@ -86844,6 +87044,7 @@ void flier_manager(interact@ p0)
 {
 	field_flier@ v2;
 	int v4;
+	m1_story_checkpoint(p0, "flier_manager", "");
 	while (true)
 	{
 		@v2 = field_flier();

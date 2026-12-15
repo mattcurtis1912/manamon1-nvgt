@@ -310,6 +310,10 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 			menu_add_item("Load game", "load", false);
 		}
 		menu_add_item("New Game", "new", false);
+		if (m1_any_story_moments())
+		{
+			menu_add_item("Replay a story moment", "replay", false);
+		}
 		menu_add_item("Import a Manamon 1 save", "import", false);
 		menu_add_item("Options", "options", false);
 		menu_add_item("Learn Game Sounds", "lgs", false);
@@ -359,6 +363,29 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 			new_game();
 			break;
 		}
+		if (v24 == "replay")
+		{
+			int slot = m1_story_replay_menu();
+			if (slot == 0)
+			{
+				continue;
+			}
+			dictionary@ d = m1_read_slot(slot);
+			if (d is null)
+			{
+				continue;
+			}
+			m1_set_active_slot(slot);
+			@save_data = d;
+			deserialize_calendar(start_adventure, save_data, "start_adventure");
+			if (start_adventure.get_year() <= 0)
+			{
+				start_adventure.reset();
+			}
+			allow_reset_game = true;
+			load(save_data);
+			break;
+		}
 		if (v24 == "import")
 		{
 			m1_import_save_menu();
@@ -379,6 +406,7 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 	}
 	initial_map.enter_map(xpos, ypos);
 	check_cheating();
+	m1_run_pending_story_event();
 	if (!applied_landscape_patch)
 	{
 		patch_landscapes();

@@ -3,3 +3,5 @@
 #include "manamon1_decompiled.as"
 #include "m1_slots.as"
 #include "m1_port.as"
+#include "m1_story.as"
+#include "m1_story_events.as"

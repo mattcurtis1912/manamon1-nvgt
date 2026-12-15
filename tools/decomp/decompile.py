@@ -1,6 +1,7 @@
 """Decompile functions of the Manamon 1 bytecode to AngelScript source."""
 import sys
 import os
+import re
 
 sys.path.insert(0, os.path.dirname(__file__))
 from modinfo import ModInfo, VALUE_TYPES  # noqa: E402
@@ -13,6 +14,29 @@ from structure import Structurer, simplify, render, SIf, SLoop, SSwitch  # noqa:
 PARAM_FLAGS = {1: 'in', 2: 'out', 3: 'inout'}
 # global functions that get m1_pump() at entry (loading work; keeps the window responsive)
 PUMP_PREFIXES = ('initialize_', 'create_', 'load_', 'preload_', 'setup_', 'deserialize')
+
+
+STORY_MARKERS = ('storyline_scroll(', 'battle_tamer(', 'play_scene(')
+STORY_SCROLL_RE = re.compile(r'storyline_scroll\("((?:[^"\\]|\\.)*)"')
+STORY_TAMER_RE = re.compile(r'battle_tamer\([^,]*,\s*"([^"]*)"')
+
+
+def story_checkpoint_call(fname, body):
+    """Story event functions (void f(interact@)) that show a scene or start a story battle get a
+    checkpoint call first, so the moment can be replayed later (see src/m1_story.as)."""
+    if not any(m in body for m in STORY_MARKERS):
+        return None
+    label = ''
+    m = STORY_SCROLL_RE.search(body)
+    if m:
+        label = m.group(1).split('[/]')[0].strip()
+        if len(label) > 100:
+            label = label[:100].rsplit(' ', 1)[0] + '...'
+    else:
+        m = STORY_TAMER_RE.search(body)
+        if m:
+            label = 'Battle with ' + m.group(1)
+    return 'm1_story_checkpoint(p0, "%s", "%s");' % (fname, label)
 
 
 def walk_tree(nodes):
@@ -223,7 +247,13 @@ class FunctionDecompiler:
         for typ, nm in self.decls:
             init = ''
             lines.append(pad + '\t%s %s;' % (typ, nm))
-        lines.extend(render(self.tree, indent + 1))
+        body = render(self.tree, indent + 1)
+        sig = signature(mod, f, name, self.param_names)
+        if f.objtype is None and sig.startswith('void ') and sig.endswith('(interact@ p0)'):
+            cp = story_checkpoint_call(str(f.name), '\n'.join(body))
+            if cp:
+                lines.append(pad + '\t' + cp)
+        lines.extend(body)
         lines.append(pad + '}')
         return '\n'.join(lines)
 

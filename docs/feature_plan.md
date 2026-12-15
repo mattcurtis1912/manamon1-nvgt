@@ -49,6 +49,11 @@ Advanced (F1) menu
 Languages
 - [ ] Spanish (and possibly Romanian) translations (only if M1 text is available)
 
+## Port extras
+- [x] Replay a story moment (src/m1_story.as): checkpoints recorded the first time each of the 173
+  story events starts; File menu lists them in story order; shared checkpoints can ship in game/story/
+- [ ] Record a full set of story checkpoints to ship with the game (needs one complete playthrough)
+
 ## Custom server (based on E:\PlayPalace11\server)
 - [ ] Decentralised: anyone hosts; in-game server list with Add server (name, host, port)
 - [ ] Roles: owner, admin, user; self sign-up with optional manual approval

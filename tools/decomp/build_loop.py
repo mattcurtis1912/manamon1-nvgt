@@ -5,6 +5,7 @@ rp = os.path.join(here, 'renames.json')
 for it in range(int(sys.argv[1]) if len(sys.argv) > 1 else 10):
     subprocess.run([sys.executable, os.path.join(here, 'emit_module.py'), os.path.join(proj, 'recovered', 'manamon1_bytecode.bin'),
                     os.path.join(proj, 'src', 'manamon1_decompiled.as')], check=True)
+    subprocess.run([sys.executable, os.path.join(here, 'gen_story_events.py')], check=True)
     p = subprocess.run(['C:/nvgt/nvgt.exe', '-c', 'manamon1.nvgt'], cwd=os.path.join(proj, 'src'), capture_output=True, text=True, errors='replace')
     out = p.stdout + p.stderr
     open(os.path.join(proj, 'work', 'compile_last.txt'), 'w', encoding='utf-8').write(out)
