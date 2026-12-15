@@ -100,10 +100,17 @@ bgt_network_event@ bgt_network_request(network@ n) {
 // The decompiler inserts m1_pump() at the start of loading-style functions.
 timer m1_pump_timer;
 void m1_pump() {
-	if (m1_pump_timer.elapsed >= 30) {
+	// Only during long stretches of work without a wait() (i.e. loading); never during normal play,
+	// where the game's own wait() calls keep the window responsive.
+	if (m1_wait_timer.elapsed >= 250 && m1_pump_timer.elapsed >= 30) {
 		m1_pump_timer.restart();
 		refresh_window();
 	}
+}
+timer m1_wait_timer;
+void m1_wait(int ms) {
+	wait(ms);
+	m1_wait_timer.restart();
 }
 
 // Debug tracing (only used when the source is generated with M1_TRACE=1). Buffered.
@@ -227,14 +234,12 @@ bool m1_menu_intro_pending() {
 
 // Speech log: every line the game speaks is appended to speech.log (helps debugging without
 // listening). Cleared at start-up.
+array<string> m1_speech_buf;
+timer m1_speech_flush_timer;
 bool m1_speech_log_started = false;
 void m1_log_speech(const string&in text) {
-	file f;
-	if (f.open("speech.log", m1_speech_log_started ? "ab" : "wb")) {
-		m1_speech_log_started = true;
-		f.write(text + "\r\n");
-		f.close();
-	}
+	m1_speech_buf.insert_last(text);
+	if (m1_speech_buf.length() >= 40 || m1_speech_flush_timer.elapsed >= 3000) m1_flush_logs();
 }
 bool m1_screen_reader_speak(int reader, const string&in text) {
 	m1_log_speech(text);
@@ -283,18 +288,38 @@ dictionary@ m1_bgt_deserialize(const string&in data) {
 }
 
 // Debug log (m1_debug.log, cleared at start-up) for diagnosing problems reported by players.
+array<string> m1_debug_buf;
 bool m1_debug_started = false;
 void m1_debug(const string&in text) {
-	file f;
-	if (f.open("m1_debug.log", m1_debug_started ? "ab" : "wb")) {
-		m1_debug_started = true;
-		f.write(text + "\r\n");
-		f.close();
+	m1_debug_buf.insert_last(text);
+	if (m1_debug_buf.length() >= 200 || m1_speech_flush_timer.elapsed >= 3000) m1_flush_logs();
+}
+// Writes buffered speech/debug log lines (few writes instead of one per line, so no hitches).
+void m1_flush_logs() {
+	m1_speech_flush_timer.restart();
+	if (!m1_speech_buf.is_empty()) {
+		file f;
+		if (f.open("speech.log", m1_speech_log_started ? "ab" : "wb")) {
+			m1_speech_log_started = true;
+			f.write(join(m1_speech_buf, "\r\n") + "\r\n");
+			f.close();
+		}
+		m1_speech_buf.resize(0);
+	}
+	if (!m1_debug_buf.is_empty()) {
+		file f;
+		if (f.open("m1_debug.log", m1_debug_started ? "ab" : "wb")) {
+			m1_debug_started = true;
+			f.write(join(m1_debug_buf, "\r\n") + "\r\n");
+			f.close();
+		}
+		m1_debug_buf.resize(0);
 	}
 }
 
 // Exiting: stop the SAPI helper thread first, otherwise NVGT can hang while unloading it.
 void m1_exit(int code = 0) {
+	m1_flush_logs();
 	if (m1_sapi_state > 0) {
 		m1_sapi_lib.call("int m1sapi_shutdown()");
 		m1_sapi_lib.unload();

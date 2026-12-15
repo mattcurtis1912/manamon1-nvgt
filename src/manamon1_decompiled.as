@@ -34572,7 +34572,7 @@ class dynamic_menu
 															continue;
 														}
 													}
-													wait(5);
+													m1_wait(5);
 												}
 												else
 												{
@@ -59184,7 +59184,7 @@ void waiting(bool p0 = true, bool p1 = true)
 			speak("Debug log exported.", true, true, false);
 		}
 	}
-	wait(5);
+	m1_wait(5);
 	if (allow_reset_game)
 	{
 		v3_4 = shift_keys_down();
