@@ -287,6 +287,9 @@ class Typer:
                 fr = getattr(n, 'from_typ', None)
                 if fr and isinstance(n.a, Slot):
                     self.add(n.a.web, fr, 4)
+                elif fr and isinstance(n.a, RawConst):
+                    # e.g. dTOi of a raw 64-bit constant: the bits are a double
+                    n.a.typ = fr
             elif isinstance(n, Slot) and getattr(n, 'qtype', None) is not None:
                 self.add(n.web, self.mod.base_type(n.qtype), 2)
             elif isinstance(n, Un) and n.op in ('++', '--') and isinstance(n.a, Slot):

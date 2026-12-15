@@ -18489,7 +18489,7 @@ class character : class_type
 					}
 					if (p2.is_damaging_move())
 					{
-						v2_0 = v2_2 + double(get_percent_of_range(1, int(4617315517961601024), p2.effect_points, true));
+						v2_0 = v2_2 + double(get_percent_of_range(1, int(5.0), p2.effect_points, true));
 						v21_0 = calculate_advantage_multiplier(p2.elements, p0.get_elements(false), this);
 						if (v21_0 < 1.0)
 						{
