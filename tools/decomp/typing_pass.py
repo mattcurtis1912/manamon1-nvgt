@@ -276,15 +276,17 @@ class Typer:
             elif isinstance(n, Bin):
                 kt = getattr(n, 'cmpkind', None) or getattr(n, 'typ', None)
                 if kt in CMPKIND_TYPE:
+                    # the opcode's own signedness/width is the strongest evidence for integers
+                    prio = 4 if CMPKIND_TYPE[kt] in ('int', 'uint', 'int64', 'uint64') else 2
                     for x in (n.a, n.b):
                         if isinstance(x, Slot):
-                            self.add(x.web, CMPKIND_TYPE[kt], 2)
+                            self.add(x.web, CMPKIND_TYPE[kt], prio)
                         elif isinstance(x, RawConst) and x.typ is None:
                             x.typ = CMPKIND_TYPE[kt]
             elif isinstance(n, Conv):
                 fr = getattr(n, 'from_typ', None)
                 if fr and isinstance(n.a, Slot):
-                    self.add(n.a.web, fr, 2)
+                    self.add(n.a.web, fr, 4)
             elif isinstance(n, Slot) and getattr(n, 'qtype', None) is not None:
                 self.add(n.web, self.mod.base_type(n.qtype), 2)
             elif isinstance(n, Un) and n.op in ('++', '--') and isinstance(n.a, Slot):
@@ -312,6 +314,10 @@ class Typer:
                         if p == mp:
                             best = t
                             break
+                    # Integer-opcode evidence (prio 4) only decides between integer types:
+                    # bools are compared with CMPi too, so a bool definition still wins.
+                    if mp == 4 and any(p >= 1 and t == 'bool' for p, t in cs):
+                        best = 'bool'
                     if mp >= 2:
                         self.webtype[w] = best
                         continue

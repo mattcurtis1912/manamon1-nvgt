@@ -1495,8 +1495,8 @@ class simulator
 		int v1;
 		int v5;
 		int v6;
-		uint v10_0;
-		uint v10_1;
+		int v10_0;
+		int v10_1;
 		battle@ v13;
 		v1 = random(1, 6);
 		v5 = v1;
@@ -1542,14 +1542,14 @@ class simulator
 		bool v4;
 		int v5;
 		bool v6;
-		uint v7_0;
-		uint v7_1;
-		uint v7_2;
+		int v7_0;
+		int v7_1;
+		int v7_2;
 		int v7_3;
-		uint v15_0;
-		uint v15_1;
+		int v15_0;
+		int v15_1;
 		tamer@ v17;
-		uint v20;
+		int v20;
 		v1 = -1;
 		v3 = 50;
 		v4 = true;
@@ -1678,8 +1678,8 @@ class victory_container
 
 	void set_victory_party(array<character@>@ p0)
 	{
-		uint v2;
-		uint v3;
+		int v2;
+		int v3;
 		victory_container_item@ v4;
 		this.victory_party.resize(p0.length());
 		v2 = p0.length();
@@ -1697,8 +1697,8 @@ class victory_container
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v9;
-		uint v10;
+		int v9;
+		int v10;
 		serialize_calendar(this.victory_date, p0, p1 + "victory_date");
 		p0.set(p1 + "victory_count", int64(this.victory_count));
 		p0.set(p1 + "defeat_gametime", int64(this.defeat_gametime));
@@ -1718,7 +1718,7 @@ class victory_container
 		int64 v7_1;
 		int64 v7_2;
 		int v10;
-		uint v11;
+		int v11;
 		deserialize_calendar(this.victory_date, p0, p1 + "victory_date");
 		p0.get(p1 + "victory_count", v7_0);
 		this.victory_count = int(v7_0);
@@ -1755,8 +1755,8 @@ class battle_recorder_pov
 	{
 		bool v3;
 		array<character@>@ v7;
-		uint v8;
-		uint v9;
+		int v8;
+		int v9;
 		if (this.the_tamer !is null)
 		{
 			v3 = this.the_tamer.party !is null;
@@ -1781,10 +1781,10 @@ class battle_recorder_pov
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v9;
-		uint v10_0;
-		uint v10_1;
-		uint v12;
+		int v9;
+		int v10_0;
+		int v10_1;
+		int v12;
 		p0.set(p1 + "side", int64(this.side));
 		this.the_tamer.serialize(p0, p1 + "the_tamer");
 		v9 = this.moves.length();
@@ -1811,10 +1811,10 @@ class battle_recorder_pov
 		int64 v4_1;
 		int64 v4_2;
 		array<character@>@ v11;
-		uint v12;
-		uint v13_0;
+		int v12;
+		int v13_0;
 		int v13_1;
-		uint v15;
+		int v15;
 		p0.get(p1 + "side", v4_0);
 		this.side = int(v4_0);
 		@this.the_tamer = tamer();
@@ -1927,8 +1927,8 @@ class battle_recorder
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v1;
-		uint v7;
+		int v1;
+		int v7;
 		v1 = this.views.length();
 		p0.set(p1 + "views_length", int64(v1));
 		v7 = 0;
@@ -1950,7 +1950,7 @@ class battle_recorder
 		int64 v6_1;
 		int64 v6_2;
 		int64 v6_3;
-		uint v8;
+		int v8;
 		string v13_0;
 		string v13_1;
 		this.views.length();
@@ -1983,13 +1983,13 @@ class battle_recorder
 	void play()
 	{
 		array<character@>@ v6;
-		uint v7;
-		uint v8_0;
-		uint v8_1;
-		uint v8_2;
+		int v7;
+		int v8_0;
+		int v8_1;
+		int v8_2;
 		tamer@ v12;
 		battle@ v14;
-		uint v16;
+		int v16;
 		if (!this.recording_is_too_old())
 		{
 			this.playing = true;
@@ -2045,8 +2045,8 @@ class battle_recorder
 	turn@ handle_move(character@ p0)
 	{
 		uint v1;
-		uint v2;
-		uint v4;
+		int v2;
+		int v4;
 		v2 = this.views.length();
 		v4 = 0;
 		while (v4 < v2)
@@ -2063,8 +2063,8 @@ class battle_recorder
 	int get_next_manamon(tamer@ p0)
 	{
 		uint v1;
-		uint v2;
-		uint v4;
+		int v2;
+		int v4;
 		v2 = this.views.length();
 		v4 = 0;
 		while (v4 < v2)
@@ -2112,10 +2112,10 @@ class unknown_gift
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v1;
-		uint v7_0;
-		uint v7_1;
-		uint v12;
+		int v1;
+		int v7_0;
+		int v7_1;
+		int v12;
 		v1 = this.gifts.length();
 		p0.set(p1 + "gifts", int64(v1));
 		v7_0 = 0;
@@ -2144,12 +2144,12 @@ class unknown_gift
 		int64 v6_1;
 		int64 v6_2;
 		int v8_0;
-		uint v8_1;
+		int v8_1;
 		string v13_0;
 		string v13_1;
 		string v13_2;
 		string v13_3;
-		uint v14;
+		int v14;
 		this.gifts.length();
 		p0.get(p1 + "gifts", v6_0);
 		v1 = int(v6_0);
@@ -2190,8 +2190,8 @@ class unknown_gift
 
 	bool meets_criteria(string&out p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.criteria.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -2212,8 +2212,8 @@ class unknown_gift
 		string v5_0;
 		string v5_1;
 		string v6;
-		uint v8;
-		uint v9;
+		int v8;
+		int v9;
 		if (!has_received_gift(this.unique_id))
 		{
 			v6 = string();
@@ -2365,7 +2365,7 @@ class unknown_gift_item
 	void give()
 	{
 		array<internal_stat@>@ v4;
-		uint v6;
+		int v6;
 		if (this.creature !is null)
 		{
 			@v4 = this.creature.stat;
@@ -2648,8 +2648,8 @@ class foreign_trade
 
 	void handle_queued_trade_events()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		bgt_network_event@ v6;
 		v1 = online.queue.length();
 		v3 = 0;
@@ -2800,10 +2800,10 @@ class foreign_trade
 	void perform_peer_trade()
 	{
 		bool v2;
-		uint v4;
+		int v4;
 		bool v5;
 		bool v6;
-		uint v7;
+		int v7;
 		bgt_network_event@ v8;
 		bgt_network_event@ v10;
 		string v13;
@@ -2880,8 +2880,8 @@ class foreign_trade
 		bool v6_0;
 		bool v6_1;
 		bool v7;
-		uint v8;
-		uint v9;
+		int v8;
+		int v9;
 		bgt_network_event@ v10;
 		string v12;
 		dictionary@ v13;
@@ -3021,10 +3021,10 @@ class foreign_battle
 
 	void reset()
 	{
-		uint v1;
-		uint v3_0;
-		uint v3_1;
-		uint v5;
+		int v1;
+		int v3_0;
+		int v3_1;
+		int v5;
 		v1 = this.tamer_containers.length();
 		v3_0 = 0;
 		while (v3_0 < v1)
@@ -3094,7 +3094,7 @@ class foreign_battle
 
 	void setup_parties()
 	{
-		uint v1_0;
+		int v1_0;
 		int v1_1;
 		bool v2;
 		bool v7;
@@ -3220,8 +3220,8 @@ class foreign_battle
 		dictionary@ v1;
 		tamer@ v3;
 		array<character@>@ v7;
-		uint v8;
-		uint v9;
+		int v8;
+		int v9;
 		@v1 = m1_deserialize(p0);
 		@v3 = tamer();
 		v3.deserialize(v1, "", false);
@@ -3239,8 +3239,8 @@ class foreign_battle
 
 	void handle_queued_tamer_setup_events()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		bgt_network_event@ v6;
 		v1 = online.queue.length();
 		v3 = 0;
@@ -3360,8 +3360,8 @@ class foreign_battle
 
 	bool all_tamers_received()
 	{
-		uint v2;
-		uint v3;
+		int v2;
+		int v3;
 		if (!this.tamer_containers.is_empty())
 		{
 			v2 = this.tamer_containers.length();
@@ -3383,8 +3383,8 @@ class foreign_battle
 	{
 		int v1;
 		int v3;
-		uint v4;
-		uint v5;
+		int v4;
+		int v5;
 		int v6;
 		int v7;
 		v1 = 1;
@@ -3415,8 +3415,8 @@ class foreign_battle
 
 	void send_to_all_peers_except(string p0, int p1)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = online.peers.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -3536,9 +3536,9 @@ class foreign_battle
 	turn@ handle_queued_move_events(character@ p0)
 	{
 		turn@ v1;
-		uint v2;
+		int v2;
 		bool v3;
-		uint v4;
+		int v4;
 		character@ v6;
 		bgt_network_event@ v7;
 		turn@ v8;
@@ -3641,9 +3641,9 @@ class foreign_battle
 
 	int handle_queued_next_manamon_events()
 	{
-		uint v1;
+		int v1;
 		int v3;
-		uint v4;
+		int v4;
 		bgt_network_event@ v6;
 		v1 = online.queue.length();
 		v4 = 0;
@@ -3716,8 +3716,8 @@ class foreign_battle
 	{
 		int v1;
 		bool v2;
-		uint v11;
-		uint v12;
+		int v11;
+		int v12;
 		v1 = multiple_choice("Do you want to have a rematch?", "Yes[nc]No", "question", false, true, true);
 		if (v1 != 2)
 		{
@@ -3757,8 +3757,8 @@ class foreign_battle
 
 	void verify_seed_equality()
 	{
-		uint v8;
-		uint v9;
+		int v8;
+		int v9;
 		bgt_network_event@ v10;
 		string v14;
 		online.send_event(0, "seedverify:" + this.serialize_seed());
@@ -3919,8 +3919,8 @@ class wireless_manager
 
 	void disconnect_all_peers()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.peers.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -4166,8 +4166,8 @@ class wireless_manager
 
 	void handle_queued_connection_events()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		bgt_network_event@ v5;
 		v1 = this.queue.length();
 		v3 = 0;
@@ -4248,9 +4248,9 @@ class wireless_manager
 
 	void handle_queued_disconnect_events()
 	{
-		uint v1;
+		int v1;
 		bool v2;
-		uint v3;
+		int v3;
 		bgt_network_event@ v5;
 		v1 = this.queue.length();
 		v3 = 0;
@@ -4344,8 +4344,8 @@ class wireless_manager
 
 	int get_peer_index(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.peers.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -4387,8 +4387,8 @@ class wireless_manager
 
 	bool all_peers_have_names()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.peers.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -4509,8 +4509,8 @@ class wireless_manager
 
 	void clear_queued_events_of_type(string p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.queue.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -4530,8 +4530,8 @@ class wireless_manager
 
 	int get_server_peer_id()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.peers.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -4547,7 +4547,7 @@ class wireless_manager
 
 	bool future_queued_disconnect_event(int p0)
 	{
-		uint v1;
+		int v1;
 		int v3;
 		v1 = this.queue.length();
 		v3 = p0 + 1;
@@ -4564,9 +4564,9 @@ class wireless_manager
 
 	int count_queued_items_of_type(string p0)
 	{
-		uint v1;
+		int v1;
 		int v3;
-		uint v4;
+		int v4;
 		v1 = this.queue.length();
 		v3 = 0;
 		v4 = 0;
@@ -4591,8 +4591,8 @@ class wireless_manager
 
 	void handle_queued_text_message_events()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		bgt_network_event@ v5;
 		v1 = this.queue.length();
 		v3 = 0;
@@ -5547,7 +5547,7 @@ class sound_pool
 	void pause_all()
 	{
 		int v1;
-		uint v3;
+		int v3;
 		int v4;
 		v1 = 0;
 		v3 = this.items.length();
@@ -5566,7 +5566,7 @@ class sound_pool
 	void resume_all()
 	{
 		int v1;
-		uint v3;
+		int v3;
 		int v4;
 		v1 = 0;
 		v3 = this.items.length();
@@ -5904,8 +5904,8 @@ class sound_effect
 
 	void reset()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		this.path = sfx_path;
 		v1 = this.sounds.length();
 		v3 = 0;
@@ -5961,8 +5961,8 @@ class sound_effect
 
 	bool playing()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.sounds.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -5978,8 +5978,8 @@ class sound_effect
 
 	void clean_sounds()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.sounds.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -6754,8 +6754,8 @@ class soundsystem
 
 	void reset()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.sounds.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -6812,8 +6812,8 @@ class soundsystem
 
 	void monitor()
 	{
-		uint v3;
-		uint v4;
+		int v3;
+		int v4;
 		v3 = this.sounds.length();
 		v4 = 0;
 		while (v4 < v3)
@@ -6831,8 +6831,8 @@ class soundsystem
 	bool allow_volume_change()
 	{
 		bool v1;
-		uint v3;
-		uint v4;
+		int v3;
+		int v4;
 		bool v9_0;
 		bool v9_1;
 		bool v10_0;
@@ -6869,9 +6869,9 @@ class soundsystem
 
 	bool all_concluded()
 	{
-		uint v1;
+		int v1;
 		bool v2;
-		uint v3;
+		int v3;
 		v1 = this.sounds.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -6931,7 +6931,7 @@ class class_type
 
 	void setup_stats()
 	{
-		uint v2;
+		int v2;
 		int v3;
 		int v4;
 		this.stat.resize(9);
@@ -6961,8 +6961,8 @@ class class_type
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v6;
-		uint v7;
+		int v6;
+		int v7;
 		p0.set(p1 + "kind", int64(this.kind));
 		p0.set(p1 + "save_variation_info", this.save_variation_info);
 		v6 = this.stat.length();
@@ -7121,11 +7121,11 @@ class dynamic_ambience : interact
 
 	void act()
 	{
-		uint v1;
+		int v1;
 		int v2_0;
 		int v2_1;
 		int v2_2;
-		uint v3;
+		int v3;
 		int v9_0;
 		int v9_1;
 		int v10;
@@ -7156,8 +7156,8 @@ class dynamic_ambience : interact
 
 	void pause_actions()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		interact::pause_actions();
 		v1 = this.ambiences.length();
 		v3 = 0;
@@ -7170,8 +7170,8 @@ class dynamic_ambience : interact
 
 	void resume_actions()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		interact::resume_actions();
 		v1 = this.ambiences.length();
 		v3 = 0;
@@ -7184,8 +7184,8 @@ class dynamic_ambience : interact
 
 	void enter_area()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		interact::enter_area();
 		v1 = this.ambiences.length();
 		v3 = 0;
@@ -7236,10 +7236,10 @@ class dynamic_ambience : interact
 
 	void manage_far_away(bool p0)
 	{
-		uint v2_0;
-		uint v2_1;
-		uint v3_0;
-		uint v3_1;
+		int v2_0;
+		int v2_1;
+		int v3_0;
+		int v3_1;
 		if (!p0)
 		{
 			v2_0 = this.ambiences.length();
@@ -14116,7 +14116,7 @@ class move_scene
 
 	bool poll()
 	{
-		uint v6;
+		int v6;
 		float v7;
 		float v8;
 		if (!this.path.is_empty())
@@ -14273,8 +14273,8 @@ class event_timer
 
 	void set_allowed_maps(array<string>@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -14287,8 +14287,8 @@ class event_timer
 	void enter_new_map(string p0)
 	{
 		bool v2;
-		uint v3;
-		uint v4;
+		int v3;
+		int v4;
 		if (this.can_terminate_on_map_change())
 		{
 			v2 = false;
@@ -14593,8 +14593,8 @@ class skill
 
 	void reset()
 	{
-		uint v7;
-		uint v8;
+		int v7;
+		int v8;
 		this.type = 0;
 		@this.owner = null;
 		this.effect = 0;
@@ -14775,8 +14775,8 @@ class skill
 	void initialize_multiturn()
 	{
 		roulette_wheel_selector@ v4;
-		uint v5;
-		uint v6;
+		int v5;
+		int v6;
 		int v7;
 		roulette_node@ v8;
 		if (this.multiturn_minimum >= this.multiturn_maximum)
@@ -15072,8 +15072,8 @@ class skill
 
 	void activate_field_effects()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		array<character@>@ v4;
 		v1 = this.field_effects.length();
 		v3 = 0;
@@ -15102,8 +15102,8 @@ class skill
 
 	bool can_use_field_effect_move()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		array<character@>@ v4;
 		v1 = this.field_effects.length();
 		v3 = 0;
@@ -15309,8 +15309,8 @@ class skill
 		int v2_0;
 		bool v2_1;
 		bool v3;
-		uint v11;
-		uint v12;
+		int v11;
+		int v12;
 		int v13;
 		@v1 = this.move.target;
 		if (!v1.is_dead())
@@ -15354,10 +15354,10 @@ class skill
 	void handle_statuses(bool p0 = false)
 	{
 		character@ v1;
-		uint v3;
+		int v3;
 		bool v4_0;
 		bool v4_1;
-		uint v5;
+		int v5;
 		character@ v6;
 		int v7;
 		bool v8;
@@ -15457,12 +15457,12 @@ class skill
 		string v3_3;
 		bool v4_0;
 		bool v4_1;
-		uint v6_0;
+		int v6_0;
 		bool v6_1;
 		bool v7_0;
-		uint v7_1;
-		uint v8_0;
-		uint v8_1;
+		int v7_1;
+		int v8_0;
+		int v8_1;
 		bool v18_0;
 		bool v18_1;
 		bool v19_0;
@@ -15666,8 +15666,8 @@ class skill
 
 	bool has_element(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.elements.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -15946,8 +15946,8 @@ class skill
 
 	bool negates_flag(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.ignore_flags.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -15973,8 +15973,8 @@ class skill
 	void handle_summons()
 	{
 		array<string>@ v1;
-		uint v2;
-		uint v4;
+		int v2;
+		int v4;
 		tamer@ v5;
 		int v6;
 		@v1 = array<string>();
@@ -16003,8 +16003,8 @@ class skill
 		character@ v1;
 		flag@ v4;
 		flag@ v6;
-		uint v7;
-		uint v8;
+		int v7;
+		int v8;
 		turn@ v9;
 		@v1 = this.move.user;
 		if (this.chargeup_turns > 0)
@@ -16207,8 +16207,8 @@ class skill
 		array<character@>@ v1;
 		array<character@>@ v4;
 		int v5;
-		uint v7;
-		uint v8;
+		int v7;
+		int v8;
 		@v4 = fight.get_friendly_party(this.owner);
 		@v1 = array<character@>();
 		v1 = v4;
@@ -16447,8 +16447,8 @@ class skill
 
 	void set_multiturn_probabilities(array<int>@ p0)
 	{
-		uint v1;
-		uint v4;
+		int v1;
+		int v4;
 		v1 = p0.length();
 		this.multiturn_probabilities.reserve(this.multiturn_probabilities.length() + p0.length());
 		v4 = 0;
@@ -16557,11 +16557,11 @@ class skill
 	bool handle_status_cures(character@ p0, bool p1 = false)
 	{
 		array<status@>@ v1;
-		uint v3;
+		int v3;
 		bool v4;
 		array<string>@ v5;
 		bool v6;
-		uint v7;
+		int v7;
 		bool v8;
 		@v1 = p0.statuses;
 		v3 = v1.length();
@@ -16648,8 +16648,8 @@ class skill
 
 	void battle_maintenance()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.field_effects.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -16804,10 +16804,10 @@ class character : class_type
 	void serialize(dictionary@ p0, string p1)
 	{
 		bool v5;
-		uint v10;
-		uint v11_0;
-		uint v11_1;
-		uint v13;
+		int v10;
+		int v11_0;
+		int v11_1;
+		int v13;
 		class_type::serialize(p0, p1);
 		p0.set(p1 + "current_exp", int64(this.current_exp));
 		p0.set(p1 + "level", int64(this.level));
@@ -17076,7 +17076,7 @@ class character : class_type
 
 	void set_initial_stats_in_table()
 	{
-		uint v2;
+		int v2;
 		this.creature_info.initial_stats.resize(7);
 		v2 = 0;
 		while (v2 < 7)
@@ -17092,12 +17092,12 @@ class character : class_type
 	// DECOMP: duplicated B112
 	void set_stats(bool p0 = false, bool p1 = false)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		bool v5;
 		int v7_0;
-		uint v7_1;
-		uint v8;
+		int v7_1;
+		int v8;
 		v1 = this.stat.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -17155,16 +17155,16 @@ class character : class_type
 	void act(turn@ p0, array<character@>@ p1, array<character@>@ p2)
 	{
 		array<a_i_weight>@ v5;
-		uint v6;
+		int v6;
 		bool v7;
-		uint v8_0;
-		uint v8_1;
+		int v8_0;
+		int v8_1;
 		double v10_0;
 		double v10_1;
 		turn@ v11;
-		uint v12;
-		uint v13_0;
-		uint v13_1;
+		int v12;
+		int v13_0;
+		int v13_1;
 		skill@ v14;
 		bool v19;
 		a_i_weight@ v22_0;
@@ -17323,7 +17323,7 @@ class character : class_type
 
 	void upgrade_base_stats()
 	{
-		uint v1;
+		int v1;
 		int v3;
 		int v4;
 		bool v7_0;
@@ -17547,9 +17547,9 @@ class character : class_type
 		bool v5;
 		string v9;
 		array<int>@ v10;
-		uint v11;
+		int v11;
 		int v12_0;
-		uint v12_1;
+		int v12_1;
 		int v12_2;
 		bool v15_0;
 		int v15_1;
@@ -17911,10 +17911,10 @@ class character : class_type
 
 	bool knows_skill(int p0, bool p1 = true)
 	{
-		uint v1;
+		int v1;
 		bool v2_0;
 		bool v2_1;
-		uint v3;
+		int v3;
 		bool v4_0;
 		bool v4_1;
 		bool v4_2;
@@ -17969,8 +17969,8 @@ class character : class_type
 	void learn_skills(int p0, bool p1 = false)
 	{
 		array<learn_skill@>@ v1;
-		uint v3;
-		uint v5;
+		int v3;
+		int v5;
 		int v6;
 		int v7_0;
 		bool v7_1;
@@ -18091,7 +18091,7 @@ class character : class_type
 	string unequip_conflicting_accessory(equipment@ p0)
 	{
 		array<string>@ v1;
-		uint v2;
+		int v2;
 		bool v4;
 		string v5;
 		@v1 = array<string>();
@@ -18162,8 +18162,8 @@ class character : class_type
 
 	void equipment_boost(equipment@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		int v4;
 		v1 = p0.stat_changes.length();
 		v3 = 0;
@@ -18177,8 +18177,8 @@ class character : class_type
 
 	int find_accessory(equipment@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.accessories.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -18199,8 +18199,8 @@ class character : class_type
 
 	bool has_weapon_equipped()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.accessories.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -18232,8 +18232,8 @@ class character : class_type
 
 	int get_accessory_of_type(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.accessories.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -18249,8 +18249,8 @@ class character : class_type
 
 	void serialize_accessories(dictionary@ p0, string p1)
 	{
-		uint v1;
-		uint v7;
+		int v1;
+		int v7;
 		v1 = this.accessories.length();
 		p0.set(p1 + "accessories", int64(v1));
 		v7 = 0;
@@ -18286,8 +18286,8 @@ class character : class_type
 	array<flag@>@ get_flags(int p0)
 	{
 		array<flag@>@ v1;
-		uint v2;
-		uint v4;
+		int v2;
+		int v4;
 		@v1 = array<flag@>();
 		v2 = this.flags.length();
 		v4 = 0;
@@ -18304,8 +18304,8 @@ class character : class_type
 
 	flag@ get_flag(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		flag@ v4;
 		v1 = this.flags.length();
 		v3 = 0;
@@ -18368,8 +18368,8 @@ class character : class_type
 
 	void remove_flag(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.flags.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -18386,8 +18386,8 @@ class character : class_type
 
 	void remove_flag(flag@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.flags.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -18593,8 +18593,8 @@ class character : class_type
 
 	int get_status_index(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.statuses.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -18610,8 +18610,8 @@ class character : class_type
 
 	int get_status_index(status@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.statuses.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -18627,8 +18627,8 @@ class character : class_type
 
 	bool has_status(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.statuses.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -18650,9 +18650,9 @@ class character : class_type
 		bool v3_2;
 		bool v3_3;
 		bool v3_4;
-		uint v4;
-		uint v5_0;
-		uint v5_1;
+		int v4;
+		int v5_0;
+		int v5_1;
 		bool v6_0;
 		bool v6_1;
 		bool v6_2;
@@ -18661,7 +18661,7 @@ class character : class_type
 		bool v6_5;
 		bool v6_6;
 		bool v6_7;
-		uint v12_0;
+		int v12_0;
 		bool v12_1;
 		bool v14;
 		v1 = fight.is_battle_concluded();
@@ -18914,8 +18914,8 @@ class character : class_type
 
 	void setup_variations()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.stat.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -18959,10 +18959,10 @@ class character : class_type
 
 	void add_to_field_initialization()
 	{
-		uint v2;
-		uint v3_0;
-		uint v3_1;
-		uint v5;
+		int v2;
+		int v3_0;
+		int v3_1;
+		int v5;
 		this.monitor_disobedience();
 		this.should_get_experience = true;
 		v2 = this.accessories.length();
@@ -18993,12 +18993,12 @@ class character : class_type
 
 	void remove_from_field_maintenance(bool p0 = true)
 	{
-		uint v4;
-		uint v5_0;
-		uint v5_1;
-		uint v8_0;
-		uint v8_1;
-		uint v9;
+		int v4;
+		int v5_0;
+		int v5_1;
+		int v8_0;
+		int v8_1;
+		int v9;
 		bool v10;
 		if (p0)
 		{
@@ -19057,8 +19057,8 @@ class character : class_type
 
 	void battle_maintenance()
 	{
-		uint v4;
-		uint v5;
+		int v4;
+		int v5;
 		this.voice_pan = 0;
 		this.should_get_experience = false;
 		this.set_display_name("");
@@ -19084,8 +19084,8 @@ class character : class_type
 
 	void handle_flags_on_turn_end(bool p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.flags.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -19101,8 +19101,8 @@ class character : class_type
 
 	void handle_flags_on_round_end()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.flags.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -19269,14 +19269,14 @@ class character : class_type
 	string copy_manamon(character@ p0)
 	{
 		string v1;
-		uint v2;
-		uint v4_0;
-		uint v4_1;
-		uint v12_0;
-		uint v12_1;
-		uint v14_0;
-		uint v14_1;
-		uint v16;
+		int v2;
+		int v4_0;
+		int v4_1;
+		int v12_0;
+		int v12_1;
+		int v14_0;
+		int v14_1;
+		int v16;
 		v1 = string();
 		v2 = this.stat.length();
 		v4_0 = 0;
@@ -19343,7 +19343,7 @@ class character : class_type
 
 	void cure_all_statuses(bool p0 = false)
 	{
-		uint v1;
+		int v1;
 		bool v2_0;
 		bool v2_1;
 		bool v3_0;
@@ -19376,9 +19376,9 @@ class character : class_type
 	int critical_bonus()
 	{
 		array<flag@>@ v1;
-		uint v4;
+		int v4;
 		int v5;
-		uint v6;
+		int v6;
 		@v1 = this.get_flags(5);
 		v4 = v1.length();
 		v5 = 0;
@@ -19394,10 +19394,10 @@ class character : class_type
 	void monitor_flags()
 	{
 		array<flag@>@ v1;
-		uint v4;
-		uint v5_0;
-		uint v5_1;
-		uint v14;
+		int v4;
+		int v5_0;
+		int v5_1;
+		int v14;
 		@v1 = this.get_flags(5);
 		v4 = v1.length();
 		v5_0 = 0;
@@ -19460,8 +19460,8 @@ class character : class_type
 
 	void remove_temporary_statuses()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.statuses.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -19486,9 +19486,9 @@ class character : class_type
 
 	int get_skill_count()
 	{
-		uint v1;
+		int v1;
 		int v3;
-		uint v4;
+		int v4;
 		v1 = this.skills.length();
 		v3 = 0;
 		v4 = 0;
@@ -19505,8 +19505,8 @@ class character : class_type
 
 	bool has_significant_status()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.statuses.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -19523,10 +19523,10 @@ class character : class_type
 	bool status_can_infect(status@ p0, string&out p1 = void)
 	{
 		bool v3;
-		uint v4;
-		uint v5_0;
-		uint v5_1;
-		uint v8;
+		int v4;
+		int v5_0;
+		int v5_1;
+		int v8;
 		if (p0.can_infect(this))
 		{
 			if (p0.significant_status)
@@ -19578,8 +19578,8 @@ class character : class_type
 
 	void restore_usage_points()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.skills.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -19592,8 +19592,8 @@ class character : class_type
 	int get_allowed_skills()
 	{
 		int v1;
-		uint v3;
-		uint v4;
+		int v3;
+		int v4;
 		v1 = 5;
 		v3 = this.abilities.length();
 		v4 = 0;
@@ -19625,8 +19625,8 @@ class character : class_type
 
 	void add_unwanted_attacks(array<a_i_weight>@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -19639,8 +19639,8 @@ class character : class_type
 
 	bool increase_a_i_score(skill@ p0, double p1)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.weights.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -19660,9 +19660,9 @@ class character : class_type
 
 	bool no_usable_skills()
 	{
-		uint v1;
+		int v1;
 		bool v3;
-		uint v4;
+		int v4;
 		v1 = this.skills.length();
 		v3 = true;
 		v4 = 0;
@@ -19735,10 +19735,10 @@ class character : class_type
 	double calculate_damage_modifier(double p0, turn@ p1)
 	{
 		array<int>@ v1;
-		uint v3;
+		int v3;
 		bool v4;
-		uint v5;
-		uint v6;
+		int v5;
+		int v6;
 		bool v9;
 		bool v10_0;
 		bool v10_1;
@@ -19746,7 +19746,7 @@ class character : class_type
 		bool v11_1;
 		bool v11_2;
 		bool v12;
-		uint v13;
+		int v13;
 		@v1 = p1.the_skill.elements;
 		v3 = v1.length();
 		v5 = this.element_modifiers.length();
@@ -19805,9 +19805,9 @@ class character : class_type
 
 	int get_total_train_worth(bool p0)
 	{
-		uint v1;
+		int v1;
 		int v3;
-		uint v8;
+		int v8;
 		v1 = this.stat.length();
 		v3 = int(this.training_points);
 		if (p0)
@@ -19902,8 +19902,8 @@ class character : class_type
 
 	int get_skill_index(skill@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.skills.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -19919,8 +19919,8 @@ class character : class_type
 
 	int get_skill_index(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.skills.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -19959,8 +19959,8 @@ class character : class_type
 
 	bool can_exit(string&out p0 = void)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.statuses.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -19977,8 +19977,8 @@ class character : class_type
 
 	bool prevent_foes_from_escaping(string&out p0 = void)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.abilities.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -19995,8 +19995,8 @@ class character : class_type
 
 	bool can_use_skill(skill@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.statuses.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -20012,8 +20012,8 @@ class character : class_type
 
 	bool can_lose_usage_points()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.abilities.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -20030,8 +20030,8 @@ class character : class_type
 	bool has_element(int p0)
 	{
 		array<int>@ v1;
-		uint v4;
-		uint v5;
+		int v4;
+		int v5;
 		@v1 = this.get_elements(false);
 		v4 = v1.length();
 		v5 = 0;
@@ -20048,8 +20048,8 @@ class character : class_type
 
 	bool immune_to_critical_hit(array<int>@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.accessories.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -20093,7 +20093,7 @@ class character : class_type
 
 	void assign_even_tp(int p0 = - 1)
 	{
-		uint v4;
+		int v4;
 		int v5_0;
 		int v5_1;
 		if (p0 == -1)
@@ -20138,7 +20138,7 @@ class character : class_type
 
 	void assign_flat_variation(int p0)
 	{
-		uint v2;
+		int v2;
 		int v3;
 		this.save_variation_info = true;
 		v2 = this.stat.length();
@@ -20158,8 +20158,8 @@ class character : class_type
 	double negate_immunity(int p0)
 	{
 		double v2;
-		uint v5;
-		uint v7;
+		int v5;
+		int v7;
 		double v9;
 		v2 = 0.0;
 		v5 = this.accessories.length();
@@ -20186,9 +20186,9 @@ class character : class_type
 	double get_ability_damage_modifier(character@ p0, skill@ p1, bool p2 = true)
 	{
 		double v2;
-		uint v5;
-		uint v7_0;
-		uint v7_1;
+		int v5;
+		int v7_0;
+		int v7_1;
 		v2 = 1.0;
 		v5 = this.abilities.length();
 		if (p2)
@@ -20215,9 +20215,9 @@ class character : class_type
 	double get_equipment_damage_modifier(character@ p0, skill@ p1, bool p2 = true)
 	{
 		double v2;
-		uint v5;
-		uint v7_0;
-		uint v7_1;
+		int v5;
+		int v7_0;
+		int v7_1;
 		v2 = 1.0;
 		v5 = this.accessories.length();
 		if (p2)
@@ -20243,9 +20243,9 @@ class character : class_type
 
 	uint get_total_skill_usage_points()
 	{
-		uint v1;
+		int v1;
 		int v3;
-		uint v4;
+		int v4;
 		v1 = this.skills.length();
 		v3 = 0;
 		v4 = 0;
@@ -20260,7 +20260,7 @@ class character : class_type
 	double get_initial_stat_totals()
 	{
 		double v2;
-		uint v5;
+		int v5;
 		v2 = 0.0;
 		v5 = 0;
 		while (v5 < 7)
@@ -20320,8 +20320,8 @@ class character : class_type
 
 	criterion@ get_criterion(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		criterion@ v4;
 		v1 = this.current_criteria.length();
 		v3 = 0;
@@ -20338,7 +20338,7 @@ class character : class_type
 
 	internal_stat@ get_least_auto_trained_stat()
 	{
-		uint v1;
+		int v1;
 		internal_stat@ v3;
 		int v4;
 		uint v6;
@@ -20379,8 +20379,8 @@ class character : class_type
 
 	int get_stat_index(internal_stat@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.stat.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -20401,8 +20401,8 @@ class character : class_type
 
 	void remove_temporary_skill_of_type(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.skills.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -20443,9 +20443,9 @@ class character : class_type
 
 	bool special_immunity(skill@ p0, string&out p1 = void)
 	{
-		uint v1;
+		int v1;
 		bool v2;
-		uint v3;
+		int v3;
 		string v5_0;
 		string v5_1;
 		v1 = this.abilities.length();
@@ -20532,8 +20532,8 @@ class character : class_type
 
 	bool has_all_usage_points()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.skills.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -20550,11 +20550,11 @@ class character : class_type
 	array<int>@ get_elements(bool p0 = false)
 	{
 		array<int>@ v1;
-		uint v2;
-		uint v4_0;
-		uint v4_1;
+		int v2;
+		int v4_0;
+		int v4_1;
 		array<int>@ v5;
-		uint v7;
+		int v7;
 		@v1 = array<int>();
 		v2 = this.elements.length();
 		v4_0 = 0;
@@ -20584,8 +20584,8 @@ class character : class_type
 
 	void destroy()
 	{
-		uint v3;
-		uint v4;
+		int v3;
+		int v4;
 		this.reset();
 		if (this.stat.is_empty())
 		{
@@ -20609,7 +20609,7 @@ class character : class_type
 	void upgrade_base_stats_with_message()
 	{
 		array<string>@ v1;
-		uint v2;
+		int v2;
 		int v4;
 		int v8;
 		string v9;
@@ -20644,14 +20644,14 @@ class character : class_type
 
 	void reset()
 	{
-		uint v2;
-		uint v3_0;
-		uint v3_1;
-		uint v5_0;
-		uint v5_1;
-		uint v10_0;
-		uint v10_1;
-		uint v12;
+		int v2;
+		int v3_0;
+		int v3_1;
+		int v5_0;
+		int v5_1;
+		int v10_0;
+		int v10_1;
+		int v12;
 		class_type::reset();
 		this.voice_pan = 0;
 		this.voice_volume = 0;
@@ -20782,7 +20782,7 @@ class roulette_wheel_selector
 	void add_item(int p0, uint p1)
 	{
 		roulette_node@ v1;
-		uint v2;
+		int v2;
 		@v1 = roulette_node();
 		v1.set_fitness(p1);
 		v1.set_item_type(p0);
@@ -20804,7 +20804,7 @@ class roulette_wheel_selector
 	roulette_node@ spin_wheel()
 	{
 		roulette_node@ v2;
-		int v5;
+		uint v5;
 		uint v6;
 		if (!this.nodes.is_empty())
 		{
@@ -20873,8 +20873,8 @@ class tamer
 	void reset(bool p0 = true)
 	{
 		bool v2;
-		uint v5;
-		uint v6;
+		int v5;
+		int v6;
 		@this.tamer_type = null;
 		this.gender = 0;
 		this.name = "";
@@ -20946,16 +20946,16 @@ class tamer
 		bool v1_0;
 		int v1_1;
 		array<string>@ v2;
-		uint v3_0;
-		uint v3_1;
+		int v3_0;
+		int v3_1;
 		bool v4_0;
-		uint v4_1;
+		int v4_1;
 		bool v4_2;
 		int v5;
 		string v6_0;
 		string v6_1;
 		array<character@>@ v16;
-		uint v17;
+		int v17;
 		character@ v18;
 		send_out_container@ v21;
 		if (!p0.is_empty())
@@ -21163,8 +21163,8 @@ class tamer
 	void set_tamer_type(tamer_class@ p0)
 	{
 		array<int>@ v2;
-		uint v4;
-		uint v5;
+		int v4;
+		int v5;
 		@this.tamer_type = p0;
 		this.left_sight = this.tamer_type.left_sight;
 		this.right_sight = this.tamer_type.right_sight;
@@ -21219,8 +21219,8 @@ class tamer
 	double victory_gold()
 	{
 		double v2;
-		uint v5;
-		uint v7;
+		int v5;
+		int v7;
 		v2 = 0.0;
 		v5 = this.party.length();
 		v7 = 0;
@@ -21296,8 +21296,8 @@ class tamer
 	tamer@ finalize()
 	{
 		tamer@ v1;
-		uint v2;
-		uint v4;
+		int v2;
+		int v4;
 		@v1 = tamer();
 		v1 = this;
 		tamers.insert_last(v1);
@@ -21324,8 +21324,8 @@ class tamer
 
 	void remove_partner(tamer@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.partners.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -21373,8 +21373,8 @@ class tamer
 
 	item@ get_item(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		item@ v5;
 		v1 = this.inventory.length();
 		v3 = 0;
@@ -21396,8 +21396,8 @@ class tamer
 
 	void serialize_partners(dictionary@ p0, string p1)
 	{
-		uint v1;
-		uint v7;
+		int v1;
+		int v7;
 		v1 = this.partners.length();
 		p0.set(p1 + "partners", int64(v1));
 		v7 = 0;
@@ -21455,9 +21455,9 @@ class tamer
 
 	int get_highest_level()
 	{
-		uint v1;
+		int v1;
 		int v3;
-		uint v4;
+		int v4;
 		v1 = this.party.length();
 		v3 = 0;
 		v4 = 0;
@@ -21477,8 +21477,8 @@ class tamer
 
 	void serialize_restrictions(dictionary@ p0, string p1)
 	{
-		uint v1;
-		uint v7;
+		int v1;
+		int v7;
 		v1 = this.item_restrictions.length();
 		p0.set(p1 + "restrictions", int64(v1));
 		v7 = 0;
@@ -21493,7 +21493,7 @@ class tamer
 	{
 		int v1;
 		int64 v6;
-		uint v8;
+		int v8;
 		this.item_restrictions.length();
 		p0.get(p1 + "restrictions", v6);
 		v1 = int(v6);
@@ -21570,8 +21570,8 @@ class tamer
 		string v9_7;
 		string v9_8;
 		string v9_9;
-		uint v15;
-		uint v16;
+		int v15;
+		int v16;
 		p0.get(p1 + "tamer_type_id", v5_0);
 		this.set_tamer_type(get_tamer_class(int(v5_0)));
 		v9_3 = string();
@@ -21649,9 +21649,9 @@ class tamer
 
 	int get_average_level()
 	{
-		uint v1;
+		int v1;
 		int v3;
-		uint v4;
+		int v4;
 		v1 = this.party.length();
 		v3 = 0;
 		v4 = 0;
@@ -21682,9 +21682,9 @@ class tamer
 
 	item@ find_item_to_use(character@&out p0)
 	{
-		uint v1;
+		int v1;
 		bool v2;
-		uint v3;
+		int v3;
 		bool v7_0;
 		bool v7_1;
 		bool v8_0;
@@ -21729,8 +21729,8 @@ class tamer
 
 	item@ get_healer_item(character@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		item@ v5;
 		v1 = this.inventory.length();
 		v3 = 0;
@@ -21762,8 +21762,8 @@ class tamer
 
 	int get_item_index(item@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.inventory.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -21798,8 +21798,8 @@ class tamer
 
 	bool meets_all_restrictions(character@ p0, array<item_restriction_entry@>@ p1)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p1.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -21863,9 +21863,9 @@ class tamer
 	int get_creatures_on_field()
 	{
 		array<character@>@ v1;
-		uint v3;
+		int v3;
 		int v5;
-		uint v6;
+		int v6;
 		@v1 = fight.battler_list;
 		v3 = v1.length();
 		v5 = 0;
@@ -21911,8 +21911,8 @@ class item_restriction
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v1;
-		uint v7;
+		int v1;
+		int v7;
 		v1 = this.entries.length();
 		p0.set(p1 + "entries", int64(v1));
 		v7 = 0;
@@ -21927,7 +21927,7 @@ class item_restriction
 	{
 		int v1;
 		int64 v6;
-		uint v8;
+		int v8;
 		this.entries.length();
 		p0.get(p1 + "entries", v6);
 		v1 = int(v6);
@@ -22048,8 +22048,8 @@ class shop
 	{
 		bool v1;
 		array<collect@>@ v3;
-		uint v4;
-		uint v5_0;
+		int v4;
+		int v5_0;
 		int v5_1;
 		int v6_0;
 		bool v6_1;
@@ -22458,8 +22458,8 @@ class item : collect
 
 	void use_linked_items()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		item@ v4;
 		v1 = this.linked_items.length();
 		v3 = 0;
@@ -22720,8 +22720,8 @@ class medical_miracle : healer_item
 
 	bool has_curable_status()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.user.statuses.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -22764,9 +22764,9 @@ class usage_point_item : item
 		int v6_0;
 		bool v6_1;
 		array<skill@>@ v10;
-		uint v13;
-		uint v14_0;
-		uint v14_1;
+		int v13;
+		int v14_0;
+		int v14_1;
 		string v16;
 		if (this.user !is null)
 		{
@@ -23583,8 +23583,8 @@ class pocket_copter : key_item
 		bool v5_0;
 		bool v5_1;
 		bool v5_2;
-		uint v8;
-		uint v9_0;
+		int v8;
+		int v9_0;
 		int v9_1;
 		datapoint@ v20;
 		if (current_map !is null)
@@ -24179,8 +24179,8 @@ class stat_item : item
 	bool use()
 	{
 		bool v3;
-		uint v9;
-		uint v10;
+		int v9;
+		int v10;
 		if (stats_will_change(this.user, this.stat_changes))
 		{
 			v3 = !fight.is_participating(this.user);
@@ -24587,8 +24587,8 @@ class transformation_item : item
 	bool will_transform(character@ p0)
 	{
 		transformation_entry@ v3;
-		uint v6;
-		uint v7;
+		int v6;
+		int v7;
 		p0.add_criterion(1, this.type);
 		@v3 = get_transformation(p0.type, transformation_tree);
 		if (v3 !is null)
@@ -24750,10 +24750,10 @@ class status_cure : item
 	bool use()
 	{
 		int v4_0;
-		uint v4_1;
+		int v4_1;
 		status@ v5;
-		uint v8_0;
-		uint v8_1;
+		int v8_0;
+		int v8_1;
 		if (this.user !is null)
 		{
 			this.cure_count = 0;
@@ -24822,8 +24822,8 @@ class status_cure : item
 
 	bool cures_status(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.status_types.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -25118,10 +25118,10 @@ class melton_farm : flier
 	{
 		map@ v4;
 		int v8;
-		uint v9;
-		uint v10;
+		int v9;
+		int v10;
 		bool v11;
-		uint v12;
+		int v12;
 		bool v14;
 		if (flier::use())
 		{
@@ -25339,7 +25339,7 @@ class flag
 
 	void reset()
 	{
-		uint v3;
+		int v3;
 		this.reset_turn_and_round_info();
 		this.type = 0;
 		@this.owner = null;
@@ -25366,8 +25366,8 @@ class flag
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v7;
-		uint v8;
+		int v7;
+		int v8;
 		p0.set(p1 + "number_of_owner_turns", int64(this.number_of_owner_turns));
 		p0.set(p1 + "number_of_rounds", int64(this.number_of_rounds));
 		p0.set(p1 + "number_of_turns", int64(this.number_of_turns));
@@ -25394,7 +25394,7 @@ class flag
 		string v7_0;
 		string v7_1;
 		int v8;
-		uint v9;
+		int v9;
 		p0.get(p1 + "number_of_turns", v4_0);
 		this.number_of_turns = int(v4_0);
 		p0.get(p1 + "type", v4_2);
@@ -25578,8 +25578,8 @@ class ability
 
 	bool prevents_status(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.status_protections.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -25645,8 +25645,8 @@ class ability
 
 	void give_element_modifiers()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.element_modifiers.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -25670,8 +25670,8 @@ class ability
 
 	void inflict_statuses(character@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		character@ v4;
 		status@ v9;
 		string v13;
@@ -26086,8 +26086,8 @@ class dishearten : ability
 
 	void act(array<character@>@ p0, array<character@>@ p1, character@ p2 = null)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p1.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -26957,8 +26957,8 @@ class irroadium_stat_regulator : ability
 
 	void act(array<character@>@ p0, array<character@>@ p1, character@ p2 = null)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.owner.stat.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -27112,10 +27112,10 @@ class status
 	int modify_attack(character@ p0, turn@ p1)
 	{
 		int v1;
-		uint v3;
-		uint v4;
-		uint v5;
-		uint v6;
+		int v3;
+		int v4;
+		int v5;
+		int v6;
 		v1 = 1;
 		v3 = this.weakenings.length();
 		v4 = 0;
@@ -27652,8 +27652,8 @@ class trap_damage : status
 
 	bool can_infect(character@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.statuses.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -27777,7 +27777,7 @@ class health_drain : status
 	{
 		bool v3_0;
 		int v3_1;
-		uint v6_0;
+		int v6_0;
 		bool v6_1;
 		bool v7;
 		character@ v8;
@@ -27876,8 +27876,8 @@ class health_drain : status
 
 	void fix_receive_index()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.receive_party.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -28123,8 +28123,8 @@ class element_boost : status
 
 	void infect()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		status::infect();
 		v1 = this.modifiers.length();
 		v3 = 0;
@@ -28141,8 +28141,8 @@ class element_boost : status
 
 	void uninfect()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		int v4;
 		status::uninfect();
 		v1 = this.modifiers.length();
@@ -28165,8 +28165,8 @@ class element_boost : status
 
 	bool can_infect(character@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.statuses.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29013,8 +29013,8 @@ class piano
 
 	void stop_all()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.notes.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29026,7 +29026,7 @@ class piano
 
 	void check()
 	{
-		uint v1;
+		int v1;
 		v1 = 0;
 		while (v1 < this.notes.length())
 		{
@@ -29042,8 +29042,8 @@ class piano
 
 	bool concluded()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.notes.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29060,7 +29060,7 @@ class piano
 	private int find_note(string p0)
 	{
 		string v1;
-		uint v3;
+		int v3;
 		bool v4;
 		v1 = string_to_lower_case(p0);
 		v3 = 0;
@@ -29085,7 +29085,7 @@ class piano
 
 	private int new_note()
 	{
-		uint v1;
+		int v1;
 		note@ v5;
 		v1 = 0;
 		while (v1 < this.notes.length())
@@ -29401,8 +29401,8 @@ class storage_facility
 
 	void reset()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.lists.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29466,8 +29466,8 @@ class storage_facility
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v6;
-		uint v7;
+		int v6;
+		int v7;
 		p0.set(p1 + "list_index", int64(this.list_index));
 		v6 = this.lists.length();
 		p0.set(p1 + "lists", int64(v6));
@@ -29484,7 +29484,7 @@ class storage_facility
 		int64 v4_0;
 		int64 v4_1;
 		int v7;
-		uint v9;
+		int v9;
 		p0.get(p1 + "list_index", v4_0);
 		this.list_index = int(v4_0);
 		this.lists.length();
@@ -29507,11 +29507,11 @@ class storage_facility
 
 	bool is_transportal_full()
 	{
-		uint v2;
+		int v2;
 		int v3_0;
 		bool v3_1;
-		uint v4;
-		uint v5;
+		int v4;
+		int v5;
 		if (allowed_partitions >= 0)
 		{
 			v2 = this.lists.length();
@@ -29552,8 +29552,8 @@ class storage_facility_list
 
 	void reset()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.manamon_list.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29580,8 +29580,8 @@ class storage_facility_list
 
 	int find_empty_slot()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.manamon_list.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29606,8 +29606,8 @@ class storage_facility_list
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v4;
-		uint v8;
+		int v4;
+		int v8;
 		p0.set(p1 + "name", this.name);
 		v4 = this.manamon_list.length();
 		p0.set(p1 + "manamon_list", int64(v4));
@@ -29678,8 +29678,8 @@ class field
 
 	void reset()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.effects.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29704,8 +29704,8 @@ class field
 
 	void remove_effect(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.effects.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29722,8 +29722,8 @@ class field
 
 	bool has_effect(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.effects.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29739,8 +29739,8 @@ class field
 
 	void remove_effect(field_effect@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.effects.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29757,8 +29757,8 @@ class field
 
 	void end_of_round()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.effects.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29774,8 +29774,8 @@ class field
 
 	bool party_has_effect(array<character@>@ p0, int p1)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.effects.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -29971,11 +29971,11 @@ class field_element_boost : field_effect
 
 	double get_boost(array<int>@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		double v5;
-		uint v8;
-		uint v9;
+		int v8;
+		int v9;
 		v1 = p0.length();
 		v3 = this.modifiers.length();
 		v5 = 1.0;
@@ -30086,17 +30086,17 @@ class battle
 	void battle_setup()
 	{
 		bool v2;
-		uint v5_0;
-		uint v5_1;
-		uint v5_2;
-		uint v5_3;
-		uint v6_0;
-		uint v6_1;
-		uint v6_2;
+		int v5_0;
+		int v5_1;
+		int v5_2;
+		int v5_3;
+		int v6_0;
+		int v6_1;
+		int v6_2;
 		bool v7;
-		uint v8_0;
-		uint v8_1;
-		uint v8_2;
+		int v8_0;
+		int v8_1;
+		int v8_2;
 		if (!this.player_team.is_empty())
 		{
 			this.set_partners(this.player_team[0]);
@@ -30213,11 +30213,11 @@ class battle
 		array<character@>@ v4_1;
 		array<character@>@ v4_2;
 		array<character@>@ v4_3;
-		uint v7_0;
-		uint v7_1;
-		uint v7_2;
-		uint v8_0;
-		uint v8_1;
+		int v7_0;
+		int v7_1;
+		int v7_2;
+		int v8_0;
+		int v8_1;
 		array<character@>@ v9_0;
 		array<character@>@ v9_1;
 		bool v15;
@@ -30240,16 +30240,16 @@ class battle
 		string v27_0;
 		string v27_1;
 		string v27_2;
-		uint v28_0;
-		uint v28_1;
+		int v28_0;
+		int v28_1;
 		bool v28_2;
-		uint v29_0;
-		uint v29_1;
-		uint v29_2;
+		int v29_0;
+		int v29_1;
+		int v29_2;
 		int v29_3;
-		uint v29_4;
-		uint v32_0;
-		uint v32_1;
+		int v29_4;
+		int v32_0;
+		int v32_1;
 		bool v33;
 		int v34_0;
 		int v34_1;
@@ -30272,19 +30272,19 @@ class battle
 		bool v40_0;
 		bool v40_1;
 		bool v41;
-		uint v42_0;
-		uint v42_1;
-		uint v42_2;
+		int v42_0;
+		int v42_1;
+		int v42_2;
 		int v42_3;
 		int v42_4;
-		uint v42_5;
-		uint v43_0;
-		uint v43_1;
-		uint v43_2;
+		int v42_5;
+		int v43_0;
+		int v43_1;
+		int v43_2;
 		bool v43_3;
 		int v43_4;
-		uint v43_5;
-		uint v43_6;
+		int v43_5;
+		int v43_6;
 		object_info@ v44;
 		array<character@>@ v49;
 		timer@ v50;
@@ -31160,15 +31160,15 @@ class battle
 		bool v6;
 		array<character@>@ v7_0;
 		array<character@>@ v7_1;
-		uint v10_0;
+		int v10_0;
 		bool v10_1;
-		uint v11;
+		int v11;
 		int v12_0;
 		int v12_1;
 		array<string>@ v13;
 		int v14_0;
 		int v14_1;
-		uint v20_0;
+		int v20_0;
 		bool v20_1;
 		bool v21;
 		int v25;
@@ -31432,7 +31432,7 @@ class battle
 		array<character@>@ v1;
 		uint v4;
 		int v5;
-		uint v6;
+		int v6;
 		character@ v12;
 		array<character@>@ v14;
 		@v1 = array<character@>();
@@ -31462,8 +31462,8 @@ class battle
 	string feral_encounter_text()
 	{
 		array<string>@ v4;
-		uint v5;
-		uint v6;
+		int v5;
+		int v6;
 		string v7_0;
 		string v7_1;
 		if (this.feral_text_override == "")
@@ -31492,9 +31492,9 @@ class battle
 		bool v3;
 		object_info@ v7;
 		double v11;
-		uint v19;
+		int v19;
 		bool v20;
-		uint v21;
+		int v21;
 		bool v24;
 		if (this.move !is null)
 		{
@@ -31639,11 +31639,11 @@ class battle
 		character@ v20;
 		string v22_0;
 		string v22_1;
-		uint v23_0;
+		int v23_0;
 		bool v23_1;
-		uint v24_0;
-		uint v24_1;
-		uint v26_0;
+		int v24_0;
+		int v24_1;
+		int v26_0;
 		int v26_1;
 		string v28_0;
 		string v28_1;
@@ -31913,7 +31913,7 @@ class battle
 		bool v8_3;
 		bool v8_4;
 		bool v8_5;
-		uint v10;
+		int v10;
 		if (p1 is null)
 		{
 			@p1 = this.current;
@@ -32104,8 +32104,8 @@ class battle
 
 	array<character@>@ get_opposing_party(character@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.player_team.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -32141,8 +32141,8 @@ class battle
 	{
 		array<character@>@ v4;
 		array<character@>@ v8;
-		uint v9;
-		uint v10;
+		int v9;
+		int v10;
 		double v12;
 		exp_holder@ v15;
 		double v18;
@@ -32191,8 +32191,8 @@ class battle
 		bool v10_1;
 		bool v10_2;
 		array<character@>@ v14;
-		uint v16;
-		uint v17;
+		int v16;
+		int v17;
 		this.debug_message(p0.display_name + " added to battlefield, he has " + p0.stat[0].current);
 		if (!this.is_online_battle())
 		{
@@ -32277,16 +32277,16 @@ class battle
 	void get_experience_and_gold()
 	{
 		array<character@>@ v1;
-		uint v2;
+		int v2;
 		bool v3_0;
 		bool v3_1;
-		uint v4_0;
-		uint v4_1;
-		uint v5_0;
-		uint v5_1;
-		uint v5_2;
-		uint v6_0;
-		uint v6_1;
+		int v4_0;
+		int v4_1;
+		int v5_0;
+		int v5_1;
+		int v5_2;
+		int v6_0;
+		int v6_1;
 		character@ v7;
 		bool v9_0;
 		bool v9_1;
@@ -32298,12 +32298,12 @@ class battle
 		array<double>@ v13;
 		int v16;
 		double v18;
-		uint v19;
-		uint v20;
+		int v19;
+		int v20;
 		bool v21;
 		int v22_0;
 		int v22_1;
-		uint v22_2;
+		int v22_2;
 		double v24_0;
 		double v24_1;
 		double v26;
@@ -32548,14 +32548,14 @@ class battle
 	{
 		character@ v1;
 		tamer@ v2;
-		uint v3;
+		int v3;
 		bool v4_0;
 		bool v4_1;
-		uint v5_0;
-		uint v5_1;
+		int v5_0;
+		int v5_1;
 		character@ v10;
 		bool v11_0;
-		uint v11_1;
+		int v11_1;
 		character@ v12;
 		bool v13_0;
 		bool v13_1;
@@ -32677,8 +32677,8 @@ class battle
 
 	void monitor_all_flags()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.battler_list.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -32726,8 +32726,8 @@ class battle
 
 	void set_battler_names(array<character@> p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -32763,8 +32763,8 @@ class battle
 
 	bool is_participating(character@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.battler_list.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -32798,8 +32798,8 @@ class battle
 
 	void run_party_maintenance(array<character@>@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -32811,8 +32811,8 @@ class battle
 
 	void check_transformations(array<character@>@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -32824,8 +32824,8 @@ class battle
 
 	bool effect_on_party(int p0, array<character@>@ p1)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.battlefield.effects.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -32868,14 +32868,14 @@ class battle
 	void battle_preload()
 	{
 		array<array<character@>>@ v2;
-		uint v3;
-		uint v4_0;
-		uint v4_1;
-		uint v4_2;
-		uint v7_0;
-		uint v7_1;
-		uint v8;
-		uint v9;
+		int v3;
+		int v4_0;
+		int v4_1;
+		int v4_2;
+		int v7_0;
+		int v7_1;
+		int v8;
+		int v9;
 		string v10;
 		if (!silent_mode)
 		{
@@ -32924,14 +32924,14 @@ class battle
 	void upon_battle_start()
 	{
 		array<array<character@>>@ v1;
-		uint v2;
-		uint v4_0;
-		uint v4_1;
-		uint v4_2;
-		uint v7_0;
-		uint v7_1;
-		uint v8;
-		uint v9;
+		int v2;
+		int v4_0;
+		int v4_1;
+		int v4_2;
+		int v7_0;
+		int v7_1;
+		int v8;
+		int v9;
 		@v1 = array<array<character@>>();
 		v2 = this.player_team.length();
 		v4_0 = 0;
@@ -32971,8 +32971,8 @@ class battle
 
 	void remove_battle_preloads()
 	{
-		uint v2;
-		uint v3;
+		int v2;
+		int v3;
 		if (!silent_mode)
 		{
 			v2 = this.battle_preloads.length();
@@ -32999,9 +32999,9 @@ class battle
 	{
 		array<field_effect@>@ v1;
 		array<field_effect@>@ v2;
-		uint v4;
+		int v4;
 		bool v5;
-		uint v6;
+		int v6;
 		array<field_effect@>@ v11;
 		@v1 = array<field_effect@>();
 		@v2 = this.battlefield.effects;
@@ -33033,9 +33033,9 @@ class battle
 
 	void check_all_for_death()
 	{
-		uint v1;
+		int v1;
 		bool v2;
-		uint v3;
+		int v3;
 		bool v6_0;
 		bool v6_1;
 		bool v7_0;
@@ -33150,10 +33150,10 @@ class battle
 	void set_equal_creature_numbers(array<tamer@>@ p0, int p1)
 	{
 		array<tamer@>@ v1;
-		uint v2;
-		uint v4_0;
-		uint v4_1;
-		uint v8;
+		int v2;
+		int v4_0;
+		int v4_1;
+		int v8;
 		@v1 = array<tamer@>();
 		v2 = p0.length();
 		v4_0 = 0;
@@ -33189,8 +33189,8 @@ class battle
 
 	void set_partners(tamer@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.partners.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -33204,11 +33204,11 @@ class battle
 	{
 		array<character@>@ v1;
 		bool v2;
-		uint v5;
+		int v5;
 		array<character@>@ v6;
-		uint v7;
-		uint v10;
-		uint v11;
+		int v7;
+		int v10;
+		int v11;
 		@v1 = array<character@>();
 		v2 = true;
 		if (p0.length() > 1)
@@ -33238,8 +33238,8 @@ class battle
 
 	void heal_tamer_list(array<tamer@>@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -33300,8 +33300,8 @@ class battle
 	{
 		array<character@>@ v1;
 		array<character@>@ v2;
-		uint v13;
-		uint v14;
+		int v13;
+		int v14;
 		@v1 = array<character@>();
 		if (this.you_send_first)
 		{
@@ -33342,8 +33342,8 @@ class battle
 		string v1_3;
 		bool v2_0;
 		bool v2_1;
-		uint v4;
-		uint v5;
+		int v4;
+		int v5;
 		v1_0 = string();
 		v2_0 = p0.can_exit(v1_1);
 		p1 = v1_1;
@@ -33735,9 +33735,9 @@ class battle
 
 	array<character@>@ get_battlers_not_in_group(character@ p0)
 	{
-		uint v1;
+		int v1;
 		array<character@>@ v3;
-		uint v4;
+		int v4;
 		v1 = this.battler_list.length();
 		@v3 = array<character@>();
 		v4 = 0;
@@ -33794,10 +33794,10 @@ class battle
 
 	void run_party_maintenance_on_all()
 	{
-		uint v1;
-		uint v3_0;
-		uint v3_1;
-		uint v5;
+		int v1;
+		int v3_0;
+		int v3_1;
+		int v5;
 		v1 = this.player_team.length();
 		v3_0 = 0;
 		while (v3_0 < v1)
@@ -33816,8 +33816,8 @@ class battle
 
 	array<tamer@>@ get_losing_team()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.player_team.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -34040,7 +34040,7 @@ class dynamic_menu
 		bool v2_3;
 		bool v2_4;
 		bool v2_5;
-		uint v3;
+		int v3;
 		bool v4;
 		bool v5_0;
 		bool v5_1;
@@ -34057,7 +34057,7 @@ class dynamic_menu
 		sound@ v7;
 		tts_voice_manager@ v8;
 		bool v12;
-		uint v13_0;
+		int v13_0;
 		int v13_1;
 		int v17;
 		int v22_0;
@@ -34073,7 +34073,7 @@ class dynamic_menu
 		array<int>@ v31;
 		array<int>@ v32;
 		int v33_0;
-		uint v33_1;
+		int v33_1;
 		int v33_2;
 		array<int>@ v34;
 		array<int>@ v35;
@@ -34724,7 +34724,7 @@ class dynamic_menu
 
 	int add_item_extended(string p0, bool p1, string p2 = "", bool p3 = false)
 	{
-		uint v3;
+		int v3;
 		if (!this.running)
 		{
 			v3 = this.item_list.length();
@@ -34768,7 +34768,7 @@ class dynamic_menu
 
 	int get_option_id(string p0)
 	{
-		uint v1;
+		int v1;
 		string v3;
 		int v4;
 		v1 = this.item_list.length();
@@ -35047,7 +35047,7 @@ class pocket
 
 	bool is_focused_valid()
 	{
-		uint v2_0;
+		int v2_0;
 		bool v2_1;
 		int v3;
 		if (this.item_cursor >= 0)
@@ -35136,8 +35136,8 @@ class equipment : collect
 
 	bool can_be_equipped(character@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.accessories.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -35158,9 +35158,9 @@ class equipment : collect
 	bool can_wear(character@ p0)
 	{
 		bool v1;
-		uint v4;
+		int v4;
 		bool v5;
-		uint v6;
+		int v6;
 		v1 = true;
 		if (!this.class_ids.is_empty())
 		{
@@ -35213,10 +35213,10 @@ class equipment : collect
 	bool can_species_wield(int p0)
 	{
 		bool v3_0;
-		uint v3_1;
-		uint v4;
-		uint v5_0;
-		uint v5_1;
+		int v3_1;
+		int v4;
+		int v5_0;
+		int v5_1;
 		if (!this.required_species.is_empty())
 		{
 			v3_0 = false;
@@ -35270,8 +35270,8 @@ class equipment : collect
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v9;
-		uint v10;
+		int v9;
+		int v10;
 		p0.set(p1 + "type", int64(this.type));
 		p0.set(p1 + "is_equipment", true);
 		if (this.owner !is null)
@@ -35293,7 +35293,7 @@ class equipment : collect
 		int64 v4_0;
 		int64 v4_1;
 		int v7;
-		uint v8;
+		int v8;
 		p0.get(p1 + "type", v4_0);
 		this.type = int(v4_0);
 		if (!p0.exists(p1 + "skill_givers_length"))
@@ -35379,8 +35379,8 @@ class equipment : collect
 
 	int get_stat_bonus(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		double v5;
 		v1 = this.stat_changes.length();
 		v3 = 0;
@@ -35402,8 +35402,8 @@ class equipment : collect
 
 	accessory_stat@ get_stat_change_object(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		accessory_stat@ v4;
 		v1 = this.stat_changes.length();
 		v3 = 0;
@@ -35430,8 +35430,8 @@ class equipment : collect
 
 	void upon_equip()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		skill@ v7;
 		int v9;
 		v1 = this.skill_givers.length();
@@ -35456,8 +35456,8 @@ class equipment : collect
 
 	void upon_unequip()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		skill@ v9;
 		v1 = this.skill_givers.length();
 		v3 = 0;
@@ -35488,8 +35488,8 @@ class equipment : collect
 
 	void enter_battle()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.element_modifiers.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -35574,8 +35574,8 @@ class equipment : collect
 
 	bool prevents_status(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.status_immunities.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -35605,8 +35605,8 @@ class equipment : collect
 
 	void add_required_element(array<int> p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -35628,10 +35628,10 @@ class equipment : collect
 
 	bool element_is_forbidden(character@ p0)
 	{
-		uint v1;
-		uint v3;
-		uint v4;
-		uint v5;
+		int v1;
+		int v3;
+		int v4;
+		int v5;
 		v1 = this.forbidden_elements.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -35653,8 +35653,8 @@ class equipment : collect
 
 	double negate_immunity(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.immunity_negations.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -35753,11 +35753,11 @@ class require_element
 	{
 		bool v1;
 		bool v2;
-		uint v3;
-		uint v4;
+		int v3;
+		int v4;
 		bool v5;
-		uint v6;
-		uint v7;
+		int v6;
+		int v7;
 		bool v8;
 		v1 = false;
 		if (!this.elements.is_empty())
@@ -36670,8 +36670,8 @@ class technique_cloak : equipment
 	{
 		bool v1;
 		array<int>@ v3;
-		uint v5;
-		uint v6;
+		int v5;
+		int v6;
 		v1 = false;
 		@v3 = p1.elements;
 		v5 = v3.length();
@@ -37675,8 +37675,8 @@ class turn
 
 	void set_targets(array<character@>@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -37750,8 +37750,8 @@ class turn
 
 	bool flags_force_miss()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.target.flags.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -37853,8 +37853,8 @@ class turn
 
 	void verify_targets()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		bool v6_0;
 		bool v6_1;
 		bool v7_0;
@@ -37896,9 +37896,9 @@ class turn
 		bool v8_0;
 		bool v8_1;
 		bool v8_2;
-		uint v9;
+		int v9;
 		bool v10;
-		uint v11;
+		int v11;
 		this.remove_target(p0);
 		@v2 = fight.get_friendly_party(p0);
 		if (v2.length() > p1)
@@ -37954,8 +37954,8 @@ class turn
 
 	void remove_target(character@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.targets.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -37971,8 +37971,8 @@ class turn
 
 	bool has_target(character@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.targets.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -37988,8 +37988,8 @@ class turn
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v7;
-		uint v8;
+		int v7;
+		int v8;
 		p0.set(p1 + "action", int64(this.action));
 		if (this.action == 3)
 		{
@@ -38018,7 +38018,7 @@ class turn
 		int v8;
 		int v13;
 		array<character@>@ v14;
-		uint v18;
+		int v18;
 		v1 = 4294967295;
 		p0.get(p1 + "action", v6_2);
 		this.action = int(v6_2);
@@ -38081,8 +38081,8 @@ class turn
 
 	bool already_has_target(character@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.targets.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -38125,8 +38125,8 @@ class transformation_entry
 
 	int evaluate_transformations(character@ p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.nodes.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -38144,8 +38144,8 @@ class transformation_entry
 	bool can_transform_into(character@ p0)
 	{
 		bool v1;
-		uint v3;
-		uint v4;
+		int v3;
+		int v4;
 		v1 = true;
 		v3 = this.criteria.length();
 		v4 = 0;
@@ -38263,8 +38263,8 @@ class monster_party
 
 	void add_tiles(array<int>@ p0)
 	{
-		uint v3;
-		uint v4;
+		int v3;
+		int v4;
 		this.on_tiles.reserve(this.on_tiles.length() + p0.length());
 		v3 = p0.length();
 		v4 = 0;
@@ -38284,8 +38284,8 @@ class monster_party
 
 	bool appears_on_tile(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.on_tiles.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -38301,8 +38301,8 @@ class monster_party
 
 	bool has_random_encounter(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.contents.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -44048,8 +44048,8 @@ class voice_manager
 	void say(int p0, bool p1, int p2, double p3 = 100, int p4 = 0)
 	{
 		bool v1;
-		uint v2;
-		uint v3;
+		int v2;
+		int v3;
 		int v4;
 		if (!silent_mode)
 		{
@@ -44214,8 +44214,8 @@ class map
 		bool v3_0;
 		bool v3_1;
 		bool v3_2;
-		uint v6;
-		uint v7;
+		int v6;
+		int v7;
 		if (this.require_registered)
 		{
 			v2_0 = is_registered(true);
@@ -44273,8 +44273,8 @@ class map
 
 	void exit_map()
 	{
-		uint v8;
-		uint v9;
+		int v8;
+		int v9;
 		this.active = false;
 		fade_out_environment(pool, 10.25, -40.0, true, null);
 		bgt_garbage_collect(0);
@@ -44977,7 +44977,7 @@ class map
 	void check_interacts(bool p0 = false, bool p1 = false, bool p2 = false)
 	{
 		interact@ v1;
-		uint v2;
+		int v2;
 		bool v3_0;
 		int v3_1;
 		bool v3_2;
@@ -45095,8 +45095,8 @@ class map
 
 	void map_setup()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		this.play_appropriate_song();
 		v1 = this.interacts.length();
 		v3 = 0;
@@ -45145,7 +45145,7 @@ class map
 
 	void init()
 	{
-		uint v2;
+		int v2;
 		this.world.resize(this.level_width);
 		v2 = 0;
 		while (v2 < this.level_width)
@@ -45174,9 +45174,9 @@ class map
 
 	bool event_on_squares(int p0, int p1)
 	{
-		uint v1;
+		int v1;
 		bool v2;
-		uint v3;
+		int v3;
 		v1 = this.interacts.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -45258,15 +45258,15 @@ class map
 	{
 		array<monster_party@>@ v1;
 		array<monster_party@>@ v2;
-		uint v4_0;
+		int v4_0;
 		bool v4_1;
 		int v5;
-		uint v6;
+		int v6;
 		roulette_wheel_selector@ v7;
 		int v8;
 		monster_party@ v11;
-		uint v12;
-		uint v13;
+		int v12;
+		int v13;
 		battle@ v17;
 		@v2 = this.get_random_encounters();
 		@v1 = array<monster_party@>();
@@ -45325,8 +45325,8 @@ class map
 
 	int get_connection_to(string p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.interacts.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -45362,10 +45362,10 @@ class map
 	void serialize(dictionary@ p0, string p1)
 	{
 		array<interact@>@ v1;
-		uint v2;
-		uint v4_0;
-		uint v4_1;
-		uint v13;
+		int v2;
+		int v4_0;
+		int v4_1;
+		int v13;
 		@v1 = array<interact@>();
 		v2 = this.interacts.length();
 		v4_0 = 0;
@@ -45586,8 +45586,8 @@ class map
 
 	void preload_creatures()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.interacts.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -45602,8 +45602,8 @@ class map
 
 	void remove_creature_preloads()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.interacts.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -45624,8 +45624,8 @@ class map
 	array<monster_party@> get_random_encounters()
 	{
 		array<monster_party@>@ v1;
-		uint v2;
-		uint v4;
+		int v2;
+		int v4;
 		array<monster_party@>@ v10;
 		@v1 = array<monster_party@>();
 		v2 = this.random_encounters.length();
@@ -45658,8 +45658,8 @@ class map
 
 	void upon_creation()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.interacts.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -45713,8 +45713,8 @@ class map
 
 	void remove_encounter_tile(int p0)
 	{
-		uint v4;
-		uint v5;
+		int v4;
+		int v5;
 		if (p0 != -1)
 		{
 			if (this.encounter_tiles !is null)
@@ -45738,8 +45738,8 @@ class map
 
 	bool has_random_encounter(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.random_encounters.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -45791,8 +45791,8 @@ class map
 
 	void reset_positions(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.interacts.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -45813,8 +45813,8 @@ class map
 	void silence_interact_ambiences()
 	{
 		array<interact@>@ v1;
-		uint v4;
-		uint v5;
+		int v4;
+		int v5;
 		@v1 = this.get_map_interacts_of_type(1);
 		v4 = v1.length();
 		v5 = 0;
@@ -45828,8 +45828,8 @@ class map
 	void play_interact_ambiences()
 	{
 		array<interact@>@ v1;
-		uint v4;
-		uint v5;
+		int v4;
+		int v5;
 		@v1 = this.get_map_interacts_of_type(1);
 		v4 = v1.length();
 		v5 = 0;
@@ -45852,8 +45852,8 @@ class map
 
 	void reactivate_interacts_in_group(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.interacts.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -45868,8 +45868,8 @@ class map
 
 	void deactivate_interacts_in_group(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.interacts.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -45884,8 +45884,8 @@ class map
 
 	void deactivate_interacts_of_type(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.interacts.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -45923,8 +45923,8 @@ class map
 	bool needs_landscape()
 	{
 		bool v3;
-		uint v4;
-		uint v5;
+		int v4;
+		int v5;
 		if (this.level_width <= 50)
 		{
 			v3 = this.level_height > 50;
@@ -45956,8 +45956,8 @@ class map
 
 	void check_interacts_act_on_step(int p0, int p1)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.interacts.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -46422,7 +46422,7 @@ class interact
 		uint v2_0;
 		bool v2_1;
 		uint16 v3_0;
-		int v3_1;
+		uint v3_1;
 		if (int(this.mode) >= 0)
 		{
 			v3_0 = this.mode;
@@ -46506,8 +46506,8 @@ class interact
 	void check_hidden_items()
 	{
 		array<hidden_object_item>@ v2;
-		uint v4;
-		uint v5;
+		int v4;
+		int v5;
 		collect@ v6;
 		if (this.has_hidden_item())
 		{
@@ -46574,8 +46574,8 @@ class interact
 
 	void move(int p0, int p1)
 	{
-		uint v2;
-		uint v3;
+		int v2;
+		int v3;
 		array<vector>@ v4;
 		array<vector>@ v10;
 		if (p0 > this.x)
@@ -46830,10 +46830,10 @@ class interact
 	bool is_legal_location()
 	{
 		array<interact@>@ v1;
-		uint v2_0;
+		int v2_0;
 		int v2_1;
 		int v4_0;
-		uint v4_1;
+		int v4_1;
 		bool v7;
 		array<interact@>@ v8;
 		array<interact@>@ v9_0;
@@ -46878,8 +46878,8 @@ class interact
 	bool will_collide(int p0, int p1, array<interact@>@&out p2 = void)
 	{
 		array<interact@>@ v1;
-		uint v4;
-		uint v6;
+		int v4;
+		int v6;
 		bool v8;
 		bool v9;
 		@v1 = this.host_map.interacts;
@@ -47152,8 +47152,8 @@ class interact
 	{
 		array<interact@>@ v1;
 		array<interact@>@ v2;
-		uint v4;
-		uint v6;
+		int v4;
+		int v6;
 		@v1 = array<interact@>();
 		@v2 = current_map.interacts;
 		v4 = v2.length();
@@ -47345,8 +47345,8 @@ class interact
 	void serialize(dictionary@ p0, string p1)
 	{
 		bool v3;
-		uint v6;
-		uint v7;
+		int v6;
+		int v7;
 		bool v14;
 		bool v15;
 		p0.set(p1 + "mode", int64(int(this.mode)));
@@ -47425,7 +47425,7 @@ class interact
 		int64 v6_5;
 		int64 v6_6;
 		int v7;
-		uint v8;
+		int v8;
 		string v12_0;
 		string v12_1;
 		if (p0.exists(p1 + "previoussave"))
@@ -47671,8 +47671,8 @@ class hidden_object
 
 	void reset()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.items.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -49008,8 +49008,8 @@ class doctor_murettes : person
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		uint v3;
-		uint v9;
+		int v3;
+		int v9;
 		interact::serialize(p0, p1);
 		v3 = this.evaluators.length();
 		p0.set(p1 + "evaluators", int64(v3));
@@ -49025,7 +49025,7 @@ class doctor_murettes : person
 	{
 		int v3;
 		int64 v8;
-		uint v10;
+		int v10;
 		interact::deserialize(p0, p1);
 		this.evaluators.length();
 		if (!p0.exists(p1 + "evaluators"))
@@ -49052,8 +49052,8 @@ class doctor_murettes : person
 		int v5;
 		bool v9;
 		array<manapedia_evaluator@>@ v11;
-		uint v13;
-		uint v14;
+		int v13;
+		int v14;
 		battle@ v19;
 		if (this.speeches[int(this.mode)] == " ")
 		{
@@ -49131,8 +49131,8 @@ class doctor_murettes : person
 		bool v2;
 		int v3;
 		array<manapedia_evaluator@>@ v4;
-		uint v5;
-		uint v6;
+		int v5;
+		int v6;
 		v1 = get_seen_manamon_count();
 		v3 = get_caught_manamon_count();
 		@v4 = array<manapedia_evaluator@>();
@@ -49325,10 +49325,10 @@ class field_tamer : interact
 		sound@ v10;
 		array<field_tamer@>@ v11;
 		array<field_tamer@>@ v12;
-		uint v13_0;
-		uint v13_1;
-		uint v14_0;
-		uint v14_1;
+		int v13_0;
+		int v13_1;
+		int v14_0;
+		int v14_1;
 		this.set_tamer();
 		fade(music, music.get_volume(), -100.0, 50.0, false);
 		@v10 = sound();
@@ -49411,8 +49411,8 @@ class field_tamer : interact
 	{
 		array<field_tamer@>@ v1;
 		array<interact@>@ v2;
-		uint v4;
-		uint v6;
+		int v4;
+		int v6;
 		field_tamer@ v10;
 		@v1 = array<field_tamer@>();
 		@v2 = current_map.interacts;
@@ -49770,7 +49770,7 @@ class letter_tablet : movable_interact
 	bool forms_word()
 	{
 		interact@ v1;
-		uint v3;
+		int v3;
 		@v1 = this;
 		v3 = 1;
 		while (true)
@@ -49792,8 +49792,8 @@ class letter_tablet : movable_interact
 	interact@ is_touching_letter(string p0)
 	{
 		array<interact@>@ v1;
-		uint v3;
-		uint v5;
+		int v3;
+		int v5;
 		letter_tablet@ v7;
 		interact@ v10;
 		@v1 = this.get_touching_interacts();
@@ -51088,8 +51088,8 @@ class find_tile
 
 	void reset_slots(bool p0 = false)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.slots.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -51335,16 +51335,16 @@ class find_tile
 
 	bool stop_searching(int p0)
 	{
-		uint v1_0;
+		int v1_0;
 		bool v1_1;
 		bool v1_2;
-		uint v1_3;
+		int v1_3;
 		bool v1_4;
 		bool v2_0;
 		int v2_1;
 		bool v2_2;
 		bool v3_0;
-		uint v3_1;
+		int v3_1;
 		tile@ v5;
 		if (this.direction != 3)
 		{
@@ -51484,8 +51484,8 @@ class find_tile
 
 	bool has_id(int p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.tile_types.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -51569,8 +51569,8 @@ class minigame
 
 	void add_preloads(array<string> p0)
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = p0.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -51582,8 +51582,8 @@ class minigame
 
 	void preload_sounds()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.preloads.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -51595,8 +51595,8 @@ class minigame
 
 	void unload_sounds()
 	{
-		uint v1;
-		uint v3;
+		int v1;
+		int v3;
 		v1 = this.preloads.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -51779,8 +51779,8 @@ class manaflex : minigame
 		int v23_0;
 		int v23_1;
 		int v23_2;
-		uint v26;
-		uint v27_0;
+		int v26;
+		int v27_0;
 		int v27_1;
 		int v27_2;
 		int v27_3;
@@ -51920,7 +51920,7 @@ class slot_machine : minigame
 		bool v8_0;
 		int v8_1;
 		int64 v11;
-		uint v14;
+		int v14;
 		@v1 = array<int>();
 		this.path = "sounds/minigame/slot_machine/";
 		@v2 = roulette_wheel_selector();
@@ -52161,7 +52161,7 @@ class coin_collector : minigame
 	{
 		int v1_0;
 		bool v1_1;
-		uint v1_2;
+		int v1_2;
 		bool v1_3;
 		array<string>@ v2;
 		array<string>@ v4;
@@ -52172,9 +52172,9 @@ class coin_collector : minigame
 		int v19_0;
 		int v19_1;
 		int v19_2;
-		uint v20_0;
+		int v20_0;
 		int v20_1;
-		uint v21;
+		int v21;
 		bool v22;
 		array<string>@ t1;
 		this.game.pan_step = 2.5f;
@@ -52347,9 +52347,9 @@ class coin_collector : minigame
 
 	void collect_coins()
 	{
-		uint v1;
+		int v1;
 		bool v3;
-		uint v4;
+		int v4;
 		int v5;
 		int v6_0;
 		bool v6_1;
@@ -53309,13 +53309,13 @@ class spacemon : minigame
 		array<string>@ v4;
 		timer@ v5;
 		int v6;
-		uint v12_0;
+		int v12_0;
 		bool v12_1;
 		int v17_0;
 		int v17_1;
 		int v18_0;
-		uint v18_1;
-		uint v19_0;
+		int v18_1;
+		int v19_0;
 		int v19_1;
 		int v19_2;
 		bool v20;
@@ -53454,9 +53454,9 @@ class spacemon : minigame
 
 	void shoot()
 	{
-		uint v5;
+		int v5;
 		bool v6;
-		uint v7;
+		int v7;
 		this.play_sound("shoot", false);
 		v5 = this.ships.length();
 		v6 = false;
@@ -54309,7 +54309,7 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 	int m1_ld_n = 0;
 	while (!interact_keys())
 	{
-		if (m1_ld_n < 40 && v4 !is null) { m1_ld_n++; m1_debug("load_done t=" + m1_ld_t.elapsed + " pos=" + v4.position + " playing=" + v4.playing + " vol=" + v4.volume + " master=" + get_sound_master_volume()); }
+		if (m1_ld_n < 40 && v4 !is null) { m1_ld_n++; m1_debug("load_done t=" + m1_ld_t.elapsed + " pos=" + v4.position + " playing=" + v4.playing + " vol=" + v4.volume + " master=" + get_sound_master_volume() + " intro_playing=" + manamon_intro.playing + " intro_vol=" + manamon_intro.volume + " intro_pos=" + manamon_intro.position); }
 		waiting(true, true);
 	}
 	audio.fade(manamon_intro, 0, -40, 500);
@@ -54508,12 +54508,12 @@ void debug_battles()
 	int v5;
 	int v8;
 	int v9;
-	uint v10;
+	int v10;
 	int v11_0;
-	uint v11_1;
+	int v11_1;
 	int v16;
-	uint v17;
-	uint v18;
+	int v17;
+	int v18;
 	battle@ v21;
 	silent_mode = true;
 	array<double>();
@@ -54573,10 +54573,10 @@ void debug_battles()
 
 void destroy_all_tamers()
 {
-	uint v1;
-	uint v3;
-	uint v4;
-	uint v6;
+	int v1;
+	int v3;
+	int v4;
+	int v6;
 	v1 = tamers.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -54603,7 +54603,7 @@ void get_content_statistics()
 
 void check_cheating()
 {
-	uint v1;
+	int v1;
 	v1 = 0;
 	while (v1 < your_party.length())
 	{
@@ -54670,8 +54670,8 @@ void save_beta_registration()
 void output_stat_report()
 {
 	array<creature_stat_holder>@ v1;
-	uint v3_0;
-	uint v3_1;
+	int v3_0;
+	int v3_1;
 	file@ v5;
 	@v1 = array<creature_stat_holder>(159);
 	v3_0 = 1;
@@ -54703,21 +54703,21 @@ void output_elemental_manamon_report()
 	int v4_1;
 	bool v5;
 	array<elemental_node>@ v6;
-	uint v7_0;
+	int v7_0;
 	int v7_1;
 	character@ v8;
 	bool v10_0;
 	bool v10_1;
-	uint v11_0;
+	int v11_0;
 	int v11_1;
-	uint v11_2;
+	int v11_2;
 	bool v12_0;
-	uint v12_1;
-	uint v12_2;
-	uint v13_0;
+	int v12_1;
+	int v12_2;
+	int v13_0;
 	int v13_1;
-	uint v13_2;
-	uint v13_3;
+	int v13_2;
+	int v13_3;
 	elemental_node@ v16;
 	string v17;
 	array<total_element_holder>@ v18;
@@ -54926,8 +54926,8 @@ void debug_panel_menu()
 void debug_edit_manamon()
 {
 	array<character@>@ v1;
-	uint v4;
-	uint v5_0;
+	int v4;
+	int v5_0;
 	int v5_1;
 	string v17;
 	character@ v18;
@@ -55075,9 +55075,9 @@ void debug_edit_this_manamon(character@ p0)
 int get_initial_totals(int p0)
 {
 	character@ v1;
-	uint v3;
+	int v3;
 	int v5;
-	uint v6;
+	int v6;
 	@v1 = create_manamon(p0);
 	v3 = v1.stat.length();
 	v5 = 0;
@@ -55119,7 +55119,7 @@ void add_all_elements_to_manamon(character@ p0)
 
 void edit_moves(character@ p0)
 {
-	uint v3_0;
+	int v3_0;
 	int v3_1;
 	string v13;
 	int v14_0;
@@ -55213,7 +55213,7 @@ void edit_stats(character@ p0)
 	int v2_2;
 	int v2_3;
 	string v17;
-	uint v18_0;
+	int v18_0;
 	int v18_1;
 	int v19;
 	menu_reset(false);
@@ -55274,12 +55274,12 @@ void edit_stats(character@ p0)
 
 bool debug_compare_elements(array<int>@ p0, array<int>@ p1, bool p2 = false)
 {
-	uint v1;
+	int v1;
 	int v2_0;
 	int v2_1;
-	uint v3;
-	uint v4;
-	uint v5;
+	int v3;
+	int v4;
+	int v5;
 	int v6_0;
 	bool v6_1;
 	int v7_0;
@@ -55637,7 +55637,7 @@ string get_key(string p0)
 	bool v5_1;
 	bool v5_2;
 	bool v5_3;
-	uint v6_0;
+	int v6_0;
 	int v6_1;
 	string v9;
 	string v10;
@@ -55896,8 +55896,8 @@ void view_master_records()
 	calendar@ v4;
 	int v19;
 	array<victory_container_item>@ v22;
-	uint v24;
-	uint v25;
+	int v24;
+	int v25;
 	string v26;
 	while (true)
 	{
@@ -55969,8 +55969,8 @@ void view_recordings()
 	int v1;
 	array<string>@ v7;
 	array<string>@ v8;
-	uint v9;
-	uint v10_0;
+	int v9;
+	int v10_0;
 	int v10_1;
 	v1 = 1;
 	while (true)
@@ -56028,28 +56028,28 @@ void view_recordings()
 
 void reset_game()
 {
-	uint v3;
-	uint v4_0;
-	uint v4_1;
-	uint v8_0;
-	uint v8_1;
-	uint v11_0;
-	uint v11_1;
+	int v3;
+	int v4_0;
+	int v4_1;
+	int v8_0;
+	int v8_1;
+	int v11_0;
+	int v11_1;
 	array<tamer@>@ v14;
-	uint v15_0;
-	uint v15_1;
-	uint v18_0;
-	uint v18_1;
-	uint v21_0;
-	uint v21_1;
-	uint v31_0;
-	uint v31_1;
-	uint v35_0;
-	uint v35_1;
+	int v15_0;
+	int v15_1;
+	int v18_0;
+	int v18_1;
+	int v21_0;
+	int v21_1;
+	int v31_0;
+	int v31_1;
+	int v35_0;
+	int v35_1;
 	array<character@>@ v36;
-	uint v39;
-	uint v40_0;
-	uint v40_1;
+	int v39;
+	int v40_0;
+	int v40_1;
 	pool.destroy_all();
 	walking_timer.restart();
 	current_walking_speed = 250;
@@ -57402,7 +57402,7 @@ void tts_configuration_menu()
 {
 	int v1;
 	bool v3_0;
-	uint v3_1;
+	int v3_1;
 	bool v3_2;
 	array<string>@ v4;
 	array<string>@ v6;
@@ -57847,8 +57847,8 @@ int get_voice_id(string p0)
 {
 	array<string>@ v1;
 	array<string>@ v3;
-	uint v4;
-	uint v6;
+	int v4;
+	int v6;
 	@v3 = voice.get_voice_names();
 	@v1 = array<string>();
 	v1 = v3;
@@ -57875,8 +57875,8 @@ int find_voice()
 	string v1;
 	array<string>@ v7;
 	array<string>@ v9;
-	uint v10;
-	uint v11;
+	int v10;
+	int v11;
 	string v12;
 	v1 = get_input("Please type the first few characters of the voice's name as it appears on your computer.", false, -1, true);
 	v1 = string_to_lower_case(v1);
@@ -57950,8 +57950,8 @@ void initialize_tiles()
 {
 	m1_pump();
 	array<string>@ v1;
-	uint v3;
-	uint v5;
+	int v3;
+	int v5;
 	array<string>@ t1;
 	initialize_tile_helpers();
 	@t1 = array<string> = {"nothing", "wall", "wood1", "grass", "wood2", "concrete", "carpet", "building_wall", "marble", "foliage", "gravel", "dirt", "metal", "vent", "wood3", "concrete1reverb1", "wood2reverb1", "concrete2", "ash", "sand", "shallow_water", "marble1reverb1", "wood1reverb1", "wood3reverb1", "rubble", "glass", "snow1", "snow2", "deep_water", "short_grass"};
@@ -57967,8 +57967,8 @@ void initialize_tiles()
 
 tile@ get_tile(int p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	tile@ v5;
 	v1 = tiles.length();
 	v3 = 0;
@@ -57985,8 +57985,8 @@ tile@ get_tile(int p0)
 
 string tile_to_name(int p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = tiles.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -58003,8 +58003,8 @@ string tile_to_name(int p0)
 
 tile@ name_to_tile(string p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	tile@ v6;
 	v1 = tiles.length();
 	v3 = 0;
@@ -58022,8 +58022,8 @@ tile@ name_to_tile(string p0)
 
 tile_helper@ get_helper(int p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	tile_helper@ v5;
 	v1 = helpers.length();
 	v3 = 0;
@@ -58383,25 +58383,25 @@ void check_for_updates(bool p0 = true)
 dictionary@ serialize_all()
 {
 	dictionary@ v1;
-	uint v10;
-	uint v11_0;
-	uint v11_1;
-	uint v15_0;
-	uint v15_1;
-	uint v18_0;
-	uint v18_1;
-	uint v22_0;
-	uint v22_1;
-	uint v24_0;
-	uint v24_1;
-	uint v27_0;
+	int v10;
+	int v11_0;
+	int v11_1;
+	int v15_0;
+	int v15_1;
+	int v18_0;
+	int v18_1;
+	int v22_0;
+	int v22_1;
+	int v24_0;
+	int v24_1;
+	int v27_0;
 	bool v27_1;
-	uint v30;
-	uint v31_0;
-	uint v31_1;
-	uint v33;
-	uint v35;
-	uint v36;
+	int v30;
+	int v31_0;
+	int v31_1;
+	int v33;
+	int v35;
+	int v36;
 	@v1 = dictionary();
 	v1.set("xpos", int64(xpos));
 	v1.set("ypos", int64(ypos));
@@ -58547,24 +58547,24 @@ void deserialize_all(dictionary@ p0)
 	string v7_5;
 	string v9;
 	int v12;
-	uint v13_0;
-	uint v13_1;
-	uint v17_0;
+	int v13_0;
+	int v13_1;
+	int v17_0;
 	int v17_1;
-	uint v20_0;
+	int v20_0;
 	int v20_1;
-	uint v25_0;
+	int v25_0;
 	int v25_1;
-	uint v27_0;
+	int v27_0;
 	int v27_1;
-	uint v30_0;
+	int v30_0;
 	int v30_1;
-	uint v33_0;
-	uint v33_1;
-	uint v35_0;
+	int v33_0;
+	int v33_1;
+	int v35_0;
 	int v35_1;
 	int v38;
-	uint v39;
+	int v39;
 	p0.get("xpos", v2_0);
 	xpos = int(v2_0);
 	p0.get("ypos", v2_4);
@@ -59137,8 +59137,8 @@ void update()
 
 map@ map_from_name(string p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	map@ v6;
 	v1 = world.length();
 	v3 = 0;
@@ -59295,8 +59295,8 @@ character@ character_with_lowest_health(array<character@>@ p0)
 {
 	int v1;
 	character@ v3;
-	uint v4;
-	uint v5;
+	int v4;
+	int v5;
 	v1 = -1;
 	v4 = p0.length();
 	v5 = 0;
@@ -59322,8 +59322,8 @@ character@ character_with_lowest_health(array<character@>@ p0)
 
 bool is_member_of(character@ p0, array<character@>@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p1.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -61696,8 +61696,8 @@ void battle_message(string p0, bool p1 = false)
 
 bool all_are_dead(array<character@>@ p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -61713,8 +61713,8 @@ bool all_are_dead(array<character@>@ p0)
 
 bool all_inactive_are_dead(array<character@>@ p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -61734,8 +61734,8 @@ bool all_inactive_are_dead(array<character@>@ p0)
 int get_alive_members(array<character@>@ p0)
 {
 	int v1;
-	uint v3;
-	uint v4;
+	int v3;
+	int v4;
 	v1 = 0;
 	v3 = p0.length();
 	v4 = 0;
@@ -61753,10 +61753,10 @@ int get_alive_members(array<character@>@ p0)
 void give_proper_names(array<character@>@ p0)
 {
 	bool v3;
-	uint v4;
-	uint v5;
+	int v4;
+	int v5;
 	int v6;
-	uint v7;
+	int v7;
 	string v10;
 	if (p0 !is null)
 	{
@@ -61817,7 +61817,7 @@ int calculate_even_experience(array<character@>@ p0, double p1)
 
 void destroy_party(array<character@>@ p0)
 {
-	uint v1;
+	int v1;
 	v1 = 0;
 	while (v1 < p0.length())
 	{
@@ -61830,7 +61830,7 @@ void destroy_party(array<character@>@ p0)
 
 array<character@>@ strip_dead_characters(array<character@> p0)
 {
-	uint v1;
+	int v1;
 	bool v2;
 	v1 = 0;
 	while (v1 < p0.length())
@@ -61929,7 +61929,7 @@ int get_total_stat_worth(character@ p0)
 {
 	int v1;
 	bool v2;
-	uint v3;
+	int v3;
 	int v4;
 	v1 = 0;
 	v3 = p0.stat.length();
@@ -62231,8 +62231,8 @@ int multiple_choice(string p0, string p1, string p2 = "question", bool p3 = fals
 	bool v4;
 	array<string>@ v9;
 	array<string>@ v10;
-	uint v11;
-	uint v12_0;
+	int v11;
+	int v12_0;
 	bool v12_1;
 	if (p2 != "")
 	{
@@ -62271,8 +62271,8 @@ int multiple_choice(string p0, string p1, string p2 = "question", bool p3 = fals
 
 void heal_all(array<character@>@ p0 = your_party)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -62292,8 +62292,8 @@ void heal_character(character@ p0)
 
 int get_party_member_index(array<character@>@ p0, character@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -62309,8 +62309,8 @@ int get_party_member_index(array<character@>@ p0, character@ p1)
 
 int find_equipment_index(equipment@ p0)
 {
-	uint v1;
-	uint v4;
+	int v1;
+	int v4;
 	v1 = bag[2].items.length();
 	v4 = 0;
 	while (v4 < v1)
@@ -62392,12 +62392,12 @@ interact@ create_interact(int p0)
 // DECOMP: duplicated B86
 bool is_inside_an_interact(int p0, int p1, bool p2 = true)
 {
-	uint v1;
+	int v1;
 	bool v2_0;
 	bool v2_1;
 	bool v2_2;
 	bool v2_3;
-	uint v3;
+	int v3;
 	interact@ v4;
 	bool v6_0;
 	bool v6_1;
@@ -62479,8 +62479,8 @@ item@ generate_item(int p0, int p1 = 1)
 
 void remove_interact(array<interact@>@ p0, interact@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -62533,8 +62533,8 @@ void get_gold(int p0, string p1 = "Obtained %goldamount% gold")
 int get_melton_farm_fliers_on_map(map@ p0)
 {
 	int v1;
-	uint v3;
-	uint v4;
+	int v3;
+	int v4;
 	v1 = 0;
 	v3 = p0.interacts.length();
 	v4 = 0;
@@ -62614,13 +62614,13 @@ void pause_all(int p0 = silence_all, int p1 = 0, double p2 = 0, bool p3 = false)
 {
 	bool v1;
 	array<interact@>@ v2;
-	uint v4_0;
-	uint v4_1;
-	uint v5;
+	int v4_0;
+	int v4_1;
+	int v5;
 	int v6;
 	bool v7;
-	uint v8_0;
-	uint v8_1;
+	int v8_0;
+	int v8_1;
 	bool v9;
 	if (!silent_mode)
 	{
@@ -62690,13 +62690,13 @@ void resume_all(int p0 = silence_all, int p1 = 0, double p2 = 0, bool p3 = false
 {
 	bool v1;
 	array<interact@>@ v6;
-	uint v8_0;
-	uint v8_1;
-	uint v9;
+	int v8_0;
+	int v8_1;
+	int v9;
 	int v10;
 	bool v11;
-	uint v12_0;
-	uint v12_1;
+	int v12_0;
+	int v12_1;
 	bool v13;
 	if (!silent_mode)
 	{
@@ -62775,7 +62775,7 @@ void restore_player_position()
 void remove_all_melton_farm_fliers()
 {
 	map@ v1;
-	uint v5;
+	int v5;
 	@v1 = map_from_name("vensek");
 	v5 = 0;
 	while (v5 < v1.interacts.length())
@@ -62823,8 +62823,8 @@ character@ get_strongest_character(array<character@>@ p0)
 	character@ v1;
 	int v2;
 	bool v3;
-	uint v4;
-	uint v5;
+	int v4;
+	int v5;
 	int v6;
 	v2 = -1;
 	v4 = p0.length();
@@ -62865,8 +62865,8 @@ double get_percent(double p0, double p1)
 int get_alive_characters(array<character@>@ p0)
 {
 	int v1;
-	uint v3;
-	uint v4;
+	int v3;
+	int v4;
 	v1 = 0;
 	v3 = p0.length();
 	v4 = 0;
@@ -62931,8 +62931,8 @@ void play_gold_sound(int p0)
 int defending_in_party(array<character@>@ p0)
 {
 	int v1;
-	uint v3;
-	uint v4;
+	int v3;
+	int v4;
 	v1 = 0;
 	v3 = p0.length();
 	v4 = 0;
@@ -62949,8 +62949,8 @@ int defending_in_party(array<character@>@ p0)
 
 equipment@ get_equipped_weapon(character@ p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	equipment@ v6;
 	v1 = p0.accessories.length();
 	v3 = 0;
@@ -63010,8 +63010,8 @@ int get_cost_for_item(int p0)
 
 void get_voice(character@ p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = voices.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -63052,7 +63052,7 @@ int choose_quantity(string p0, int p1, int p2, bool p3 = true, shop@ p4 = null, 
 bool remove_item(collect@ p0, int p1 = 1)
 {
 	pocket@ v1;
-	uint v5;
+	int v5;
 	equipment@ v9;
 	@v1 = bag[p0.get_item_classification()];
 	v5 = 0;
@@ -64314,9 +64314,9 @@ string get_element_name(int p0)
 
 string list_elements(array<int> p0)
 {
-	uint v1;
+	int v1;
 	string v3;
-	uint v4;
+	int v4;
 	v1 = p0.length();
 	v3 = string();
 	v4 = 0;
@@ -64389,7 +64389,7 @@ string get_input(string p0, bool p1 = false, int p2 = - 1, bool p3 = true)
 {
 	bool v1_0;
 	bool v1_1;
-	uint v1_2;
+	int v1_2;
 	bool v1_3;
 	bool v1_4;
 	bool v2_0;
@@ -64664,9 +64664,9 @@ int get_numeric_input(string p0, int p1, int p2, bool p3 = false)
 int calculate_capture(character@ p0, double p1)
 {
 	int v1;
-	uint v3;
+	int v3;
 	int v4_0;
-	uint v4_1;
+	int v4_1;
 	double v11;
 	int v20;
 	int v22;
@@ -64712,9 +64712,9 @@ int calculate_capture(character@ p0, double p1)
 
 int get_first_alive(array<character@>@ p0, int p1 = 1)
 {
-	uint v1;
+	int v1;
 	int v3;
-	uint v4;
+	int v4;
 	v1 = p0.length();
 	v3 = 0;
 	v4 = 0;
@@ -64747,8 +64747,8 @@ string get_scroll_friendly_description(character@ p0, bool p1 = false)
 
 bool is_part_of_party(character@ p0, array<character@>@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p1.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -64764,8 +64764,8 @@ bool is_part_of_party(character@ p0, array<character@>@ p1)
 
 int get_character_index(character@ p0, array<character@>@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p1.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -65331,10 +65331,10 @@ bool is_in_range(double p0, double p1, double p2)
 double calculate_advantage_multiplier(array<int>@ p0, array<int>@ p1, character@ p2 = null)
 {
 	double v2;
-	uint v5;
-	uint v7;
-	uint v8;
-	uint v9;
+	int v5;
+	int v7;
+	int v8;
+	int v9;
 	double v11;
 	bool v12;
 	v2 = 1.0;
@@ -65378,10 +65378,10 @@ double calculate_stab_multiplier(array<int>@ p0, array<int>@ p1)
 {
 	int v1;
 	bool v2;
-	uint v3;
-	uint v4;
-	uint v5;
-	uint v6;
+	int v3;
+	int v4;
+	int v5;
+	int v6;
 	double v9;
 	v1 = 0;
 	v3 = p0.length();
@@ -65434,8 +65434,8 @@ double calculate_stab_multiplier(array<int>@ p0, array<int>@ p1)
 double calculate_status_multiplier(character@ p0, turn@ p1)
 {
 	int v1;
-	uint v3;
-	uint v4;
+	int v3;
+	int v4;
 	v1 = 1;
 	v3 = p0.statuses.length();
 	v4 = 0;
@@ -65466,11 +65466,11 @@ int do_damage(int p0, character@ p1, character@ p2, turn@ p3, bool p4 = false)
 	array<field_effect@>@ v32;
 	array<field_effect@>@ v33_0;
 	array<field_effect@>@ v33_1;
-	uint v34;
-	uint v35_0;
-	uint v35_1;
+	int v34;
+	int v35_0;
+	int v35_1;
 	array<field_effect@>@ v39;
-	uint v40_0;
+	int v40_0;
 	int v40_1;
 	uint v46_0;
 	int v46_1;
@@ -65638,8 +65638,8 @@ string get_past_tense(string p0)
 string shortcut_to_string(array<int> p0)
 {
 	string v1;
-	uint v2;
-	uint v4;
+	int v2;
+	int v4;
 	v1 = string();
 	v2 = p0.length();
 	v4 = 0;
@@ -65695,12 +65695,12 @@ string key_to_string(int p0)
 
 bool compare_key_arrays(array<int> p0, array<int> p1)
 {
-	uint v1;
+	int v1;
 	bool v2;
 	int v4;
 	int v5;
 	bool v6;
-	uint v7;
+	int v7;
 	bool v8;
 	bool v9;
 	v1 = p0.length();
@@ -65763,8 +65763,8 @@ transformation_entry@ add_global_transformation(transformation_entry@ p0, int p1
 	transformation_entry@ v1;
 	transformation_entry@ v3;
 	bool v4;
-	uint v5;
-	uint v6;
+	int v5;
+	int v6;
 	transformation_entry@ v9;
 	transformation_entry@ v10_0;
 	transformation_entry@ v10_1;
@@ -65808,9 +65808,9 @@ transformation_entry@ add_global_transformation(transformation_entry@ p0, int p1
 
 transformation_entry@ get_transformation_parent(int p0, array<transformation_entry@>@ p1 = @ transformation_tree)
 {
-	uint v1;
+	int v1;
 	bool v2;
-	uint v3;
+	int v3;
 	transformation_entry@ v4;
 	transformation_entry@ v5;
 	transformation_entry@ v6;
@@ -65837,9 +65837,9 @@ transformation_entry@ get_transformation_parent(int p0, array<transformation_ent
 
 transformation_entry@ get_transformation(int p0, array<transformation_entry@>@ p1 = @ transformation_tree)
 {
-	uint v1;
+	int v1;
 	bool v2;
-	uint v3;
+	int v3;
 	transformation_entry@ v4;
 	transformation_entry@ v5;
 	transformation_entry@ v6;
@@ -65867,8 +65867,8 @@ transformation_entry@ get_transformation(int p0, array<transformation_entry@>@ p
 array<character@> get_alive_party_members(array<character@>@ p0)
 {
 	array<character@>@ v1;
-	uint v2;
-	uint v4;
+	int v2;
+	int v4;
 	array<character@>@ v6;
 	@v1 = array<character@>();
 	v2 = p0.length();
@@ -65912,11 +65912,11 @@ array<string>@ combine_duplicates(array<string>@ p0, bool p1 = true)
 	array<string>@ v1;
 	array<int>@ v2;
 	int v3_0;
-	uint v3_1;
+	int v3_1;
 	bool v4;
 	int v5;
 	int v6_0;
-	uint v6_1;
+	int v6_1;
 	string v10;
 	@v1 = array<string>();
 	@v2 = array<int>();
@@ -65969,9 +65969,9 @@ array<string>@ combine_duplicates(array<string>@ p0, bool p1 = true)
 
 string combine_strings(array<string>@ p0, string p1 = "and")
 {
-	uint v1;
+	int v1;
 	string v3;
-	uint v4;
+	int v4;
 	v1 = p0.length();
 	v3 = string();
 	v4 = 0;
@@ -65993,8 +65993,8 @@ string combine_strings(array<string>@ p0, string p1 = "and")
 
 bool has_injured_manamon(array<character@>@ p0 = @ your_party)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -66049,8 +66049,8 @@ field_effect@ create_field_effect(int p0)
 
 void reset_negative_stats(character@ p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	int v4;
 	v1 = p0.stat.length();
 	v3 = 0;
@@ -66067,8 +66067,8 @@ void reset_negative_stats(character@ p0)
 
 bool has_negative_stats(character@ p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.stat.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -66084,8 +66084,8 @@ bool has_negative_stats(character@ p0)
 
 bool is_protection_flag(int p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = protection_flags.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -66128,10 +66128,10 @@ void sort_statuses(array<status@>@ p0)
 {
 	array<status@>@ v1;
 	int v3;
-	uint v4;
+	int v4;
 	status@ v5;
 	uint v6;
-	uint v7;
+	int v7;
 	int v9_0;
 	bool v9_1;
 	@v1 = array<status@>();
@@ -66235,8 +66235,8 @@ void game_reset()
 field_tamer@ get_field_tamer(string p0, int p1, string p2, int p3 = 0)
 {
 	map@ v1;
-	uint v4;
-	uint v6;
+	int v4;
+	int v6;
 	bool v8_0;
 	bool v8_1;
 	field_tamer@ v9;
@@ -66375,8 +66375,8 @@ string calculate_gametime(int p0 = gametime, bool p1 = true)
 
 array<skill@> restore_original_skills(array<skill@>@ p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	array<skill@>@ v6;
 	v1 = p0.length();
 	v3 = 0;
@@ -66395,9 +66395,9 @@ array<skill@> restore_original_skills(array<skill@>@ p0)
 
 collect@ find_item(int p0, bool p1 = false)
 {
-	uint v1;
+	int v1;
 	bool v2;
-	uint v3;
+	int v3;
 	collect@ v4;
 	collect@ v7;
 	v1 = bag.length();
@@ -66419,9 +66419,9 @@ collect@ find_item(int p0, bool p1 = false)
 collect@ find_item_in_pocket(pocket@ p0, int p1, bool p2 = false)
 {
 	array<collect@>@ v1;
-	uint v3;
+	int v3;
 	bool v4;
-	uint v5;
+	int v5;
 	collect@ v6;
 	bool v7_0;
 	bool v7_1;
@@ -66451,8 +66451,8 @@ collect@ find_item_in_pocket(pocket@ p0, int p1, bool p2 = false)
 
 int get_element_modifier_index(array<element_modifier@>@ p0, element_modifier@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -66469,11 +66469,11 @@ int get_element_modifier_index(array<element_modifier@>@ p0, element_modifier@ p
 bool is_immune(character@ p0, skill@ p1)
 {
 	array<element_modifier@>@ v8;
-	uint v10;
-	uint v11;
+	int v10;
+	int v11;
 	double v15_0;
 	double v15_1;
-	uint v16;
+	int v16;
 	if (int(calculate_advantage_multiplier(p1.elements, p0.get_elements(false), p1.owner)) != -200)
 	{
 		@v8 = p0.element_modifiers;
@@ -66581,7 +66581,7 @@ void variation_summery()
 {
 	int v7;
 	character@ v11;
-	uint v15;
+	int v15;
 	string v16;
 	int v17;
 	storyline_scroll("Hello there![/]I am an x-stadium leader.[/]Having this experience makes me very good at judging how strong Manamon were born.", true, true, false, null);
@@ -66623,8 +66623,8 @@ void variation_summery()
 
 void serialize_party(array<character@>@ p0, dictionary@ p1, string p2)
 {
-	uint v1;
-	uint v5;
+	int v1;
+	int v5;
 	v1 = p0.length();
 	p1.set(p2, int64(v1));
 	v5 = 0;
@@ -66672,8 +66672,8 @@ void backup_party(int p0, array<character@>@ p1)
 
 void restore_party(int p0, bool p1 = true)
 {
-	uint v9;
-	uint v10;
+	int v9;
+	int v10;
 	if (p0 > (backup_parties.length() + 1))
 	{
 		error("No backup party entry located at index " + p0 + ".");
@@ -66707,7 +66707,7 @@ string get_news_story()
 	array<string>@ v1;
 	roulette_wheel_selector@ v3;
 	bool v4;
-	uint v6;
+	int v6;
 	int v7_0;
 	int v7_1;
 	array<string>@ t1;
@@ -66738,8 +66738,8 @@ string get_news_story()
 int get_total_creatures_allowed_on_field(array<tamer@>@ p0)
 {
 	int v1;
-	uint v3;
-	uint v4;
+	int v3;
+	int v4;
 	int v5;
 	v1 = 0;
 	v3 = p0.length();
@@ -66761,14 +66761,14 @@ string combine_tamer_names(array<tamer@> p0)
 {
 	array<tamer@>@ v1;
 	int v2;
-	uint v5_0;
-	uint v5_1;
-	uint v6_0;
-	uint v6_1;
+	int v5_0;
+	int v5_1;
+	int v6_0;
+	int v6_1;
 	string v8;
 	int v9;
-	uint v10_0;
-	uint v10_1;
+	int v10_0;
+	int v10_1;
 	array<string>@ v13;
 	@v1 = array<tamer@>();
 	while (!p0.is_empty())
@@ -66840,8 +66840,8 @@ string combine_tamer_names(array<tamer@> p0)
 bool all_tamers_dead(array<tamer@>@ p0)
 {
 	bool v1;
-	uint v3;
-	uint v4;
+	int v3;
+	int v4;
 	v1 = true;
 	v3 = p0.length();
 	v4 = 0;
@@ -66858,9 +66858,9 @@ bool all_tamers_dead(array<tamer@>@ p0)
 
 int get_remaining_usage_points(character@ p0)
 {
-	uint v1;
+	int v1;
 	int v3;
-	uint v4;
+	int v4;
 	v1 = p0.skills.length();
 	v3 = 0;
 	v4 = 0;
@@ -66891,8 +66891,8 @@ void set_final_endeavor(turn@ p0)
 
 bool tamer_in_list(array<tamer@>@ p0, tamer@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -66908,7 +66908,7 @@ bool tamer_in_list(array<tamer@>@ p0, tamer@ p1)
 
 void process_send_out_queue(array<send_out_container>@ p0 = send_out_queue)
 {
-	uint v1;
+	int v1;
 	int v2_0;
 	bool v2_1;
 	string v3;
@@ -66916,12 +66916,12 @@ void process_send_out_queue(array<send_out_container>@ p0 = send_out_queue)
 	bool v4_1;
 	bool v4_2;
 	bool v6;
-	uint v8_0;
+	int v8_0;
 	bool v8_1;
-	uint v12;
+	int v12;
 	tamer@ v13;
-	uint v14;
-	uint v15;
+	int v14;
+	int v15;
 	character@ v16;
 	bool v24;
 	v1 = p0.length();
@@ -67078,9 +67078,9 @@ sound@ get_interact_sound(int p0)
 
 bool stats_will_change(character@ p0, array<stat_change_helper>@ p1)
 {
-	uint v1;
+	int v1;
 	bool v2;
-	uint v3;
+	int v3;
 	int8 v4;
 	int v10;
 	int v11;
@@ -67126,8 +67126,8 @@ int select_skill(string p0, character@ p1, skill@ p2, bool p3 = true)
 {
 	array<skill@>@ v1;
 	array<skill@>@ v3;
-	uint v7;
-	uint v8_0;
+	int v7;
+	int v8_0;
 	int v8_1;
 	bool v9;
 	string v15;
@@ -67186,7 +67186,7 @@ int select_skill(string p0, character@ p1, skill@ p2, bool p3 = true)
 array<int>@ get_scene_manamon()
 {
 	array<int>@ v1;
-	uint v2;
+	int v2;
 	@v1 = array<int>();
 	v2 = 1;
 	while (v2 < 159)
@@ -67202,8 +67202,8 @@ array<int>@ get_scene_manamon()
 
 void add_characters_to_list(array<character@>@ p0, array<character@>@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p1.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67236,8 +67236,8 @@ void set_additional_status_attributes(status@ p0, status_helper@ p1)
 	trap_damage@ v3;
 	element_boost@ v7;
 	array<element_modifier>@ v9;
-	uint v11;
-	uint v12;
+	int v11;
+	int v12;
 	if (p0.type == 8)
 	{
 		@v3 = cast<trap_damage>(p0);
@@ -67290,8 +67290,8 @@ string get_stadium_count()
 
 item@ get_global_item(int p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	item@ v5;
 	v1 = global_items.length();
 	v3 = 0;
@@ -67308,8 +67308,8 @@ item@ get_global_item(int p0)
 
 encounter_modifier@ get_encounter_modifier()
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	encounter_modifier@ v6;
 	v1 = global_items.length();
 	v3 = 0;
@@ -67326,8 +67326,8 @@ encounter_modifier@ get_encounter_modifier()
 
 void remove_global_item(item@ p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = global_items.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67343,8 +67343,8 @@ void remove_global_item(item@ p0)
 
 void check_global_items()
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = global_items.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67361,11 +67361,11 @@ void check_global_items()
 
 void add_new_interacts(array<interact@>@ p0, array<interact@>@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	bool v4;
-	uint v5;
-	uint v6;
+	int v5;
+	int v6;
 	v1 = p1.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67397,8 +67397,8 @@ void add_global_item(item@ p0)
 string get_equipment_text(character@ p0)
 {
 	array<string>@ v5;
-	uint v6;
-	uint v7;
+	int v6;
+	int v7;
 	if (!p0.accessories.is_empty())
 	{
 		@v5 = array<string>();
@@ -67426,9 +67426,9 @@ void play_map_ambience()
 
 double get_average(array<double>@ p0)
 {
-	uint v1;
+	int v1;
 	double v4;
-	uint v7;
+	int v7;
 	v1 = p0.length();
 	v4 = 0.0;
 	v7 = 0;
@@ -67451,8 +67451,8 @@ void clear_sapi_log()
 
 void copy_party(array<character@>@ p0, array<character@>@ p1)
 {
-	uint v2;
-	uint v3;
+	int v2;
+	int v3;
 	p1.resize(0);
 	v2 = p0.length();
 	p1.resize(v2);
@@ -67466,8 +67466,8 @@ void copy_party(array<character@>@ p0, array<character@>@ p1)
 
 bool has_learned_skill(array<learn_skill@>@ p0, learn_skill@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	int v4;
 	int v5_0;
 	bool v5_1;
@@ -67496,8 +67496,8 @@ bool has_learned_skill(array<learn_skill@>@ p0, learn_skill@ p1)
 
 bool has_learned_skill(array<learn_skill@>@ p0, int p1)
 {
-	uint v6;
-	uint v7;
+	int v6;
+	int v7;
 	if (p0 is null)
 	{
 		error("Null learn_skill array");
@@ -67517,8 +67517,8 @@ bool has_learned_skill(array<learn_skill@>@ p0, int p1)
 
 tamer_class@ get_tamer_class(int p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	tamer_class@ v5;
 	v1 = tamer_class_list.length();
 	v3 = 0;
@@ -67536,8 +67536,8 @@ tamer_class@ get_tamer_class(int p0)
 
 bool contains_field_effect(array<field_effect@>@ p0, field_effect@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67553,8 +67553,8 @@ bool contains_field_effect(array<field_effect@>@ p0, field_effect@ p1)
 
 bool has_fly_point(datapoint@ p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = fly_points.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67579,8 +67579,8 @@ void add_fly_destination(datapoint@ p0)
 
 bool is_quick_item(int p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = quick_items.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67596,8 +67596,8 @@ bool is_quick_item(int p0)
 
 void remove_quick_item(int p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = quick_items.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67614,8 +67614,8 @@ void remove_quick_item(int p0)
 
 bool set_quick_item(int p0)
 {
-	uint v2;
-	uint v3_0;
+	int v2;
+	int v3_0;
 	int v3_1;
 	string v4;
 	int v18;
@@ -67717,8 +67717,8 @@ void damage_first_in_party(int p0, double p1 = 0, bool p2 = false)
 void pause_game(bool p0 = true)
 {
 	array<interact@>@ v6;
-	uint v8;
-	uint v9;
+	int v8;
+	int v9;
 	if (p0)
 	{
 		pause_all(0, 0, 0.0, false);
@@ -67739,8 +67739,8 @@ void pause_game(bool p0 = true)
 void resume_game(bool p0 = true)
 {
 	array<interact@>@ v6;
-	uint v8;
-	uint v9;
+	int v8;
+	int v9;
 	if (p0)
 	{
 		resume_all(0, 0, 0.0, false);
@@ -67760,8 +67760,8 @@ void resume_game(bool p0 = true)
 
 void pause_global_items()
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = global_items.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67776,8 +67776,8 @@ void pause_global_items()
 
 void resume_global_items()
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = global_items.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67824,8 +67824,8 @@ bool enter_confirmation(interact@ p0, string p1, string p2)
 
 void set_default_encounter_tiles(array<int>@ p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = tiles.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67840,9 +67840,9 @@ void set_default_encounter_tiles(array<int>@ p0)
 
 int get_letters_in_string(string p0)
 {
-	uint v1;
+	int v1;
 	int v3;
-	uint v4;
+	int v4;
 	v1 = p0.length();
 	v3 = 0;
 	v4 = 0;
@@ -67868,8 +67868,8 @@ bool is_good_name(string p0)
 
 bool has_only_spaces(string p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -67885,10 +67885,10 @@ bool has_only_spaces(string p0)
 
 int get_highest_level_in_party(array<character@>@ p0, bool p1 = false)
 {
-	uint v1;
+	int v1;
 	bool v2;
 	int v3;
-	uint v4;
+	int v4;
 	v1 = p0.length();
 	v3 = -1;
 	v4 = 0;
@@ -67920,11 +67920,11 @@ int get_highest_level_in_party(array<character@>@ p0, bool p1 = false)
 int get_highest_level_owned(bool p0 = false)
 {
 	array<array<character@>@>@ v1;
-	uint v3;
-	uint v5_0;
-	uint v5_1;
+	int v3;
+	int v5_0;
+	int v5_1;
 	int v7;
-	uint v8;
+	int v8;
 	int v9;
 	@v1 = array<array<character@>@>();
 	v1.insert_last(your_party);
@@ -67952,7 +67952,7 @@ int get_highest_level_owned(bool p0 = false)
 
 void cleanup_items(array<collect@>@ p0, tamer@ p1 = null)
 {
-	uint v1;
+	int v1;
 	v1 = 0;
 	while (v1 < p0.length())
 	{
@@ -67977,8 +67977,8 @@ int add_sacred_relic(map@ p0, int p1, int p2)
 
 void serialize_items(dictionary@ p0, string p1, array<collect@>@ p2)
 {
-	uint v1;
-	uint v5;
+	int v1;
+	int v5;
 	v1 = p2.length();
 	p0.set(p1, int64(v1));
 	v5 = 0;
@@ -68008,8 +68008,8 @@ void deserialize_items(dictionary@ p0, string p1, array<collect@>@ p2)
 
 void serialize_items(dictionary@ p0, string p1, array<item@>@ p2)
 {
-	uint v1;
-	uint v5;
+	int v1;
+	int v5;
 	v1 = p2.length();
 	p0.set(p1, int64(v1));
 	v5 = 0;
@@ -68023,7 +68023,7 @@ void serialize_items(dictionary@ p0, string p1, array<item@>@ p2)
 void deserialize_items(dictionary@ p0, string p1, array<item@>@ p2)
 {
 	m1_pump();
-	uint v1;
+	int v1;
 	int64 v4;
 	int v6;
 	collect@ v7;
@@ -68073,10 +68073,10 @@ collect@ deserialize_item(dictionary@ p0, string p1)
 
 tamer@ find_tamer(int p0, string p1, int p2, array<tamer@>@ p3)
 {
-	uint v1;
+	int v1;
 	bool v2_0;
 	bool v2_1;
-	uint v3;
+	int v3;
 	tamer@ v6;
 	v1 = p3.length();
 	v3 = 0;
@@ -68256,8 +68256,8 @@ string get_status_message(character@ p0)
 {
 	array<status@>@ v5;
 	array<string>@ v7;
-	uint v8;
-	uint v9;
+	int v8;
+	int v9;
 	if (!p0.is_dead())
 	{
 		@v5 = p0.statuses;
@@ -68520,7 +68520,7 @@ int get_baby_creature(int p0)
 
 int get_seen_manamon_count()
 {
-	uint v1;
+	int v1;
 	int v3;
 	int v4;
 	v1 = manamon_table.length();
@@ -68543,7 +68543,7 @@ int get_seen_manamon_count()
 
 int get_caught_manamon_count()
 {
-	uint v1;
+	int v1;
 	int v3;
 	int v4;
 	v1 = manamon_table.length();
@@ -68566,9 +68566,9 @@ int get_caught_manamon_count()
 
 character@ get_first_deviant(array<character@>@ p0)
 {
-	uint v1;
+	int v1;
 	bool v2;
-	uint v3;
+	int v3;
 	character@ v5;
 	v1 = p0.length();
 	v3 = 0;
@@ -68626,8 +68626,8 @@ event_timer@ start_event_timer(int p0, void_callback@ p1 = null, void_callback@ 
 
 string name_is_in_list(array<string> p0, string p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -68643,8 +68643,8 @@ string name_is_in_list(array<string> p0, string p1)
 
 void destroy_maps(int p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = world.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -68711,9 +68711,9 @@ file@ open_file(string p0, bool p1 = false)
 
 array<interact@>@ get_interacts_of_type(int p0, array<interact@>@ p1 = @ global_interacts)
 {
-	uint v1;
+	int v1;
 	array<interact@>@ v3;
-	uint v4;
+	int v4;
 	v1 = p1.length();
 	@v3 = array<interact@>();
 	v4 = 0;
@@ -68748,8 +68748,8 @@ bool has_item(int p0)
 
 void remove_global_items_of_type(int p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = global_items.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -68770,8 +68770,8 @@ void remove_global_items_of_type(int p0)
 
 int find_species(int p0, array<character@>@ p1 = @ your_party)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p1.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -68821,11 +68821,11 @@ bool number_arrays_are_equal(array<int> p0, array<int> p1)
 {
 	array<int>@ v1;
 	array<int>@ v3;
-	uint v4;
-	uint v6;
+	int v4;
+	int v6;
 	bool v7;
-	uint v8;
-	uint v9;
+	int v8;
+	int v9;
 	bool v10;
 	@v1 = p0;
 	@v3 = p1;
@@ -68886,8 +68886,8 @@ bool number_arrays_are_equal(array<int> p0, array<int> p1)
 
 bool has_species_in_party(int p0, array<character@>@ p1 = @ your_party)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p1.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -68903,8 +68903,8 @@ bool has_species_in_party(int p0, array<character@>@ p1 = @ your_party)
 
 character@ get_species_in_party(int p0, array<character@>@ p1 = @ your_party)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	character@ v5;
 	v1 = p1.length();
 	v3 = 0;
@@ -68921,8 +68921,8 @@ character@ get_species_in_party(int p0, array<character@>@ p1 = @ your_party)
 
 bool number_is_in_list(array<int>@ p0, int p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p0.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -68938,9 +68938,9 @@ bool number_is_in_list(array<int>@ p0, int p1)
 
 array<collect@>@ equipment_array_to_collect_array(array<equipment@>@ p0)
 {
-	uint v1;
+	int v1;
 	array<collect@>@ v3;
-	uint v4;
+	int v4;
 	v1 = p0.length();
 	@v3 = array<collect@>();
 	v3.reserve(v1);
@@ -68955,8 +68955,8 @@ array<collect@>@ equipment_array_to_collect_array(array<equipment@>@ p0)
 
 int get_skill_index(skill@ p0, array<skill@>@ p1)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = p1.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -68972,8 +68972,8 @@ int get_skill_index(skill@ p0, array<skill@>@ p1)
 
 bool has_received_gift(string p0)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = received_gifts.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -69123,8 +69123,8 @@ string on_or_off(bool p0)
 
 double get_gold_multiplier()
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = your_party.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -69176,8 +69176,8 @@ void received_manamon(character@ p0)
 
 int get_trade_id_index(string p0)
 {
-	uint v3;
-	uint v4;
+	int v3;
+	int v4;
 	if (p0 != "")
 	{
 		v3 = trade_ids.length();
@@ -69239,8 +69239,8 @@ void remove_trade_id(string p0)
 character@ get_next_inactive_manamon(array<character@>@ p0)
 {
 	character@ v1;
-	uint v2;
-	uint v4;
+	int v2;
+	int v4;
 	bool v6;
 	@v1 = null;
 	v2 = p0.length();
@@ -69286,8 +69286,8 @@ void pronounce(string p0)
 void spell_word(string p0)
 {
 	string v1;
-	uint v2;
-	uint v4;
+	int v2;
+	int v4;
 	string v5;
 	v1 = string();
 	v2 = p0.length();
@@ -69397,10 +69397,10 @@ void reset_current_minigame()
 
 void patch_landscapes()
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	map@ v4;
-	uint v7;
+	int v7;
 	v1 = world.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -69823,14 +69823,14 @@ void octoross_again(interact@ p0)
 {
 	tamer@ v11;
 	array<character@>@ v14;
-	uint v15;
+	int v15;
 	bool v16_0;
-	uint v16_1;
+	int v16_1;
 	character@ v17;
-	uint v19_0;
-	uint v19_1;
-	uint v20_0;
-	uint v20_1;
+	int v19_0;
+	int v19_1;
+	int v20_0;
+	int v20_1;
 	array<string>@ v30;
 	change_music("shadows", true, double(default_volume), true, true);
 	storyline_scroll("Shhhh. I whispered.[/]It's him, Octoross.[/]I don't think he sees us.[/]Octoross? Yavon asked, suddenly very frightened.[/]Here?[/]Yes, move over here beside me. I responded.[/]Yavon did so, saw the man, and let out a held breath.[/]My god! He exclaimed, still whispering.[/]He looks just like how you described.[/]Yavon leaned forward to get a closer look, and tripped over my right foot.[/]Octoross turned to look at us, and Yavon bolted.[/]Hey, you! Octoross shouted.[/]Yavon turned, feeling he was at a safe distance.[/]His body was obscured in shadow.[/]Well if it isn't " + player.name + ". Octoross said quietly.[/]How interesting, I find it very very interesting you managed to survive this long without a Manamon to support you.[/]Actually it's your damn fault. I snarled, feeling very angry with the thief.[/]You dropped one of your nets, and it contained a Ratsal.[/]Did I indeed. He stated, sounding mildly surprised.[/]That's not like me at all![/]I am not used to making foolish mistakes like that.[/]No matter, the creatures you used to love so much shall now be your downfall, and not even your friend in the shadows can save you from this![/]Prepare to say your last goodbyes " + player.name + "!", true, true, false, null);
@@ -71997,16 +71997,16 @@ void move_relearner(interact@ p0)
 {
 	int v7;
 	int v8_0;
-	uint v8_1;
+	int v8_1;
 	character@ v14;
 	array<learn_skill@>@ v18;
 	array<learn_skill@>@ v20;
-	uint v21_0;
-	uint v21_1;
+	int v21_0;
+	int v21_1;
 	array<skill@>@ v23;
-	uint v24_0;
-	uint v24_1;
-	uint v26_0;
+	int v24_0;
+	int v24_1;
+	int v26_0;
 	int v26_1;
 	storyline_scroll("Hey there![/]People call me the memory tutor!", true, true, false, null);
 	v7 = 3000;
@@ -72811,8 +72811,8 @@ void battle_leader_jeanne(interact@ p0)
 {
 	battle@ v13;
 	array<interact@>@ v15;
-	uint v17_0;
-	uint v17_1;
+	int v17_0;
+	int v17_1;
 	storyline_scroll("Back already?", true, true, false, null);
 	if (multiple_choice("Are you ready?", "Yes[nc]No", "question", false, true, true) != 2)
 	{
@@ -74032,8 +74032,8 @@ void headstone_amulet_guy(interact@ p0)
 	array<interact@>@ v1;
 	bool v3;
 	bool v4;
-	uint v5;
-	uint v6;
+	int v5;
+	int v6;
 	@v1 = current_map.interacts;
 	v3 = true;
 	v5 = v1.length();
@@ -74087,7 +74087,7 @@ string get(string p0)
 	int v6;
 	bool v8;
 	int v9;
-	uint v10;
+	int v10;
 	v1 = string_base64_decode(p0);
 	v3 = string();
 	v4 = 0;
@@ -74491,8 +74491,8 @@ void initialize_manamon_entries()
 
 void upon_world_creation()
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = world.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -74529,7 +74529,7 @@ void initialize_tamer_classes()
 void initialize_quick_items()
 {
 	m1_pump();
-	uint v3;
+	int v3;
 	quick_items.resize(10);
 	v3 = 0;
 	while (v3 < 10)
@@ -78356,8 +78356,8 @@ void create_world()
 void export_tamer_data()
 {
 	dictionary@ v1;
-	uint v2;
-	uint v4;
+	int v2;
+	int v4;
 	@v1 = dictionary();
 	v2 = tamers.length();
 	v4 = 0;
@@ -81338,8 +81338,8 @@ void store_item(collect@ p0)
 	bool v4;
 	pocket@ v5;
 	int v8;
-	uint v10;
-	uint v11;
+	int v10;
+	int v11;
 	if (!p0.is_creature_container())
 	{
 		v3 = p0.get_quantity();
@@ -81467,9 +81467,9 @@ void handle_creature_container(creature_container@ p0)
 
 int add_manamon_to_storage(character@ p0)
 {
-	uint v3;
+	int v3;
 	int v4;
-	uint v5;
+	int v5;
 	load_transportal_data(save_data);
 	v3 = manamon_storage.lists.length();
 	v4 = -1;
@@ -81560,8 +81560,8 @@ character@ retrieve_manamon(bool p0 = false)
 	int v9;
 	int v10;
 	int v16;
-	uint v17;
-	uint v18_0;
+	int v17;
+	int v18_0;
 	int v18_1;
 	int v18_2;
 	character@ v19;
@@ -81808,8 +81808,8 @@ character@ retrieve_manamon(bool p0 = false)
 void store_manamon()
 {
 	bool v1;
-	uint v2;
-	uint v3_0;
+	int v2;
+	int v3_0;
 	int v3_1;
 	array<character@>@ v4;
 	bool v10;
@@ -81898,11 +81898,11 @@ void store_manamon()
 
 int select_storage_list(string p0, bool p1 = false, bool p2 = false, string p3 = "Create a new partition and store the manamon in it.")
 {
-	uint v2;
-	uint v3_0;
+	int v2;
+	int v3_0;
 	int v3_1;
 	bool v4;
-	uint v12;
+	int v12;
 	int v13_0;
 	bool v13_1;
 	menu_reset(false);
@@ -81946,8 +81946,8 @@ int select_storage_list(string p0, bool p1 = false, bool p2 = false, string p3 =
 
 array<character@>@ get_transportal_party(character@ p0, int&out p1 = void)
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	array<character@>@ v5;
 	v1 = manamon_storage.lists.length();
 	v3 = 0;
@@ -81968,7 +81968,7 @@ array<character@>@ get_transportal_party(character@ p0, int&out p1 = void)
 void fade_out_environment(sound_pool@ p0 = pool, double p1 = 10.25, double p2 = - 40, bool p3 = true, array<int>@ p4 = null)
 {
 	double v3;
-	int v6;
+	uint v6;
 	if (!silent_mode)
 	{
 		v3 = 0.0;
@@ -82004,7 +82004,7 @@ void fade_out_environment(sound_pool@ p0 = pool, double p1 = 10.25, double p2 = 
 void fade_in_environment(sound_pool@ p0 = pool, double p1 = 10.25, double p2 = 0, array<int>@ p3 = null)
 {
 	double v3;
-	int v6;
+	uint v6;
 	if (!silent_mode)
 	{
 		v3 = p2;
@@ -82039,7 +82039,7 @@ void storyline_scroll(string p0, bool p1 = true, bool p2 = true, bool p3 = false
 	bool v6;
 	array<string>@ v7;
 	array<string>@ v8;
-	uint v9;
+	int v9;
 	bool v12_0;
 	bool v12_1;
 	bool v13;
@@ -82194,7 +82194,7 @@ bool run_text_events(string p0, interact@ p1)
 int menu_get_available_item(dynamic_menu@ p0, int p1, bool p2 = true, bool p3 = true, bool p4 = false)
 {
 	array<dynamic_menu_item>@ v1;
-	uint v3;
+	int v3;
 	bool v4;
 	int v5;
 	int v6;
@@ -82373,9 +82373,9 @@ int populate_manapedia_menu(manapedia_filter_node@ p0, manapedia_sort_object@ p1
 	array<character@>@ v3;
 	int v5;
 	array<manapedia_display_helper>@ v6;
-	uint v7_0;
-	uint v7_1;
-	uint v8_0;
+	int v7_0;
+	int v7_1;
+	int v8_0;
 	bool v8_1;
 	int v10_0;
 	bool v10_1;
@@ -82608,9 +82608,9 @@ void view_manamon_locations(int p0)
 	bool v4_0;
 	bool v4_1;
 	int v5;
-	uint v6;
+	int v6;
 	bool v7;
-	uint v8;
+	int v8;
 	string v11;
 	array<string>@ v12;
 	string v17;
@@ -84181,8 +84181,8 @@ void view_item_keystrokes(collect@ p0)
 
 character@ select_party_member(array<character@>@ p0, bool p1 = false, string p2 = "%defaulttext%", int p3 = 1, bool p4 = true, item@ p5 = null)
 {
-	uint v3;
-	uint v4;
+	int v3;
+	int v4;
 	int v5_0;
 	bool v5_1;
 	bool v6_0;
@@ -84584,7 +84584,7 @@ int equip_menu(equipment@ p0, character@ p1 = null)
 
 character@ select_equipee(array<character@> p0, equipment@ p1, string p2 = "Please select a character")
 {
-	uint v2;
+	int v2;
 	character@ v3;
 	menu_reset(false);
 	v2 = 0;
@@ -84614,10 +84614,10 @@ void party_menu()
 	int v15_1;
 	string v19;
 	bool v21;
-	uint v22;
+	int v22;
 	int v23_0;
 	int v23_1;
-	uint v23_2;
+	int v23_2;
 	string v28;
 	collect@ v32_0;
 	collect@ v32_1;
@@ -84761,9 +84761,9 @@ void speak_pocket_and_item()
 void list_able_equipees(array<character@> p0, equipment@ p1)
 {
 	string v1;
-	uint v5_0;
-	uint v5_1;
-	uint v11;
+	int v5_0;
+	int v5_1;
+	int v11;
 	v1 = "The " + p1.name + " can be equipped by ";
 	v5_0 = 0;
 	while (v5_0 < p0.length())
@@ -84806,15 +84806,15 @@ void overview_menu(character@ p0, bool p1 = false)
 	int v9_2;
 	int v9_3;
 	string v16;
-	uint v17_0;
-	uint v17_1;
+	int v17_0;
+	int v17_1;
 	bool v17_2;
 	string v18;
 	bool v19_0;
-	uint v19_1;
+	int v19_1;
 	int v19_2;
 	bool v23_0;
-	uint v23_1;
+	int v23_1;
 	int v23_2;
 	bool v28;
 	rest(100);
@@ -85041,8 +85041,8 @@ void swap_manamon(character@ p0, int p1 = - 1, array<character@>@ p2 = @ your_pa
 
 void swap_skills(character@ p0, int p1)
 {
-	uint v2;
-	uint v3_0;
+	int v2;
+	int v3_0;
 	int v3_1;
 	skill@ v15;
 	menu_reset(false);
@@ -85149,9 +85149,9 @@ string auto_distribute_even_tp(character@ p0)
 	int v3;
 	internal_stat@ v4;
 	array<string>@ v6;
-	uint v7;
+	int v7;
 	array<string>@ v8;
-	uint v9;
+	int v9;
 	string v11_0;
 	string v11_1;
 	string v12;
@@ -85197,7 +85197,7 @@ string auto_distribute_even_tp(character@ p0)
 
 void add_stats_to_menu(character@ p0)
 {
-	uint v1;
+	int v1;
 	int v3;
 	bool v4;
 	v1 = p0.stat.length();
@@ -85600,8 +85600,8 @@ trade_criteria@ create_criteria(int p0, int p1 = - 1, int p2 = - 1)
 bool warn_trade(character@ p0)
 {
 	array<string>@ v1;
-	uint v2;
-	uint v4;
+	int v2;
+	int v4;
 	string v5;
 	@v1 = array<string>();
 	v2 = p0.accessories.length();
@@ -86598,11 +86598,11 @@ int rpg_callback(dynamic_menu@ p0, string p1 = "")
 	bool v2_0;
 	bool v2_1;
 	bool v9_0;
-	uint v9_1;
+	int v9_1;
 	bool v9_2;
-	uint v10_0;
+	int v10_0;
 	bool v10_1;
-	uint v10_2;
+	int v10_2;
 	bool v10_3;
 	int v15_0;
 	int v15_1;
@@ -87264,9 +87264,9 @@ bool solid_tile_in_location(int p0, int p1, bool p2 = false, int p3 = - 1, int p
 
 bool interact_in_location(int p0, int p1, bool p2 = false)
 {
-	uint v1;
+	int v1;
 	bool v2;
-	uint v3;
+	int v3;
 	v1 = current_map.interacts.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -87317,8 +87317,8 @@ bool player_ready_to_move()
 
 void find_tiles()
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = sonars.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -87330,8 +87330,8 @@ void find_tiles()
 
 void reset_sonar_slots()
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = sonars.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -87343,8 +87343,8 @@ void reset_sonar_slots()
 
 void pause_tile_tones()
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = sonars.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -87356,8 +87356,8 @@ void pause_tile_tones()
 
 void resume_tile_tones()
 {
-	uint v1;
-	uint v3;
+	int v1;
+	int v3;
 	v1 = sonars.length();
 	v3 = 0;
 	while (v3 < v1)
@@ -87703,18 +87703,18 @@ bool load_map_file(string p0, map@ p1)
 	int v15;
 	int v17;
 	int v18;
-	uint v19;
-	uint v20_0;
-	uint v20_1;
-	uint v21_0;
-	uint v21_1;
-	uint v23;
+	int v19;
+	int v20_0;
+	int v20_1;
+	int v21_0;
+	int v21_1;
+	int v23;
 	int v24;
-	uint v25;
+	int v25;
 	tile@ v27_0;
 	tile@ v27_1;
-	uint v31_0;
-	uint v31_1;
+	int v31_0;
+	int v31_1;
 	if (p1 !is null)
 	{
 		@v4 = open_file(p0, false);
