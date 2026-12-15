@@ -367,3 +367,20 @@ bool m1_sound_load(sound@ s, const string&in fn) {
 	m1_debug("load_memory failed for " + fn + ": " + SOUNDSYSTEM_LAST_ERROR_TEXT);
 	return s.load(fn);
 }
+
+// Original Manamon 1 saves (data.dat written by the BGT game) use BGT's string_encrypt. BGT first
+// derives a 64-byte password from the game's save key with its own routine (computed once with
+// tools/bgtemu.py; the save key is fixed, so this is a constant), then encrypts with AES-256-CBC
+// exactly like NVGT's string_aes_encrypt except for the IV, which only affects the first 16 bytes.
+const string M1_SAVE_KEY = "tamerdata.dat\x00Lilith\x00An error has occurred while activating a menu.\x00%appdata%/vgstorm.com/manamon/\x00data.dat\x00Logarithmic Functionality Not Supported.";
+const string M1_BGT_SAVE_DERIVED_KEY = "6344fe4485039e3b7e21fc433c46bb27a63a6b87f1acdd4baa62624007f9db8f7a41eff9e7e6c9e2e1770b074bcf9d4fada94fc211732128726c825236c53e8a";
+const string M1_BGT_SAVE_BLOCK0_FIX = "014de67a12159d5cabd72e54d94736aa";
+string m1_bgt_save_decrypt(const string&in data) {
+	if (data.length() < 16 || data.length() % 16 != 0) return "";
+	string p = string_aes_decrypt(data, hex_to_string(M1_BGT_SAVE_DERIVED_KEY));
+	if (p.length() < 16) return "";
+	string fix = hex_to_string(M1_BGT_SAVE_BLOCK0_FIX);
+	string head;
+	for (uint i = 0; i < 16; i++) head += ascii_to_character(character_to_ascii(p[i]) ^ character_to_ascii(fix[i]));
+	return head + p.substr(16);
+}

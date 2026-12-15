@@ -54259,19 +54259,13 @@ void main()
 	play_game(false, "V1.1");
 }
 
+// OVERRIDDEN (src/overrides.as)
+// The original start-up, with the File menu reworked for save slots (m1_slots.as):
+// Load game lists occupied slots, New Game picks a slot, and original Manamon 1 saves can be imported.
 void play_game(bool p0 = false, string p1 = "V1.1")
 {
-	string v1_0;
-	string v1_1;
 	sound@ v4;
-	bool v6_0;
-	bool v6_1;
 	bool v8;
-	bool v11;
-	dictionary@ v12;
-	int v13;
-	int64 v15;
-	string v17;
 	int v21;
 	string v24;
 	if (p1 != VID)
@@ -54288,24 +54282,6 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 		initialize_voices();
 	}
 	init_game();
-	if (!p0)
-	{
-		v6_0 = m1_script_compiled();
-	}
-	@v12 = load_save_file(v6_1);
-	v11 = v6_1;
-	@save_data = v12;
-	save_data.get("gametime", v15);
-	v13 = int(v15);
-	deserialize_calendar(start_adventure, save_data, "start_adventure");
-	if (start_adventure.get_year() <= 0)
-	{
-		start_adventure.reset();
-	}
-	v17 = "";
-	v1_1 = string();
-	save_data.get("current_map_name", v1_0);
-	v17 = v1_0;
 	if (!p0)
 	{
 		while (v4.get_playing())
@@ -54340,7 +54316,6 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 	if (v4 !is null)
 	{
 		v4.stop();
-		v4.stop();
 	}
 	if (screen_reader)
 	{
@@ -54349,97 +54324,76 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 	while (true)
 	{
 		menu_reset(false);
-		if (save_file_exists())
+		if (m1_any_slot_used())
 		{
-			menu_add_item("Load game. Total playing time " + calculate_gametime(v13, true) + ", current location " + v17 + ". Adventure started on " + start_adventure.get_month_name() + " " + start_adventure.get_day() + " " + start_adventure.get_year(), "load", false);
+			menu_add_item("Load game", "load", false);
 		}
 		menu_add_item("New Game", "new", false);
+		menu_add_item("Import a Manamon 1 save", "import", false);
 		menu_add_item("Options", "options", false);
 		menu_add_item("Learn Game Sounds", "lgs", false);
-		if (!is_registered(false))
-		{
-			menu_add_item("Register Manamon", "reg", false);
-		}
-		if (reg.exists("bl01"))
-		{
-			menu_add_item("Redeem your piracy", "regred", false);
-		}
 		menu_add_item("Exit", "exit", false);
 		v21 = menu_run_extended("File menu", true, 1, true, false, true);
-		if (v21 != 0)
-		{
-			v24 = menu_get_item_name(v21);
-			if (v24 != "load")
-			{
-				if (v24 != "new")
-				{
-					if (v24 == "options")
-					{
-						options_menu();
-					}
-					if (v24 == "lgs")
-					{
-						learn_game_sounds();
-					}
-					if (v24 == "reg")
-					{
-						register_software();
-					}
-					if (v24 == "regred")
-					{
-						if (register_software())
-						{
-							speak("The game will now exit. When you restart, if your new key isn't also pirated, you will have access to the full version. Bye-bye, and thanks for coming around in the end.", true, true, false);
-							exit_game();
-						}
-					}
-					if (v24 == "unreg")
-					{
-						reg.remove_value("registry_username");
-						reg.remove_value("registry_key");
-						registry_username = "";
-						registry_key = "";
-						speak("Your copy of Manamon has been returned to the demo mode.", true, true, false);
-					}
-					if (v24 == "exit")
-					{
-						speak("Goodbye.", true, true, false);
-						exit_game();
-					}
-				}
-				else
-				{
-					allow_reset_game = true;
-					if (!is_registered(true))
-					{
-						speak_voice_message("demo_mode");
-						rest(700);
-					}
-					new_game();
-					break;
-				}
-			}
-			else
-			{
-				allow_reset_game = true;
-				if (v11)
-				{
-					speak("The save file is invalid and the game will now exit.", true, true, false);
-					exit_game();
-				}
-				load(save_data);
-				if (!is_registered(true))
-				{
-					speak_voice_message("demo_mode");
-					rest(700);
-					check_save_file_status();
-				}
-				break;
-			}
-		}
-		else
+		if (v21 == 0)
 		{
 			play_scene("manamon_intro", true, true);
+			continue;
+		}
+		v24 = menu_get_item_name(v21);
+		if (v24 == "load")
+		{
+			int slot = m1_choose_slot_to_load();
+			if (slot == 0)
+			{
+				continue;
+			}
+			dictionary@ d = m1_read_slot(slot);
+			if (d is null)
+			{
+				speak("That save could not be read.", true, true, false);
+				continue;
+			}
+			m1_set_active_slot(slot);
+			@save_data = d;
+			deserialize_calendar(start_adventure, save_data, "start_adventure");
+			if (start_adventure.get_year() <= 0)
+			{
+				start_adventure.reset();
+			}
+			allow_reset_game = true;
+			load(save_data);
+			break;
+		}
+		if (v24 == "new")
+		{
+			int slot = m1_choose_new_game_slot();
+			if (slot == 0)
+			{
+				continue;
+			}
+			m1_set_active_slot(slot);
+			@save_data = dictionary();
+			start_adventure.reset();
+			allow_reset_game = true;
+			new_game();
+			break;
+		}
+		if (v24 == "import")
+		{
+			m1_import_save_menu();
+		}
+		if (v24 == "options")
+		{
+			options_menu();
+		}
+		if (v24 == "lgs")
+		{
+			learn_game_sounds();
+		}
+		if (v24 == "exit")
+		{
+			speak("Goodbye.", true, true, false);
+			exit_game();
 		}
 	}
 	initial_map.enter_map(xpos, ypos);
@@ -58864,9 +58818,15 @@ void deserialize_all(dictionary@ p0)
 	restore_from_fallback(p0);
 }
 
+// OVERRIDDEN (src/overrides.as)
+// Keeps the previous save as <file>.bak before writing (save slots, see m1_slots.as).
 bool save(string p0 = save_filename)
 {
 	save_options();
+	if (file_exists(p0))
+	{
+		file_copy(p0, p0 + ".bak", true);
+	}
 	return save_save_file(serialize_all(), p0);
 }
 

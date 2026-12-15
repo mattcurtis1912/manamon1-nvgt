@@ -227,3 +227,165 @@ bool preload_add(string p0)
 	preloads.set(p0, @v2);
 	return true;
 }
+
+// override: save
+// Keeps the previous save as <file>.bak before writing (save slots, see m1_slots.as).
+bool save(string p0 = save_filename)
+{
+	save_options();
+	if (file_exists(p0))
+	{
+		file_copy(p0, p0 + ".bak", true);
+	}
+	return save_save_file(serialize_all(), p0);
+}
+
+// override: play_game
+// The original start-up, with the File menu reworked for save slots (m1_slots.as):
+// Load game lists occupied slots, New Game picks a slot, and original Manamon 1 saves can be imported.
+void play_game(bool p0 = false, string p1 = "V1.1")
+{
+	sound@ v4;
+	bool v8;
+	int v21;
+	string v24;
+	if (p1 != VID)
+	{
+		alert("Version", "Versioning info not updated. Please inform the developer.");
+		m1_exit();
+	}
+	manamon_intro.stream("sounds/scene/manamon_intro.wav");
+	manamon_intro.play_looped();
+	if (!p0)
+	{
+		@v4 = play_se("loading", false, 0.0f, 0, "sounds/game_voice/", false);
+		load_resources();
+		initialize_voices();
+	}
+	init_game();
+	if (!p0)
+	{
+		while (v4.get_playing())
+		{
+			waiting(true, true);
+		}
+		@v4 = play_se("load_done", false, 0.0f, 0, "sounds/game_voice/", false);
+	}
+	while (!interact_keys())
+	{
+		waiting(true, true);
+	}
+	audio.fade(manamon_intro, 0, -40, 500);
+	if (v4 !is null)
+	{
+		v8 = v4.get_playing();
+	}
+	else
+	{
+		v8 = false;
+	}
+	if (v8)
+	{
+		audio.fade(v4, 0, -40, 500);
+	}
+	while (!audio.all_concluded())
+	{
+		waiting(true, true);
+	}
+	manamon_intro.stop();
+	manamon_intro.close();
+	if (v4 !is null)
+	{
+		v4.stop();
+	}
+	if (screen_reader)
+	{
+		speak("Initializing Screen Reader.", false, true, true);
+	}
+	while (true)
+	{
+		menu_reset(false);
+		if (m1_any_slot_used())
+		{
+			menu_add_item("Load game", "load", false);
+		}
+		menu_add_item("New Game", "new", false);
+		menu_add_item("Import a Manamon 1 save", "import", false);
+		menu_add_item("Options", "options", false);
+		menu_add_item("Learn Game Sounds", "lgs", false);
+		menu_add_item("Exit", "exit", false);
+		v21 = menu_run_extended("File menu", true, 1, true, false, true);
+		if (v21 == 0)
+		{
+			play_scene("manamon_intro", true, true);
+			continue;
+		}
+		v24 = menu_get_item_name(v21);
+		if (v24 == "load")
+		{
+			int slot = m1_choose_slot_to_load();
+			if (slot == 0)
+			{
+				continue;
+			}
+			dictionary@ d = m1_read_slot(slot);
+			if (d is null)
+			{
+				speak("That save could not be read.", true, true, false);
+				continue;
+			}
+			m1_set_active_slot(slot);
+			@save_data = d;
+			deserialize_calendar(start_adventure, save_data, "start_adventure");
+			if (start_adventure.get_year() <= 0)
+			{
+				start_adventure.reset();
+			}
+			allow_reset_game = true;
+			load(save_data);
+			break;
+		}
+		if (v24 == "new")
+		{
+			int slot = m1_choose_new_game_slot();
+			if (slot == 0)
+			{
+				continue;
+			}
+			m1_set_active_slot(slot);
+			@save_data = dictionary();
+			start_adventure.reset();
+			allow_reset_game = true;
+			new_game();
+			break;
+		}
+		if (v24 == "import")
+		{
+			m1_import_save_menu();
+		}
+		if (v24 == "options")
+		{
+			options_menu();
+		}
+		if (v24 == "lgs")
+		{
+			learn_game_sounds();
+		}
+		if (v24 == "exit")
+		{
+			speak("Goodbye.", true, true, false);
+			exit_game();
+		}
+	}
+	initial_map.enter_map(xpos, ypos);
+	check_cheating();
+	if (!applied_landscape_patch)
+	{
+		patch_landscapes();
+		applied_landscape_patch = true;
+	}
+	while (true)
+	{
+		current_map.play();
+	}
+}

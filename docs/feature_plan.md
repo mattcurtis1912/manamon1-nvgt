@@ -11,9 +11,10 @@ custom server support, and the quality-of-life features of the Manamon 2 NVGT po
 
 ## From the Manamon 2 port (changelog in C:\Program Files\Manamon 2\changelog.txt)
 Saves
-- [ ] Three independent save slots: New Game picks a slot, Load Game lists occupied slots
-- [ ] Delete a slot from Load Game (Delete key, confirmation; No selected by default)
-- [ ] Backups / restore points
+- [x] Three independent save slots: New Game picks a slot, Load Game lists occupied slots (src/m1_slots.as)
+- [x] Delete a slot from Load Game (Delete key, confirmation; No selected by default; kept as .deleted)
+- [x] Import original Manamon 1 saves (data.dat) into a slot (BGT save crypto in bgt_m1_compat.nvgt)
+- [~] Backups: previous save kept as .bak on every save; no hourly backups or restore points yet
 
 Menus
 - [ ] Type letters to jump to a menu item; Alt+letter shortcuts

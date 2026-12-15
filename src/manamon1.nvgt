@@ -1,3 +1,4 @@
 #include "bgt_compat.nvgt"
 #include "bgt_m1_compat.nvgt"
 #include "manamon1_decompiled.as"
+#include "m1_slots.as"
