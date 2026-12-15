@@ -7,6 +7,7 @@ if not exist sounds (
   pause
   exit /b 1
 )
+copy /y "%~dp0native\m1sapi\m1sapi.dll" . >nul
 if not exist manamon1.nvgt (
   > manamon1.nvgt echo #include "../src/manamon1.nvgt"
 )

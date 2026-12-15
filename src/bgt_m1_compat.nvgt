@@ -125,81 +125,104 @@ void m1_trace_flush() {
 	m1_trace_buf.resize(0);
 }
 
-// NVGT's tts_voice can hang while being constructed on some systems (seen with certain
-// third-party SAPI voices installed), which froze the game. The SAPI voice is therefore created on
-// a background thread; until it is ready (or if it never becomes ready) speech goes to the screen
-// reader instead, so the game never freezes.
-tts_voice@ m1_create_sapi_voice() {
-	return tts_voice();
+// SAPI 5 speech through m1sapi.dll (native/m1sapi). NVGT's built-in tts_voice hangs on systems
+// with many SAPI voices installed (it loads them all up front), which froze the game. m1sapi.dll
+// talks to SAPI on its own thread, so speaking never blocks. If the DLL is unavailable, speech
+// falls back to the screen reader so the game is never silent.
+library m1_sapi_lib;
+int m1_sapi_state = 0; // 0 = not tried, 1 = working, -1 = unavailable
+bool m1_sapi_ok() {
+	if (m1_sapi_state != 0) return m1_sapi_state > 0;
+	m1_sapi_state = -1;
+	if (!m1_sapi_lib.load(cwdir() + "/m1sapi.dll")) return false;
+	if (m1_sapi_int(m1_sapi_lib.call("int m1sapi_init()")) != 1) return false;
+	m1_sapi_state = 1;
+	return true;
 }
-async<tts_voice@>@ m1_sapi_job;
-tts_voice@ m1_sapi_voice() {
-	if (m1_sapi_job is null) @m1_sapi_job = async<tts_voice@>(m1_create_sapi_voice);
-	if (!m1_sapi_job.complete) return null;
-	return m1_sapi_job.value;
+int m1_sapi_int(dictionary@ r) {
+	int v = 0;
+	if (r !is null) r.get("0", v);
+	return v;
 }
 
 class m1_tts_voice {
 	int pitch = 0;
 	int rate = 0;
 	int volume = 100;
-	int voice_index = -1;
-	bool applied = false;
-	tts_voice@ get() {
-		tts_voice@ v = m1_sapi_voice();
-		if (v !is null && !applied) {
-			applied = true;
-			v.pitch = pitch;
-			v.rate = rate;
-			v.volume = volume;
-			if (voice_index >= 0) v.set_current_voice(voice_index);
-		}
-		return v;
-	}
 	bool speak(string text) {
-		tts_voice@ v = get();
 		m1_log_speech(text);
-		if (v is null) return screen_reader_speak(text, false);
-		return v.speak(text);
+		if (!m1_sapi_ok()) return screen_reader_speak(text, false);
+		return m1_sapi_int(m1_sapi_lib.call("int m1sapi_speak(ptr, int)", text, 0)) == 1;
 	}
 	bool speak_interrupt(string text) {
-		tts_voice@ v = get();
 		m1_log_speech("(interrupt) " + text);
-		if (v is null) return screen_reader_speak(text, true);
-		return v.speak_interrupt(text);
+		if (!m1_sapi_ok()) return screen_reader_speak(text, true);
+		return m1_sapi_int(m1_sapi_lib.call("int m1sapi_speak(ptr, int)", text, 1)) == 1;
 	}
 	bool speak_wait(string text) {
-		tts_voice@ v = get();
-		m1_log_speech(text);
-		if (v is null) return screen_reader_speak(text, true);
-		return v.speak_wait(text);
+		if (!speak_interrupt(text)) return false;
+		if (!m1_sapi_ok()) return true;
+		wait(50);
+		while (get_speaking()) wait(5);
+		return true;
 	}
 	bool get_speaking() {
-		tts_voice@ v = get();
-		return v !is null && v.speaking;
+		if (!m1_sapi_ok()) return false;
+		return m1_sapi_int(m1_sapi_lib.call("int m1sapi_is_speaking()")) == 1;
 	}
 	bool stop() {
-		tts_voice@ v = get();
-		if (v is null) return screen_reader_silence();
-		return v.stop();
+		if (!m1_sapi_ok()) return screen_reader_silence();
+		return m1_sapi_int(m1_sapi_lib.call("int m1sapi_stop()")) == 1;
 	}
 	int get_pitch() { return pitch; }
-	void set_pitch(int p) { pitch = p; tts_voice@ v = get(); if (v !is null) v.pitch = p; }
+	void set_pitch(int p) {
+		pitch = p < -10 ? -10 : (p > 10 ? 10 : p);
+		if (m1_sapi_ok()) m1_sapi_lib.call("int m1sapi_set_pitch(int)", pitch);
+	}
 	int get_rate() { return rate; }
-	void set_rate(int r) { rate = r; tts_voice@ v = get(); if (v !is null) v.rate = r; }
+	void set_rate(int r) {
+		rate = r < -10 ? -10 : (r > 10 ? 10 : r);
+		if (m1_sapi_ok()) m1_sapi_lib.call("int m1sapi_set_rate(int)", rate);
+	}
 	int get_volume() { return volume; }
-	void set_volume(int vol) { volume = vol; tts_voice@ v = get(); if (v !is null) v.volume = vol; }
+	void set_volume(int vol) {
+		volume = vol;
+		// BGT-style volumes may be 0 (loudest) to -100; SAPI uses 0 to 100.
+		int v = vol <= 0 ? vol + 100 : vol;
+		if (m1_sapi_ok()) m1_sapi_lib.call("int m1sapi_set_volume(int)", v);
+	}
 	bool set_current_voice(int index) {
-		voice_index = index;
-		tts_voice@ v = get();
-		if (v is null) return false;
-		return v.set_current_voice(index);
+		if (!m1_sapi_ok()) return false;
+		return m1_sapi_int(m1_sapi_lib.call("int m1sapi_set_voice(int)", index)) == 1;
 	}
 	array<string>@ get_voice_names() {
-		tts_voice@ v = get();
-		if (v is null) return array<string>();
-		return v.get_voice_names();
+		array<string> names;
+		if (!m1_sapi_ok()) return names;
+		string tmp = DIRECTORY_TEMP + "m1_sapi_voices.txt";
+		m1_sapi_lib.call("int m1sapi_write_voice_names(ptr)", tmp);
+		file f;
+		if (f.open(tmp, "rb")) {
+			string data = f.read();
+			f.close();
+			array<string>@ lines = data.split("\r\n");
+			for (uint i = 0; i < lines.length(); i++)
+				if (lines[i] != "") names.insert_last(lines[i]);
+		}
+		return names;
 	}
+}
+
+// Menus: the first item announced right after a menu's title is queued after the title instead of
+// interrupting it (otherwise "File menu" / "Select an option" were cut off).
+bool m1_menu_intro_flag = false;
+bool m1_menu_intro(bool spoke) {
+	m1_menu_intro_flag = true;
+	return spoke;
+}
+bool m1_menu_intro_pending() {
+	bool r = m1_menu_intro_flag;
+	m1_menu_intro_flag = false;
+	return r;
 }
 
 // Speech log: every line the game speaks is appended to speech.log (helps debugging without

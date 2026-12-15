@@ -13,5 +13,35 @@
   "why": "Screen reader mode is supported now; drop the old warning",
   "old": "\"switch to SAPI five, recommended\"",
   "new": "\"Switch to SAPI five\""
+ },
+ {
+  "why": "Menu title is not cut off by the first item (intro)",
+  "old": "!v8.speak_interrupt(p0)",
+  "new": "!m1_menu_intro(v8.speak_interrupt(p0))"
+ },
+ {
+  "why": "Menu title is not cut off by the first item (intro, screen reader)",
+  "old": "m1_screen_reader_speak_interrupt(this.speech_output, p0)",
+  "new": "m1_menu_intro(m1_screen_reader_speak_interrupt(this.speech_output, p0))"
+ },
+ {
+  "why": "Menu title is not cut off by the first item",
+  "old": "!v8.speak_interrupt(v25)",
+  "new": "!(m1_menu_intro_pending() ? v8.speak(v25) : v8.speak_interrupt(v25))"
+ },
+ {
+  "why": "Menu title is not cut off by the first item (screen reader)",
+  "old": "m1_screen_reader_speak_interrupt(this.speech_output, v25)",
+  "new": "(m1_menu_intro_pending() ? m1_screen_reader_speak(this.speech_output, v25) : m1_screen_reader_speak_interrupt(this.speech_output, v25))"
+ },
+ {
+  "why": "Screen reader mode is fully supported; no warning before switching",
+  "old": "storyline_scroll(\"Warning![/]Screen readers are not designed for gaming, and as such, you may have a less than optimal experience playing Manamon using them.[/]Some behavior may even seem buggy, when in fact it is a direct limitation of the screen readers such as inopportune interruption of speech and the necessity to press enter more than what may be desired.[/]Please consider carefully before switching.[/]Note that all screen readers barring NVDA and System Access have known issues regarding use with games, so you should only use this feature with those screen readers.\", true, true, false, null);",
+  "new": "// (screen reader warning removed - screen reader mode is supported)"
+ },
+ {
+  "why": "Screen reader mode is fully supported; no confirmation before switching",
+  "old": "multiple_choice(\"Are you sure you want to continue to screen reader mode?\", \"Yes[nc]No\", \"question\", false, true, true) == 2",
+  "new": "false"
  }
 ]

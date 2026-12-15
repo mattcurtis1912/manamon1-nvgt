@@ -16224,12 +16224,7 @@ class skill
 				{
 					v1.remove_at(v8);
 				}
-				if (!this.target_user_party)
-				{
-					return;
-				}
-				p0.auto_set_targets(v5, v1, this.hit_above, this.hit_below, false);
-				return;
+				break;
 			}
 			v8++;
 		}
@@ -28775,7 +28770,6 @@ class telephone
 		play_se(p0, p1, 0.0f, 0, "sounds/interacts/phone/", false);
 	}
 
-	// DECOMP: goto B35
 	string call()
 	{
 		string v1;
@@ -28833,7 +28827,12 @@ class telephone
 			}
 			else
 			{
-				/* goto B35 */
+				this.kill_dial_tone();
+				while (!audio.all_concluded())
+				{
+					waiting(true, true);
+				}
+				return "";
 			}
 		}
 		return v1;
@@ -34174,12 +34173,12 @@ class dynamic_menu
 								}
 								if (!v1_4)
 								{
-									if (!v8.speak_interrupt(p0))
+									if (!m1_menu_intro(v8.speak_interrupt(p0)))
 									{
 										return -1;
 									}
 								}
-								else if (!m1_screen_reader_speak_interrupt(this.speech_output, p0))
+								else if (!m1_menu_intro(m1_screen_reader_speak_interrupt(this.speech_output, p0)))
 								{
 									return -1;
 								}
@@ -34230,13 +34229,13 @@ class dynamic_menu
 									}
 									if (!v2_0)
 									{
-										if (!v8.speak_interrupt(v25))
+										if (!(m1_menu_intro_pending() ? v8.speak(v25) : v8.speak_interrupt(v25)))
 										{
 											this.running = false;
 											return -1;
 										}
 									}
-									else if (!m1_screen_reader_speak_interrupt(this.speech_output, v25))
+									else if (!(m1_menu_intro_pending() ? m1_screen_reader_speak(this.speech_output, v25) : m1_screen_reader_speak_interrupt(this.speech_output, v25)))
 									{
 										this.running = false;
 										return -1;
@@ -51121,7 +51120,6 @@ class find_tile
 		return 0;
 	}
 
-	// DECOMP: goto B170
 	void find()
 	{
 		bool v1_0;
@@ -51212,7 +51210,15 @@ class find_tile
 						}
 						if (this.stop_searching(int(v12)))
 						{
-							/* goto B170 */
+							if (!this.ignore_count)
+							{
+								v9[this.direction] = int(v12);
+							}
+							else
+							{
+								v9[this.direction] = -9999;
+							}
+							break;
 						}
 					}
 					this.direction++;
@@ -52695,12 +52701,16 @@ class monseye : minigame
 		return v7;
 	}
 
-	// DECOMP: goto B372
 	int start_round()
 	{
 		bool v1;
 		bool v4;
 		double v9;
+		double v14;
+		double v16;
+		double v18;
+		int v21_0;
+		int v21_1;
 		if (random(1, 2) != 1)
 		{
 			this.x = double(random(15, 50));
@@ -52858,7 +52868,49 @@ class monseye : minigame
 			{
 				if (this.loaded)
 				{
-					/* goto B372 */
+					this.play_sound("shoot", false);
+					this.loaded = false;
+					v14 = this.x;
+					v16 = this.y;
+					v18 = this.z - 100.0;
+					if (v14 > 0.0)
+					{
+						v14 = 0.0 - v14;
+					}
+					v21_0 = int(v14 + v16 + v18);
+					v21_1 = v21_0 + 10;
+					if (v21_1 < 0)
+					{
+						v21_1 = 0;
+					}
+					if (v21_1 > 10)
+					{
+						v21_1 = 10;
+					}
+					if (v21_1 != 0)
+					{
+						if (v21_1 != 10)
+						{
+							this.play_sound("hit", false);
+						}
+						else
+						{
+							this.play_sound("monseye", false);
+						}
+					}
+					else
+					{
+						this.play_sound("miss", false);
+					}
+					while (this.target.get_pitch() > this.target.get_pitch_lower_limit())
+					{
+						this.target.set_pitch(this.target.get_pitch() - 0.5);
+						this.target.set_volume(this.target.get_volume() - 0.05000000000000001);
+						waiting(true, true);
+					}
+					this.target.stop();
+					speak(string(v21_1), true, true, true);
+					return v21_1;
 				}
 				this.play_sound("empty", false);
 			}
@@ -54187,8 +54239,6 @@ void main()
 	play_game(false, "V1.1");
 }
 
-// DECOMP: goto B814
-// DECOMP: goto B742
 void play_game(bool p0 = false, string p1 = "V1.1")
 {
 	string v1_0;
@@ -54339,12 +54389,32 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 				}
 				else
 				{
-					/* goto B814 */
+					allow_reset_game = true;
+					if (!is_registered(true))
+					{
+						speak_voice_message("demo_mode");
+						rest(700);
+					}
+					new_game();
+					break;
 				}
 			}
 			else
 			{
-				/* goto B742 */
+				allow_reset_game = true;
+				if (v11)
+				{
+					speak("The save file is invalid and the game will now exit.", true, true, false);
+					exit_game();
+				}
+				load(save_data);
+				if (!is_registered(true))
+				{
+					speak_voice_message("demo_mode");
+					rest(700);
+					check_save_file_status();
+				}
+				break;
 			}
 		}
 		else
@@ -57240,8 +57310,8 @@ void options_menu()
 		{
 			if (!screen_reader)
 			{
-				storyline_scroll("Warning![/]Screen readers are not designed for gaming, and as such, you may have a less than optimal experience playing Manamon using them.[/]Some behavior may even seem buggy, when in fact it is a direct limitation of the screen readers such as inopportune interruption of speech and the necessity to press enter more than what may be desired.[/]Please consider carefully before switching.[/]Note that all screen readers barring NVDA and System Access have known issues regarding use with games, so you should only use this feature with those screen readers.", true, true, false, null);
-				if (multiple_choice("Are you sure you want to continue to screen reader mode?", "Yes[nc]No", "question", false, true, true) == 2)
+				// (screen reader warning removed - screen reader mode is supported)
+				if (false)
 				{
 					speak("Cancelled", true, true, false);
 					continue;
@@ -57314,7 +57384,6 @@ void options_menu()
 	}
 }
 
-// DECOMP: goto B684
 void tts_configuration_menu()
 {
 	int v1;
@@ -57525,7 +57594,12 @@ void tts_configuration_menu()
 				voice.set_current_voice(v10);
 				if (voice.speak_interrupt("Success!"))
 				{
-					/* goto B684 */
+					current_voice_name = get_voice_name(v10);
+					while (voice.speaking())
+					{
+						waiting(false, true);
+					}
+					break;
 				}
 				alert("Sorry", "The TTS voice " + v4[v10] + " cannot be selected.");
 				voice.set_current_voice(get_voice_id(current_voice_name));
@@ -83814,8 +83888,7 @@ collect@ inventory_menu(bool p0 = true, bool p1 = true, bool p2 = false)
 				}
 				all_menus_cancel = true;
 				@v3 = null;
-				pause_new_interacts = false;
-				return v3;
+				break;
 			}
 			if (p0)
 			{
@@ -84364,7 +84437,7 @@ bool item_actions_menu(item@ p0, character@ p1 = null, bool p2 = false)
 			{
 				hold_items_menu(v15_1, p0);
 			}
-			return false;
+			break;
 		}
 	}
 	return false;
@@ -84714,7 +84787,6 @@ void list_able_equipees(array<character@> p0, equipment@ p1)
 	speak("Nobody is able to equip this.", true, true, true);
 }
 
-// DECOMP: goto B925
 void overview_menu(character@ p0, bool p1 = false)
 {
 	bool v5;
@@ -84835,7 +84907,15 @@ void overview_menu(character@ p0, bool p1 = false)
 									v16 = menu_get_item_name(v9_0);
 									if (v16 == "train")
 									{
-										/* goto B925 */
+										if (p0.training_points >= 1.0)
+										{
+											train_stat(p0, v19_2);
+										}
+										else
+										{
+											speak("You don't have any training points.", true, true, true);
+										}
+										break;
 									}
 								}
 								else
@@ -85434,9 +85514,12 @@ int setup_trade(trade_criteria p0, character@ p1, string p2, bool p3 = true)
 					p1.set_level(v5.level, true, true);
 				}
 				perform_trade(v5, p1, your_party);
-				return 0;
 			}
-			return 1;
+			else
+			{
+				return 1;
+			}
+			break;
 		}
 		if (multiple_choice(v5.display_name + " does not meet all of the requirements, do you want to pick another?", "No[nc]Yes", "question", false, true, true) != 2)
 		{

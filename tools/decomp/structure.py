@@ -206,6 +206,44 @@ class Structurer:
             return None
         return min(common, key=lambda n: self.rpo.get(n, 1 << 30))
 
+    def exit_region(self, b, ctx):
+        """Code outside the loop that runs and then leaves the loop (break) - e.g. a menu choice
+        that does some work before the code after the loop. Emitted inline followed by break."""
+        follow = ctx.get('follow')
+        if follow is None or ctx.get('sw') is not None:
+            return None
+        nodes = set()
+        st = [b]
+        while st:
+            n = st.pop()
+            if n in nodes or n == follow:
+                continue
+            if n in ctx['nodes'] or n not in self.reach:
+                return None          # re-enters the loop: not a simple exit
+            if n == ctx.get('header'):
+                return None
+            nodes.add(n)
+            if len(nodes) > 400:
+                return None
+            st.extend(self.succs(n))
+        if not nodes:
+            return None
+        # must not jump to enclosing loops' headers/follows (cannot express from here)
+        parent = ctx.get('parent')
+        while parent is not None:
+            if parent.get('header') in nodes:
+                return None
+            parent = parent.get('parent')
+
+        def sf(n):
+            return [m if m in nodes else EXIT for m in self.succs(n)]
+        ip = ipdoms(nodes, sf)
+        sctx = {'header': None, 'follow': None, 'nodes': nodes, 'ipdom': ip, 'sw': None, 'parent': ctx}
+        body = self.region(b, follow, sctx)
+        if body and is_jump(body[-1]):
+            return body
+        return body + [SBreak()]
+
     def exit_chain(self, b, ctx):
         """Straight-line blocks outside the region that lead to the loop follow/header."""
         stmts = []
@@ -323,6 +361,10 @@ class Structurer:
                 chain = self.exit_chain(b, ctx)
                 if chain is not None:
                     out.extend(chain)
+                    break
+                sub = self.exit_region(b, ctx)
+                if sub is not None:
+                    out.extend(sub)
                     break
                 if self.is_terminal(b):
                     tctx = {'header': None, 'follow': None, 'nodes': self.terminal_nodes(b),
