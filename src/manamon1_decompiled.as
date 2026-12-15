@@ -46086,7 +46086,6 @@ class interact
 
 	void make_noise(string p0 = "sounds/interacts/")
 	{
-		m1_debug("make_noise " + this.sound_file + " hidden=" + this.hidden + " game_loaded=" + game_loaded + " paused=" + pause_new_interacts + " vol=" + this.volume + " at " + this.x + "," + this.y + " listener " + xpos + "," + ypos);
 		int v5;
 		if (this.sound_file != "")
 		{
@@ -46107,7 +46106,6 @@ class interact
 					}
 					pool.stream_new_items = this.stream_sound;
 					this.slot = pool.play_extended_2d(p0 + this.sound_file + ".wav", xpos, ypos, this.x, this.y, 0, get_delta(this.rx, this.x), get_delta(this.by, this.y), 0, true, double(random(0, 200)), 0.0f, float(v5), float(int(this.base_pitch)), true);
-					m1_debug("  -> slot " + this.slot + " max_distance " + pool.max_distance + " pitch " + this.base_pitch);
 					if (pause_new_interacts)
 					{
 						pool.pause_sound(this.slot);
@@ -54316,11 +54314,8 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 		}
 		@v4 = play_se("load_done", false, 0.0f, 0, "sounds/game_voice/", false);
 	}
-	timer m1_ld_t;
-	int m1_ld_n = 0;
 	while (!interact_keys())
 	{
-		if (m1_ld_n < 40 && v4 !is null) { m1_ld_n++; m1_debug("load_done t=" + m1_ld_t.elapsed + " pos=" + v4.position + " playing=" + v4.playing + " vol=" + v4.volume + " master=" + get_sound_master_volume() + " intro_playing=" + manamon_intro.playing + " intro_vol=" + manamon_intro.volume + " intro_pos=" + manamon_intro.position); }
 		waiting(true, true);
 	}
 	audio.fade(manamon_intro, 0, -40, 500);

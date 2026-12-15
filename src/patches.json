@@ -45,24 +45,9 @@
   "new": "false"
  },
  {
-  "why": "DEBUG (temporary): log interact sound start conditions",
-  "old": "void make_noise(string p0 = \"sounds/interacts/\")\n\t{",
-  "new": "void make_noise(string p0 = \"sounds/interacts/\")\n\t{\n\t\tm1_debug(\"make_noise \" + this.sound_file + \" hidden=\" + this.hidden + \" game_loaded=\" + game_loaded + \" paused=\" + pause_new_interacts + \" vol=\" + this.volume + \" at \" + this.x + \",\" + this.y + \" listener \" + xpos + \",\" + ypos);"
- },
- {
-  "why": "DEBUG (temporary): log the pool slot of interact sounds",
-  "old": "this.slot = pool.play_extended_2d(p0 + this.sound_file + \".wav\", xpos, ypos, this.x, this.y, 0, get_delta(this.rx, this.x), get_delta(this.by, this.y), 0, true, double(random(0, 200)), 0.0f, float(v5), float(int(this.base_pitch)), true);",
-  "new": "this.slot = pool.play_extended_2d(p0 + this.sound_file + \".wav\", xpos, ypos, this.x, this.y, 0, get_delta(this.rx, this.x), get_delta(this.by, this.y), 0, true, double(random(0, 200)), 0.0f, float(v5), float(int(this.base_pitch)), true);\n\t\t\t\t\tm1_debug(\"  -> slot \" + this.slot + \" max_distance \" + pool.max_distance + \" pitch \" + this.base_pitch);"
- },
- {
   "why": "One-shot sounds that fail to start are reloaded once (diagnostics in m1_debug.log)",
   "old": "\t\tv1.set_volume(double(p3));\n\t\tv1.play();\n\t\tthis.sounds.insert_last(v1);",
   "new": "\t\tv1.set_volume(double(p3));\n\t\tv1.play();\n\t\tif (!v1.playing && p0 != \"\")\n\t\t{\n\t\t\tstring m1_err = SOUNDSYSTEM_LAST_ERROR_TEXT;\n\t\t\tstring m1_before = \"active=\" + v1.active + \" pitch=\" + v1.pitch;\n\t\t\tv1.close();\n\t\t\t@v1 = sound();\n\t\t\tif (p4) v1.stream(this.path + p0 + \".wav\"); else m1_sound_load(v1, this.path + p0 + \".wav\");\n\t\t\tv1.set_pan(double(p2));\n\t\t\tv1.set_volume(double(p3));\n\t\t\tv1.play();\n\t\t\tm1_debug(\"se RETRY \" + this.path + p0 + \" first: \" + m1_before + \" error: \" + m1_err + \" retry: active=\" + v1.active + \" playing=\" + v1.playing + \" pitch=\" + v1.pitch);\n\t\t}\n\t\tthis.sounds.insert_last(v1);"
- },
- {
-  "why": "DEBUG (temporary): log load_done playback start",
-  "old": "\t\t@v4 = play_se(\"load_done\", false, 0.0f, 0, \"sounds/game_voice/\", false);\n\t}\n\twhile (!interact_keys())\n\t{\n\t\twaiting(true, true);\n\t}",
-  "new": "\t\t@v4 = play_se(\"load_done\", false, 0.0f, 0, \"sounds/game_voice/\", false);\n\t}\n\ttimer m1_ld_t;\n\tint m1_ld_n = 0;\n\twhile (!interact_keys())\n\t{\n\t\tif (m1_ld_n < 40 && v4 !is null) { m1_ld_n++; m1_debug(\"load_done t=\" + m1_ld_t.elapsed + \" pos=\" + v4.position + \" playing=\" + v4.playing + \" vol=\" + v4.volume + \" master=\" + get_sound_master_volume() + \" intro_playing=\" + manamon_intro.playing + \" intro_vol=\" + manamon_intro.volume + \" intro_pos=\" + manamon_intro.position); }\n\t\twaiting(true, true);\n\t}"
  },
  {
   "why": "Fleeing with no opponent left crashed (null strongest character); flee succeeds and the state is logged",
