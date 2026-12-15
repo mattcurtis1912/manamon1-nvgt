@@ -2256,7 +2256,7 @@ class unknown_gift
 		@v6 = dictionary();
 		this.serialize(v6, "gft.");
 		v9 = ::serialize(v6);
-		v9 = string_encrypt(v9, "Lewis\x00Object Info\x00sjrtttttttttttttttb\x00\x00\x00\r\n\n\r\n\x00\r\n\x00\x00");
+		v9 = m1_string_encrypt(v9, "Lewis\x00Object Info\x00sjrtttttttttttttttb\x00\x00\x00\r\n\n\r\n\x00\r\n\x00\x00");
 		@v10 = file();
 		if (p0 == "")
 		{
@@ -2282,7 +2282,7 @@ class unknown_gift
 	{
 		dictionary@ v1;
 		@v1 = dictionary();
-		p0 = string_decrypt(p0, "Lewis\x00Object Info\x00sjrtttttttttttttttb\x00\x00\x00\r\n\n\r\n\x00\r\n\x00\x00");
+		p0 = m1_string_decrypt(p0, "Lewis\x00Object Info\x00sjrtttttttttttttttb\x00\x00\x00\r\n\n\r\n\x00\r\n\x00\x00");
 		if (p0 != "")
 		{
 			v1 = ::deserialize(p0);
@@ -54154,7 +54154,7 @@ void main()
 	}
 	prepare_audio();
 	setup_registry();
-	if (get_SCRIPT_COMPILED())
+	if (m1_script_compiled())
 	{
 		pack.open("data.dat");
 	}
@@ -54215,7 +54215,7 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 	init_game();
 	if (!p0)
 	{
-		v6_0 = get_SCRIPT_COMPILED();
+		v6_0 = m1_script_compiled();
 	}
 	@v12 = load_save_file(v6_1);
 	v11 = v6_1;
@@ -54802,7 +54802,7 @@ void debug_hotkeys()
 {
 	bool v2;
 	bool v3;
-	if (!get_SCRIPT_COMPILED())
+	if (!m1_script_compiled())
 	{
 		v2 = key_pressed(KEY_F2);
 	}
@@ -54814,7 +54814,7 @@ void debug_hotkeys()
 	{
 		voice.speak_interrupt("x " + xpos + ", y " + ypos);
 	}
-	if (!get_SCRIPT_COMPILED())
+	if (!m1_script_compiled())
 	{
 		v3 = key_pressed(KEY_F13);
 	}
@@ -55931,7 +55931,7 @@ bool is_blocked_key(string p0, string p1)
 
 string bl(string p0)
 {
-	p0 = string_encrypt(p0, "al\x00ba");
+	p0 = m1_string_encrypt(p0, "al\x00ba");
 	p0 = string_base64_encode(p0);
 	p0 = string_hash(p0, 2, false);
 	return p0;
@@ -58930,7 +58930,7 @@ dictionary@ load_save_file(bool&out p0 = void)
 	@v2 = file();
 	v2.open(save_filename, "rb");
 	v5 = v2.read(0.0);
-	v5 = string_decrypt(v5, "tamerdata.dat\x00Lilith\x00An error has occurred while activating a menu.\x00%appdata%/vgstorm.com/manamon/\x00data.dat\x00Logarithmic Functionality Not Supported.");
+	v5 = m1_string_decrypt(v5, "tamerdata.dat\x00Lilith\x00An error has occurred while activating a menu.\x00%appdata%/vgstorm.com/manamon/\x00data.dat\x00Logarithmic Functionality Not Supported.");
 	reg.read_string("regfh");
 	v2.close();
 	return deserialize(v5);
@@ -59022,7 +59022,7 @@ bool save_save_file(dictionary@ p0, string p1)
 	if (v4.open(p1, "wb"))
 	{
 		reg.write_string("regfh", string_hash(v1, 1, true));
-		v1 = string_encrypt(v1, "tamerdata.dat\x00Lilith\x00An error has occurred while activating a menu.\x00%appdata%/vgstorm.com/manamon/\x00data.dat\x00Logarithmic Functionality Not Supported.");
+		v1 = m1_string_encrypt(v1, "tamerdata.dat\x00Lilith\x00An error has occurred while activating a menu.\x00%appdata%/vgstorm.com/manamon/\x00data.dat\x00Logarithmic Functionality Not Supported.");
 		if (v1 != "")
 		{
 			if (v4.write(v1) > 1.0)
@@ -59048,7 +59048,7 @@ bool save_recording(string p0)
 	@v1 = dictionary();
 	recorder.serialize(v1, "");
 	v6 = serialize(v1);
-	v6 = string_encrypt(v6, "rwjerig\x00Manamon\x00V0.0.1\x00uniform_int_distribution");
+	v6 = m1_string_encrypt(v6, "rwjerig\x00Manamon\x00V0.0.1\x00uniform_int_distribution");
 	@v8 = file();
 	if (v8.open(p0, "wb"))
 	{
@@ -59068,7 +59068,7 @@ void load_recording(string p0)
 	@v1 = file();
 	v1.open(p0, "rb");
 	v4 = v1.read(0.0);
-	v4 = string_decrypt(v4, "rwjerig\x00Manamon\x00V0.0.1\x00uniform_int_distribution");
+	v4 = m1_string_decrypt(v4, "rwjerig\x00Manamon\x00V0.0.1\x00uniform_int_distribution");
 	@v9 = deserialize(v4);
 	@v8 = dictionary();
 	v8 = v9;
@@ -68763,7 +68763,7 @@ file@ open_file(string p0, bool p1 = false)
 	file@ v6;
 	if (p1)
 	{
-		if (!get_SCRIPT_COMPILED())
+		if (!m1_script_compiled())
 		{
 			v1_0 = !file_exists(p0);
 		}
@@ -68773,7 +68773,7 @@ file@ open_file(string p0, bool p1 = false)
 		}
 		if (!v1_0)
 		{
-			if (get_SCRIPT_COMPILED())
+			if (m1_script_compiled())
 			{
 				v1_1 = !pack.file_exists(p0);
 			}
@@ -68791,7 +68791,7 @@ file@ open_file(string p0, bool p1 = false)
 			return v3;
 		}
 	}
-	if (get_SCRIPT_COMPILED())
+	if (m1_script_compiled())
 	{
 		@v5 = pack.get_file(p0);
 	}
@@ -74176,11 +74176,11 @@ void headstone_amulet_guy(interact@ p0)
 
 void prepare_audio()
 {
-	if (!get_SCRIPT_COMPILED())
+	if (!m1_script_compiled())
 	{
 		return;
 	}
-	set_sound_decryption_key(get("\x00\x00able to\x00\x00learn\x00\x00unrecognized alphanumeric string\x00storyline\x000x80000000\x00tower\x000x00000000\x00irgjeoijeiorjgiojriorjegiore\x00\x00"), false);
+	m1_set_sound_decryption_key(get("\x00\x00able to\x00\x00learn\x00\x00unrecognized alphanumeric string\x00storyline\x000x80000000\x00tower\x000x00000000\x00irgjeoijeiorjgiojriorjegiore\x00\x00"), false);
 	set_sound_storage("data.dat");
 }
 
@@ -82904,7 +82904,7 @@ void check_input()
 	manage_quick_item_keys();
 	if (debug_panel)
 	{
-		v1_2 = get_SCRIPT_COMPILED();
+		v1_2 = m1_script_compiled();
 		v1_3 = !v1_2;
 		v2_1 = false;
 		v2_2 = !v2_1;
@@ -87803,7 +87803,7 @@ bool load_map_file(string p0, map@ p1)
 		{
 			@v7 = dictionary();
 			v8 = v4.read(0.0);
-			v8 = string_decrypt(v8, "ze\x00levelinfo\x00dic\x000x08012373\x00ab00ffffffff");
+			v8 = m1_string_decrypt(v8, "ze\x00levelinfo\x00dic\x000x08012373\x00ab00ffffffff");
 			v7 = deserialize(v8);
 			v7.get("level_height", v10_3);
 			p1.level_height = int(v10_3);

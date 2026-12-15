@@ -34,6 +34,10 @@
   "KEY_NUMPAD9": "KEY_NUMPAD_9"
  },
  "functions": {
-  "garbage_collect": "bgt_garbage_collect"
+  "garbage_collect": "bgt_garbage_collect",
+  "get_SCRIPT_COMPILED": "m1_script_compiled",
+  "set_sound_decryption_key": "m1_set_sound_decryption_key",
+  "string_decrypt": "m1_string_decrypt",
+  "string_encrypt": "m1_string_encrypt"
  }
 }

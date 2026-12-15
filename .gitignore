@@ -4,3 +4,4 @@ work/
 ref/
 __pycache__/
 *.pyc
+game/
