@@ -335,3 +335,35 @@ bool m1_debug_tools_enabled() {
 	if (m1_debug_tools_state < 0) m1_debug_tools_state = file_exists("debug_tools.on") ? 1 : 0;
 	return m1_debug_tools_state == 1;
 }
+
+// Sound loading. NVGT shares decoded sound data between all sounds loaded from the same
+// file; in long sessions a file's shared data can end up broken, after which every new copy
+// of that sound is silent. Sound effects are therefore loaded from memory: the file's bytes
+// are read once and cached, and every sound decodes its own private copy (as BGT did).
+// Files over 1 MB use NVGT's normal loader.
+dictionary m1_sound_bytes;
+dictionary m1_sound_large;
+const uint M1_SOUND_MEMORY_LIMIT = 1048576;
+bool m1_sound_bytes_get(const string&in fn, string&out data) {
+	if (m1_sound_bytes.get(fn, data)) return true;
+	if (m1_sound_large.exists(fn)) return false;
+	file f;
+	if (!f.open(fn, "rb")) return false;
+	if (f.size > M1_SOUND_MEMORY_LIMIT) {
+		f.close();
+		m1_sound_large.set(fn, true);
+		return false;
+	}
+	data = f.read();
+	f.close();
+	m1_sound_bytes.set(fn, data);
+	return true;
+}
+bool m1_sound_load(sound@ s, const string&in fn) {
+	if (s is null) return false;
+	string data;
+	if (!m1_sound_bytes_get(fn, data)) return s.load(fn);
+	if (s.load_memory(data)) return true;
+	m1_debug("load_memory failed for " + fn + ": " + SOUNDSYSTEM_LAST_ERROR_TEXT);
+	return s.load(fn);
+}

@@ -4933,7 +4933,7 @@ class sound_pool_item
 					{
 						v7 = get_sound_storage();
 						set_sound_storage(this.packname);
-						this.handle.load(this.filename);
+						m1_sound_load(this.handle, this.filename);
 						set_sound_storage(v7);
 						if (this.handle.get_active())
 						{
@@ -5124,7 +5124,7 @@ class sound_pool_item
 	{
 		if (!this.stream_sound)
 		{
-			this.handle.load(this.filename);
+			m1_sound_load(this.handle, this.filename);
 			return;
 		}
 		this.handle.stream(this.filename);
@@ -5933,18 +5933,18 @@ class sound_effect
 		}
 		else
 		{
-			v1.load(this.path + p0 + ".wav");
+			m1_sound_load(v1, this.path + p0 + ".wav");
 		}
 		v1.set_pan(double(p2));
 		v1.set_volume(double(p3));
 		v1.play();
 		if (!v1.playing && p0 != "")
 		{
-			string m1_err = get_last_error_text();
+			string m1_err = SOUNDSYSTEM_LAST_ERROR_TEXT;
 			string m1_before = "active=" + v1.active + " pitch=" + v1.pitch;
 			v1.close();
 			@v1 = sound();
-			if (p4) v1.stream(this.path + p0 + ".wav"); else v1.load(this.path + p0 + ".wav");
+			if (p4) v1.stream(this.path + p0 + ".wav"); else m1_sound_load(v1, this.path + p0 + ".wav");
 			v1.set_pan(double(p2));
 			v1.set_volume(double(p3));
 			v1.play();
@@ -17487,7 +17487,7 @@ class character : class_type
 		@v2 = sound();
 		if (!p0)
 		{
-			v2.load("sounds/sfx/exp_bar.wav");
+			m1_sound_load(v2, "sounds/sfx/exp_bar.wav");
 		}
 		while (true)
 		{
@@ -52748,7 +52748,7 @@ class monseye : minigame
 			this.target.stop();
 			this.target.close();
 		}
-		this.target.load("sounds/minigame/monseye/target.wav");
+		m1_sound_load(this.target, "sounds/minigame/monseye/target.wav");
 		this.target.set_pan(this.x);
 		this.target.set_volume(this.y);
 		this.target.set_pitch(this.z);
@@ -56463,23 +56463,25 @@ bool can_access_unknown_gifts()
 	return false;
 }
 
+// OVERRIDDEN (src/overrides.as)
+// Sounds are loaded from memory (m1_sound_load), so preloading only warms the byte cache.
+// An empty sound object is still stored so remove_preload/reset_preloads work unchanged.
 bool preload_add(string p0)
 {
 	m1_pump();
-	sound@ v2;
-	if (!preloads.exists(p0))
+	if (preloads.exists(p0))
 	{
-		@v2 = sound();
-		v2.load(p0);
-		if (v2.get_active())
-		{
-			preloads.set(p0, @v2);
-			return true;
-		}
-		alert("error!", "Unable to load " + p0 + ". last error is " + get_last_error_text());
 		return false;
 	}
-	return false;
+	string data;
+	if (!m1_sound_bytes_get(p0, data) && !file_exists(p0))
+	{
+		alert("error!", "Unable to load " + p0 + ".");
+		return false;
+	}
+	sound@ v2 = sound();
+	preloads.set(p0, @v2);
+	return true;
 }
 
 void reset_preloads()

@@ -1,0 +1,32 @@
+// Builds sounds.dat (an NVGT pack) from the converted sounds/ folder in the current directory.
+// Run from the game folder:  nvgt ..\tools\make_sound_pack.nvgt
+// Sounds keep their original names (e.g. "sounds/sfx/bagmove.wav").
+void w(string s) { file f; f.open("make_sound_pack.log", "ab"); f.write(s + "\r\n"); f.close(); }
+
+int added = 0;
+int failed = 0;
+
+void add_dir(pack_file@ p, const string&in dir) {
+	array<string>@ files = find_files(dir + "/*");
+	for (uint i = 0; i < files.length(); i++) {
+		string path = dir + "/" + files[i];
+		if (p.add_file(path, path)) added++;
+		else { failed++; w("failed: " + path); }
+	}
+	array<string>@ dirs = find_directories(dir + "/*");
+	for (uint i = 0; i < dirs.length(); i++) add_dir(p, dir + "/" + dirs[i]);
+}
+
+void main() {
+	if (file_exists("sounds.dat")) file_delete("sounds.dat");
+	pack_file p;
+	if (!p.create("sounds.tmp")) {
+		w("could not create pack");
+		exit(1);
+	}
+	add_dir(p, "sounds");
+	p.close();
+	file_move("sounds.tmp", "sounds.dat");
+	w("added " + added + " files, failed " + failed);
+	exit(failed == 0 ? 0 : 1);
+}

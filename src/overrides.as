@@ -206,3 +206,24 @@ void debug_panel_menu()
 		speak(current_map.name + ", x " + xpos + ", y " + ypos, true, true, false);
 	}
 }
+
+// override: preload_add
+// Sounds are loaded from memory (m1_sound_load), so preloading only warms the byte cache.
+// An empty sound object is still stored so remove_preload/reset_preloads work unchanged.
+bool preload_add(string p0)
+{
+	m1_pump();
+	if (preloads.exists(p0))
+	{
+		return false;
+	}
+	string data;
+	if (!m1_sound_bytes_get(p0, data) && !file_exists(p0))
+	{
+		alert("error!", "Unable to load " + p0 + ".");
+		return false;
+	}
+	sound@ v2 = sound();
+	preloads.set(p0, @v2);
+	return true;
+}

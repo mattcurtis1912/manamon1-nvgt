@@ -54,5 +54,8 @@ Languages
 - [ ] Later: co-op help requests that reuse the story's partner system
 
 ## Known issues to watch
+- Sound effects going silent in long sessions (one file at a time: bagmove, end, save, get_item,
+  wall). Worked around by loading sounds from memory (m1_sound_load in bgt_m1_compat.nvgt) so no
+  sound shares NVGT's cached data; failures are still logged as "se RETRY" in m1_debug.log
 - "Load complete" voice loses its first word on every launch (M2 port fixed "truncated sounds"
   in 1.3.7.8); temporary logging is in src/patches.json (DEBUG entries; remove when fixed)

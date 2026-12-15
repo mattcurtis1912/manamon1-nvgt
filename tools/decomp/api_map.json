@@ -19,6 +19,10 @@
   "network.request": [
    "f",
    "bgt_network_request"
+  ],
+  "sound.load": [
+   "f",
+   "m1_sound_load"
   ]
  },
  "globals": {
