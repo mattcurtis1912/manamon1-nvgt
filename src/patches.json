@@ -63,5 +63,10 @@
   "why": "DEBUG (temporary): log load_done playback start",
   "old": "\t\t@v4 = play_se(\"load_done\", false, 0.0f, 0, \"sounds/game_voice/\", false);\n\t}\n\twhile (!interact_keys())\n\t{\n\t\twaiting(true, true);\n\t}",
   "new": "\t\t@v4 = play_se(\"load_done\", false, 0.0f, 0, \"sounds/game_voice/\", false);\n\t}\n\ttimer m1_ld_t;\n\tint m1_ld_n = 0;\n\twhile (!interact_keys())\n\t{\n\t\tif (m1_ld_n < 40 && v4 !is null) { m1_ld_n++; m1_debug(\"load_done t=\" + m1_ld_t.elapsed + \" pos=\" + v4.position + \" playing=\" + v4.playing + \" vol=\" + v4.volume + \" master=\" + get_sound_master_volume() + \" intro_playing=\" + manamon_intro.playing + \" intro_vol=\" + manamon_intro.volume + \" intro_pos=\" + manamon_intro.position); }\n\t\twaiting(true, true);\n\t}"
+ },
+ {
+  "why": "Fleeing with no opponent left crashed (null strongest character); flee succeeds and the state is logged",
+  "old": "\t@v3 = get_strongest_character(p2);\n",
+  "new": "\t@v3 = get_strongest_character(p2);\n\tif (v3 is null || p0 is null)\n\t{\n\t\tm1_debug(\"flee_success: no opponent. own=\" + p1.length() + \" opp=\" + p2.length() + \" fleeing=\" + (p0 is null ? \"null\" : p0.name + \" hp \" + p0.stat[0].current + \" owner_is_your_party=\" + (p0.owner_party is your_party)));\n\t\tm1_flush_logs();\n\t\treturn true;\n\t}\n"
  }
 ]

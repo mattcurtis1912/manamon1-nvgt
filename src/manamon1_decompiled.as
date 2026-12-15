@@ -62808,6 +62808,12 @@ bool flee_success(character@ p0, array<character@> p1, array<character@> p2)
 	v1_1 = p2;
 	p2 = strip_dead_characters(v1_1);
 	@v3 = get_strongest_character(p2);
+	if (v3 is null || p0 is null)
+	{
+		m1_debug("flee_success: no opponent. own=" + p1.length() + " opp=" + p2.length() + " fleeing=" + (p0 is null ? "null" : p0.name + " hp " + p0.stat[0].current + " owner_is_your_party=" + (p0.owner_party is your_party)));
+		m1_flush_logs();
+		return true;
+	}
 	v5_0 = int(double(get_total_stat_worth(v3)) + v3.stat[5].base + double(v3.level * 2));
 	v15 = random(v5_0, int(floor(double(v5_0) * 1.539)));
 	v5_1 = int(double(get_total_stat_worth(p0)) + p0.stat[5].base + (double(p0.level) * 2.5));
