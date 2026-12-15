@@ -295,6 +295,8 @@ class Call(Expr):
                 if mp[0] == 'p':
                     return '%s.%s' % (self.obj.r(PREC_POSTFIX), mp[1])
                 return '%s.%s(%s)' % (self.obj.r(PREC_POSTFIX), mp[1], a)
+            if getattr(self, 'scope', None):
+                return '%s::%s(%s)' % (self.scope, self.name, a)
             return '%s.%s(%s)' % (self.obj.r(PREC_POSTFIX), self.name, a)
         nm = self.name
         if self.func is not None and getattr(self.func, 'module', True):

@@ -296,6 +296,7 @@ class FuncLifter:
             if tids and getattr(tids[0].typ, 'handle', False) and not isinstance(a0, (Null, AtExpr)):
                 a0 = AtExpr(a0.lv if isinstance(a0, Addr) else a0)
             args.append(a0)
+        self.call_kind = kind
         self.finish_call(f, name, obj, retptr, args)
 
     def finish_call(self, f, name, obj, retptr, args):
@@ -364,6 +365,9 @@ class FuncLifter:
         else:
             if ob is not None:
                 call = Call(name, args, ob, f)
+                # A direct (non-virtual) CALL of a base-class method on 'this' is Base::method()
+                if getattr(self, 'call_kind', None) == 'CALL' and isinstance(ob, This) and f.objtype is not None                         and self.f.objtype is not None and f.objtype.name != self.f.objtype.name:
+                    call.scope = mod.objtype_name(f.objtype)
             else:
                 call = Call(name, args, None, f, f.ns)
         # deliver the result

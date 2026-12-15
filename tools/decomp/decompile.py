@@ -11,6 +11,8 @@ from typing_pass import run_typing  # noqa: E402
 from structure import Structurer, simplify, render, SIf, SLoop, SSwitch  # noqa: E402
 
 PARAM_FLAGS = {1: 'in', 2: 'out', 3: 'inout'}
+# global functions that get m1_pump() at entry (loading work; keeps the window responsive)
+PUMP_PREFIXES = ('initialize_', 'create_', 'load_', 'preload_', 'setup_', 'deserialize')
 
 
 def walk_tree(nodes):
@@ -216,6 +218,8 @@ class FunctionDecompiler:
         if _os.environ.get('M1_TRACE') and name is None or (_os.environ.get('M1_TRACE') and not str(name).startswith('~')):
             owner = (f.objtype.name + '::') if f.objtype is not None else ''
             lines.append(pad + '	m1_trace("%s%s");' % (owner, f.name))
+        elif f.objtype is None and str(f.name).startswith(PUMP_PREFIXES):
+            lines.append(pad + '	m1_pump();')
         for typ, nm in self.decls:
             init = ''
             lines.append(pad + '\t%s %s;' % (typ, nm))

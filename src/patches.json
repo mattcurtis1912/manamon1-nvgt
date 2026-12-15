@@ -1,0 +1,17 @@
+[
+ {
+  "why": "Screen reader output is the default (the port fixes screen reader support)",
+  "old": "\tif (!p0.exists(\"screen_reader\"))\n\t{\n\t\tscreen_reader = false;",
+  "new": "\tif (!p0.exists(\"screen_reader\"))\n\t{\n\t\tscreen_reader = true;"
+ },
+ {
+  "why": "Screen reader mode is supported now; drop the old warning",
+  "old": "\"Switch to screen reader, not recommended\"",
+  "new": "\"Switch to screen reader\""
+ },
+ {
+  "why": "Screen reader mode is supported now; drop the old warning",
+  "old": "\"switch to SAPI five, recommended\"",
+  "new": "\"Switch to SAPI five\""
+ }
+]

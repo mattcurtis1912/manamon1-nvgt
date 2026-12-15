@@ -256,5 +256,14 @@ class ModuleEmitter:
 if __name__ == '__main__':
     E = ModuleEmitter(sys.argv[1])
     src = E.emit()
+    # exact-text patches (src/patches.json): each must match exactly once
+    import json as _json
+    pp = os.path.join(os.path.dirname(__file__), '..', '..', 'src', 'patches.json')
+    if os.path.exists(pp):
+        for p in _json.load(open(pp, encoding='utf-8')):
+            n = src.count(p['old'])
+            if n != 1:
+                raise SystemExit('patch failed (%d matches): %s' % (n, p.get('why', p['old'][:60])))
+            src = src.replace(p['old'], p['new'])
     open(sys.argv[2], 'w', encoding='utf-8').write(src)
     print(E.stats, 'lines', src.count('\n'))

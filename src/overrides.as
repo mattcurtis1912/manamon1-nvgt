@@ -61,3 +61,8 @@ void setup_registry()
 	}
 	alert("Error!", "Error creating the settings store. " + get_last_error_text());
 }
+
+// override: @locator
+// NVGT's pathfinder refuses BGT-style (legacy) callbacks while path caching is on, which aborted
+// the game during start-up. The game's callback depends on the current map, so caching is off.
+pathfinder locator(1024, false);

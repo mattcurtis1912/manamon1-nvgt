@@ -6234,7 +6234,7 @@ class health_points : internal_stat
 
 	void reset()
 	{
-		this.reset();
+		internal_stat::reset();
 		this.stat_type = 1;
 	}
 
@@ -6255,7 +6255,7 @@ class magic_points : internal_stat
 
 	void reset()
 	{
-		this.reset();
+		internal_stat::reset();
 		this.stat_type = 2;
 	}
 
@@ -6307,7 +6307,7 @@ class manhole : connection
 
 	void reset()
 	{
-		this.reset();
+		connection::reset();
 		this.type = 35;
 		this.action_file = "manhole";
 		this.pause_entering_transition = 500;
@@ -6343,7 +6343,7 @@ class manhole : connection
 		{
 			this.sound_file = "";
 		}
-		this.init();
+		interact::init();
 	}
 
 	bool consider_facing()
@@ -6388,7 +6388,7 @@ class tts_voice_manager
 		this.before_voice();
 		if (use_screen_reader())
 		{
-			v5 = screen_reader_speak(this.reader, p0);
+			v5 = m1_screen_reader_speak(this.reader, p0);
 			if (v5)
 			{
 				v6 = this.reader < 0;
@@ -6413,7 +6413,7 @@ class tts_voice_manager
 		this.before_voice();
 		if (use_screen_reader())
 		{
-			return screen_reader_speak_interrupt(this.reader, p0);
+			return m1_screen_reader_speak_interrupt(this.reader, p0);
 		}
 		return this.sapi_voice.speak_interrupt(p0);
 	}
@@ -6503,7 +6503,7 @@ class tts_voice_manager
 		this.before_voice();
 		if (use_screen_reader())
 		{
-			return screen_reader_speak(this.reader, p0);
+			return m1_screen_reader_speak(this.reader, p0);
 		}
 		return this.sapi_voice.speak_wait(p0);
 	}
@@ -7107,7 +7107,7 @@ class dynamic_ambience : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 19;
 		this.solid = false;
 		this.volume_step = 0.4f;
@@ -7157,7 +7157,7 @@ class dynamic_ambience : interact
 	{
 		uint v1;
 		uint v3;
-		this.pause_actions();
+		interact::pause_actions();
 		v1 = this.ambiences.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -7171,7 +7171,7 @@ class dynamic_ambience : interact
 	{
 		uint v1;
 		uint v3;
-		this.resume_actions();
+		interact::resume_actions();
 		v1 = this.ambiences.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -7185,7 +7185,7 @@ class dynamic_ambience : interact
 	{
 		uint v1;
 		uint v3;
-		this.enter_area();
+		interact::enter_area();
 		v1 = this.ambiences.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -7299,7 +7299,7 @@ class manamon_tamer : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 1;
 		this.set_name("Manamon Tamer");
 		this.intellect = 50;
@@ -7317,7 +7317,7 @@ class lad : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 2;
 		this.set_name("Lad");
 		this.intellect = 25;
@@ -7336,7 +7336,7 @@ class lass : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 3;
 		this.set_name("Lass");
 		this.intellect = 25;
@@ -7355,7 +7355,7 @@ class insect_collector : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 4;
 		this.set_name("Insect Collector");
 		this.intellect = 30;
@@ -7375,7 +7375,7 @@ class lady : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 5;
 		this.set_name("Lady");
 		this.intellect = 45;
@@ -7394,7 +7394,7 @@ class gentleman : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 6;
 		this.set_name("Gentleman");
 		this.intellect = 45;
@@ -7413,7 +7413,7 @@ class genius : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 7;
 		this.set_name("Genius");
 		this.intellect = 90;
@@ -7432,7 +7432,7 @@ class detective : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 8;
 		this.set_name("Detective");
 		this.intellect = 45;
@@ -7451,7 +7451,7 @@ class bellmaster : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 9;
 		this.set_name("Bellmaster");
 		this.intellect = 70;
@@ -7470,7 +7470,7 @@ class musician : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 10;
 		this.set_name("Musician");
 		this.intellect = 60;
@@ -7490,7 +7490,7 @@ class stadium_leader : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 11;
 		this.set_name("Stadium Leader");
 		this.intellect = 100;
@@ -7509,7 +7509,7 @@ class shadow_apprentice : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 12;
 		this.set_name("Shadow Apprentice");
 		this.intellect = 50;
@@ -7528,7 +7528,7 @@ class shadow_leader : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 13;
 		this.set_name("Shadow Leader");
 		this.intellect = 100;
@@ -7548,7 +7548,7 @@ class cool_kid : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 14;
 		this.set_name("Cool Kid");
 		this.intellect = 50;
@@ -7568,7 +7568,7 @@ class guitarist : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 18;
 		this.set_name("Guitarist");
 		this.intellect = 70;
@@ -7587,7 +7587,7 @@ class geologist : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 17;
 		this.set_name("Geologist");
 		this.intellect = 70;
@@ -7606,7 +7606,7 @@ class explorer : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 15;
 		this.set_name("Explorer");
 		this.intellect = 50;
@@ -7626,7 +7626,7 @@ class priest : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 16;
 		this.set_name("Priest");
 		this.intellect = 40;
@@ -7645,7 +7645,7 @@ class magician : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 19;
 		this.set_name("Magician");
 		this.intellect = 60;
@@ -7665,7 +7665,7 @@ class shadow_warrior : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 20;
 		this.set_name("Shadow Warrior");
 		this.intellect = 95;
@@ -7685,7 +7685,7 @@ class shadow_administrator : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 21;
 		this.set_name("Shadow Administrator");
 		this.intellect = 100;
@@ -7705,7 +7705,7 @@ class birdwatcher : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 22;
 		this.set_name("Birdwatcher");
 		this.intellect = 65;
@@ -7724,7 +7724,7 @@ class fisher : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 23;
 		this.set_name("Fisher");
 		this.intellect = 70;
@@ -7744,7 +7744,7 @@ class shadow_child : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 24;
 		this.set_name("Shadow Child");
 		this.intellect = 70;
@@ -7763,7 +7763,7 @@ class junior_administrator : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 25;
 		this.set_name("Junior Administrator");
 		this.intellect = 100;
@@ -7783,7 +7783,7 @@ class athlete : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 26;
 		this.set_name("Athlete");
 		this.intellect = 80;
@@ -7802,7 +7802,7 @@ class tough_guy : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 27;
 		this.set_name("Tough Guy");
 		this.intellect = 85;
@@ -7821,7 +7821,7 @@ class tough_girl : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 28;
 		this.set_name("Tough Girl");
 		this.intellect = 85;
@@ -7840,7 +7840,7 @@ class pianist : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 29;
 		this.set_name("Pianist");
 		this.intellect = 90;
@@ -7859,7 +7859,7 @@ class dead_tamer : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 30;
 		this.set_name("Dead Tamer");
 		this.intellect = 50;
@@ -7879,7 +7879,7 @@ class rich_kid : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 31;
 		this.set_name("Rich Kid");
 		this.intellect = 80;
@@ -7900,7 +7900,7 @@ class electrician : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 32;
 		this.set_name("Electrician");
 		this.intellect = 80;
@@ -7919,7 +7919,7 @@ class swimmer : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 33;
 		this.set_name("Swimmer");
 		this.intellect = 85;
@@ -7938,7 +7938,7 @@ class actor : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 34;
 		this.set_name("Actor");
 		this.intellect = 90;
@@ -7957,7 +7957,7 @@ class actress : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 35;
 		this.set_name("Actress");
 		this.intellect = 90;
@@ -7976,7 +7976,7 @@ class master_tamer : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 36;
 		this.set_name("Master Tamer");
 		this.intellect = 100;
@@ -7995,7 +7995,7 @@ class manamon_master : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 37;
 		this.set_name("Manamon Master");
 		this.intellect = 100;
@@ -8014,7 +8014,7 @@ class doctor : tamer_class
 
 	void reset()
 	{
-		this.reset();
+		tamer_class::reset();
 		this.id = 38;
 		this.set_name("Doctor");
 		this.intellect = 100;
@@ -8034,7 +8034,7 @@ class flammia : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(1);
 		this.set_name("Flammia", false, "", "");
 		this.set_initial_stats(40.0, 45.0, 50.0, 50.0, 45.0, 50.0, 0.0);
@@ -8066,7 +8066,7 @@ class flammerick : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(2);
 		this.set_name("Flammerick", false, "", "");
 		this.set_initial_stats(56.0, 71.0, 58.0, 73.0, 67.0, 70.0, 0.0);
@@ -8104,7 +8104,7 @@ class tylavile : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(3);
 		this.set_name("Tylavile", false, "", "");
 		this.set_initial_stats(68.0, 84.0, 72.0, 87.0, 77.0, 95.0, 0.0);
@@ -8144,7 +8144,7 @@ class aquaffe : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(4);
 		this.set_name("Aquaffe", false, "", "");
 		this.set_initial_stats(60.0, 50.0, 55.0, 40.0, 60.0, 40.0, 0.0);
@@ -8176,7 +8176,7 @@ class girmarine : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(5);
 		this.set_name("Girmarine", false, "", "");
 		this.set_initial_stats(85.0, 70.0, 75.0, 65.0, 72.0, 58.0, 0.0);
@@ -8212,7 +8212,7 @@ class fauntozaur : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(6);
 		this.set_name("Fauntozaur", false, "", "");
 		this.set_initial_stats(105.0, 75.0, 85.0, 80.0, 85.0, 74.0, 0.0);
@@ -8250,7 +8250,7 @@ class leefox : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(7);
 		this.set_name("Leefox", false, "", "");
 		this.set_initial_stats(40.0, 42.0, 47.0, 50.0, 48.0, 60.0, 0.0);
@@ -8284,7 +8284,7 @@ class bulpine : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(8);
 		this.set_name("Bulpine", false, "", "");
 		this.set_initial_stats(50.0, 58.0, 65.0, 67.0, 66.0, 70.0, 0.0);
@@ -8323,7 +8323,7 @@ class banyardan : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(9);
 		this.set_name("Banyardan", false, "", "");
 		this.set_initial_stats(58.0, 76.0, 70.0, 84.0, 75.0, 77.0, 0.0);
@@ -8364,7 +8364,7 @@ class squirmunk : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(10);
 		this.set_name("Squirmunk", false, "", "");
 		this.set_initial_stats(30.0, 40.0, 35.0, 35.0, 58.0, 50.0, 0.0);
@@ -8398,7 +8398,7 @@ class miterosier : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(11);
 		this.set_name("Miterosier", false, "", "");
 		this.set_initial_stats(60.0, 78.0, 50.0, 84.0, 85.0, 87.0, 0.0);
@@ -8434,7 +8434,7 @@ class murkit : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(12);
 		this.set_name("Murkit", false, "", "");
 		this.set_initial_stats(35.0, 50.0, 40.0, 50.0, 40.0, 50.0, 0.0);
@@ -8467,7 +8467,7 @@ class evillion : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(13);
 		this.set_name("Evillion", false, "", "");
 		this.set_initial_stats(57.0, 78.0, 50.0, 70.0, 53.0, 70.0, 0.0);
@@ -8502,7 +8502,7 @@ class tigrath : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(14);
 		this.set_name("Tigrath", false, "", "");
 		this.set_initial_stats(73.0, 105.0, 65.0, 88.0, 63.0, 80.0, 0.0);
@@ -8538,7 +8538,7 @@ class eagala : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(15);
 		this.set_name("Eagala", false, "", "");
 		this.set_initial_stats(50.0, 60.0, 45.0, 35.0, 35.0, 60.0, 0.0);
@@ -8570,7 +8570,7 @@ class eagawk : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(16);
 		this.set_name("Eagawk", false, "", "");
 		this.set_initial_stats(55.0, 67.0, 59.0, 45.0, 42.0, 73.0, 0.0);
@@ -8605,7 +8605,7 @@ class martiagle : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(17);
 		this.set_name("Martiagle", false, "", "");
 		this.set_initial_stats(65.0, 95.0, 66.0, 60.0, 55.0, 89.0, 0.0);
@@ -8641,7 +8641,7 @@ class wormar : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(18);
 		this.set_name("Wormar", false, "", "");
 		this.set_initial_stats(40.0, 30.0, 40.0, 30.0, 40.0, 30.0, 0.0);
@@ -8673,7 +8673,7 @@ class globular : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(19);
 		this.set_name("Globular", false, "", "");
 		this.set_initial_stats(55.0, 40.0, 60.0, 35.0, 60.0, 30.0, 0.0);
@@ -8704,7 +8704,7 @@ class skirial : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(20);
 		this.set_name("Skirial", false, "", "");
 		this.set_initial_stats(65.0, 70.0, 60.0, 60.0, 60.0, 80.0, 0.0);
@@ -8739,7 +8739,7 @@ class fyste : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(21);
 		this.set_name("Fyste", false, "", "");
 		this.set_initial_stats(60.0, 70.0, 50.0, 35.0, 50.0, 60.0, 0.0);
@@ -8774,7 +8774,7 @@ class fyrate : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(22);
 		this.set_name("Fyrate", false, "", "");
 		this.set_initial_stats(78.0, 95.0, 64.0, 51.0, 63.0, 79.0, 0.0);
@@ -8812,7 +8812,7 @@ class montor : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(23);
 		this.set_name("Montor", false, "", "");
 		this.set_initial_stats(60.0, 60.0, 70.0, 58.0, 68.0, 50.0, 0.0);
@@ -8851,7 +8851,7 @@ class mondevol : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(24);
 		this.set_name("Mondevol", false, "", "");
 		this.set_initial_stats(120.0, 80.0, 75.0, 65.0, 73.0, 70.0, 0.0);
@@ -8889,7 +8889,7 @@ class zinbat : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(25);
 		this.set_name("Zinbat", false, "", "");
 		this.set_initial_stats(40.0, 60.0, 30.0, 55.0, 40.0, 55.0, 0.0);
@@ -8923,7 +8923,7 @@ class zintrabat : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(26);
 		this.set_name("Zintrabat", false, "", "");
 		this.set_initial_stats(49.0, 70.0, 45.0, 65.0, 55.0, 70.0, 0.0);
@@ -8961,7 +8961,7 @@ class orystar : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(27);
 		this.set_name("Orystar", false, "", "");
 		this.set_initial_stats(62.0, 85.0, 55.0, 85.0, 74.0, 100.0, 0.0);
@@ -8999,7 +8999,7 @@ class jiminar : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(28);
 		this.set_name("Jiminar", false, "", "");
 		this.set_initial_stats(60.0, 45.0, 40.0, 60.0, 40.0, 70.0, 0.0);
@@ -9033,7 +9033,7 @@ class jiminite : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(29);
 		this.set_name("Jiminite", false, "", "");
 		this.set_initial_stats(63.0, 60.0, 42.0, 76.0, 45.0, 77.0, 0.0);
@@ -9071,7 +9071,7 @@ class jimitron : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(30);
 		this.set_name("Jimitron", false, "", "");
 		this.set_initial_stats(67.0, 80.0, 50.0, 90.0, 53.0, 90.0, 0.0);
@@ -9109,7 +9109,7 @@ class owlaw : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(31);
 		this.set_name("Owlaw", false, "", "");
 		this.set_initial_stats(45.0, 55.0, 45.0, 60.0, 35.0, 55.0, 0.0);
@@ -9144,7 +9144,7 @@ class owlex : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(32);
 		this.set_name("Owlex", false, "", "");
 		this.set_initial_stats(57.0, 69.0, 50.0, 75.0, 48.0, 69.0, 0.0);
@@ -9182,7 +9182,7 @@ class fowliture : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(33);
 		this.set_name("Fowliture", false, "", "");
 		this.set_initial_stats(66.0, 82.0, 57.0, 90.0, 54.0, 86.0, 0.0);
@@ -9220,7 +9220,7 @@ class chingle : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(34);
 		this.set_name("Chingle", false, "", "");
 		this.set_initial_stats(44.0, 60.0, 50.0, 60.0, 63.0, 65.0, 0.0);
@@ -9255,7 +9255,7 @@ class bellaard : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(35);
 		this.set_name("Bellaard", false, "", "");
 		this.set_initial_stats(77.0, 95.0, 70.0, 95.0, 80.0, 65.0, 0.0);
@@ -9293,7 +9293,7 @@ class vibrogen : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(36);
 		this.set_name("Vibrogen", false, "", "");
 		this.set_initial_stats(58.0, 60.0, 45.0, 65.0, 55.0, 65.0, 0.0);
@@ -9328,7 +9328,7 @@ class recobrah : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(37);
 		this.set_name("Recobrah", false, "", "");
 		this.set_initial_stats(67.0, 80.0, 61.0, 100.0, 74.0, 85.0, 0.0);
@@ -9366,7 +9366,7 @@ class hydrake : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(38);
 		this.set_name("Hydrake", false, "", "");
 		this.set_initial_stats(80.0, 70.0, 70.0, 65.0, 70.0, 75.0, 0.0);
@@ -9405,7 +9405,7 @@ class pandourbit : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(39);
 		this.set_name("Pandourbit", false, "", "");
 		this.set_initial_stats(90.0, 95.0, 90.0, 50.0, 75.0, 20.0, 0.0);
@@ -9444,7 +9444,7 @@ class tadder : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(40);
 		this.set_name("Tadder", false, "", "");
 		this.set_initial_stats(48.0, 40.0, 55.0, 55.0, 45.0, 55.0, 0.0);
@@ -9476,7 +9476,7 @@ class friggle : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(41);
 		this.set_name("Friggle", false, "", "");
 		this.set_initial_stats(62.0, 58.0, 65.0, 65.0, 55.0, 60.0, 0.0);
@@ -9516,7 +9516,7 @@ class frorgeril : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(42);
 		this.set_name("Frorgeril", false, "", "");
 		this.set_initial_stats(72.0, 66.0, 68.0, 80.0, 70.0, 70.0, 0.0);
@@ -9555,7 +9555,7 @@ class sapple : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(43);
 		this.set_name("Sapple", false, "", "");
 		this.set_initial_stats(60.0, 60.0, 45.0, 50.0, 65.0, 35.0, 0.0);
@@ -9588,7 +9588,7 @@ class sprucel : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(44);
 		this.set_name("Sprucel", false, "", "");
 		this.set_initial_stats(87.0, 74.0, 59.0, 58.0, 70.0, 38.0, 0.0);
@@ -9624,7 +9624,7 @@ class junanchel : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(45);
 		this.set_name("Junanchel", false, "", "");
 		this.set_initial_stats(108.0, 80.0, 65.0, 65.0, 80.0, 45.0, 0.0);
@@ -9660,7 +9660,7 @@ class ratsal : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(46);
 		this.set_name("Ratsal", false, "", "");
 		this.set_initial_stats(48.0, 58.0, 51.0, 43.0, 58.0, 68.0, 0.0);
@@ -9696,7 +9696,7 @@ class ratiera : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(47);
 		this.set_name("Ratiera", false, "", "");
 		this.set_initial_stats(61.0, 85.0, 65.0, 55.0, 75.0, 95.0, 0.0);
@@ -9734,7 +9734,7 @@ class larvae : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(48);
 		this.set_name("Larvae", false, "", "");
 		this.set_initial_stats(35.0, 50.0, 40.0, 50.0, 60.0, 35.0, 0.0);
@@ -9767,7 +9767,7 @@ class lavalan : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(49);
 		this.set_name("Lavalan", false, "", "");
 		this.set_initial_stats(49.0, 65.0, 55.0, 65.0, 75.0, 50.0, 0.0);
@@ -9804,7 +9804,7 @@ class magmizire : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(50);
 		this.set_name("Magmizire", false, "", "");
 		this.set_initial_stats(83.0, 84.0, 67.0, 87.0, 100.0, 60.0, 0.0);
@@ -9841,7 +9841,7 @@ class manja : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(51);
 		this.set_name("Manja", false, "", "");
 		this.set_initial_stats(35.0, 58.0, 50.0, 50.0, 50.0, 80.0, 0.0);
@@ -9877,7 +9877,7 @@ class niamanja : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(52);
 		this.set_name("Niamanja", false, "", "");
 		this.set_initial_stats(50.0, 65.0, 62.0, 55.0, 68.0, 100.0, 0.0);
@@ -9916,7 +9916,7 @@ class ninjarkin : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(53);
 		this.set_name("Ninjarkin", false, "", "");
 		this.set_initial_stats(60.0, 75.0, 68.0, 75.0, 85.0, 130.0, 0.0);
@@ -9956,7 +9956,7 @@ class leonra : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(54);
 		this.set_name("Leonra", false, "", "");
 		this.set_initial_stats(40.0, 58.0, 35.0, 30.0, 45.0, 65.0, 0.0);
@@ -9989,7 +9989,7 @@ class lonar : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(55);
 		this.set_name("Lonar", false, "", "");
 		this.set_initial_stats(52.0, 72.0, 50.0, 35.0, 57.0, 70.0, 0.0);
@@ -10025,7 +10025,7 @@ class leonatar : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(56);
 		this.set_name("Leonatar", false, "", "");
 		this.set_initial_stats(57.0, 90.0, 68.0, 48.0, 77.0, 90.0, 0.0);
@@ -10063,7 +10063,7 @@ class granate : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(57);
 		this.set_name("Granate", false, "", "");
 		this.set_initial_stats(53.0, 65.0, 75.0, 30.0, 50.0, 35.0, 0.0);
@@ -10096,7 +10096,7 @@ class promolder : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(58);
 		this.set_name("Promolder", false, "", "");
 		this.set_initial_stats(59.0, 80.0, 100.0, 45.0, 63.0, 42.0, 0.0);
@@ -10131,7 +10131,7 @@ class craggallem : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(59);
 		this.set_name("Craggallem", false, "", "");
 		this.set_initial_stats(77.0, 100.0, 110.0, 58.0, 79.0, 53.0, 0.0);
@@ -10167,7 +10167,7 @@ class autoson : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(60);
 		this.set_name("Autoson", false, "", "");
 		this.set_initial_stats(85.0, 40.0, 70.0, 45.0, 70.0, 50.0, 0.0);
@@ -10204,7 +10204,7 @@ class titomaton : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(61);
 		this.set_name("Titomaton", false, "", "");
 		this.set_initial_stats(110.0, 51.0, 90.0, 67.0, 100.0, 70.0, 0.0);
@@ -10243,7 +10243,7 @@ class domestress : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(62);
 		this.set_name("Domestress", false, "", "");
 		this.set_initial_stats(45.0, 60.0, 50.0, 65.0, 65.0, 70.0, 0.0);
@@ -10281,7 +10281,7 @@ class boibul : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(63);
 		this.set_name("Boibul", false, "", "");
 		this.set_initial_stats(60.0, 50.0, 45.0, 35.0, 60.0, 45.0, 0.0);
@@ -10315,7 +10315,7 @@ class bayowoof : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(64);
 		this.set_name("Bayowoof", false, "", "");
 		this.set_initial_stats(75.0, 84.0, 55.0, 50.0, 97.0, 60.0, 0.0);
@@ -10353,7 +10353,7 @@ class jackanaipe : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(65);
 		this.set_name("Jackanaipe", false, "", "");
 		this.set_initial_stats(30.0, 40.0, 50.0, 60.0, 75.0, 55.0, 0.0);
@@ -10388,7 +10388,7 @@ class enchandithol : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(66);
 		this.set_name("Enchandithol", false, "", "");
 		this.set_initial_stats(75.0, 65.0, 64.0, 90.0, 113.0, 71.0, 0.0);
@@ -10426,7 +10426,7 @@ class wizz : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(67);
 		this.set_name("Wizz", false, "", "");
 		this.set_initial_stats(45.0, 50.0, 50.0, 60.0, 61.0, 62.0, 0.0);
@@ -10462,7 +10462,7 @@ class wizzell : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(68);
 		this.set_name("Wizzell", false, "", "");
 		this.set_initial_stats(60.0, 65.0, 63.0, 80.0, 86.0, 94.0, 0.0);
@@ -10502,7 +10502,7 @@ class erroir : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(69);
 		this.set_name("Erroir", false, "", "");
 		this.set_initial_stats(70.0, 105.0, 65.0, 100.0, 72.0, 77.0, 0.0);
@@ -10539,7 +10539,7 @@ class ghoulad : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(70);
 		this.set_name("Ghoulad", false, "", "");
 		this.set_initial_stats(55.0, 35.0, 65.0, 35.0, 60.0, 40.0, 0.0);
@@ -10572,7 +10572,7 @@ class morghoul : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(71);
 		this.set_name("Morghoul", false, "", "");
 		this.set_initial_stats(75.0, 45.0, 80.0, 44.0, 77.0, 48.0, 0.0);
@@ -10609,7 +10609,7 @@ class fiendour : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(72);
 		this.set_name("Fiendour", false, "", "");
 		this.set_initial_stats(90.0, 67.0, 97.0, 50.0, 87.0, 60.0, 0.0);
@@ -10646,7 +10646,7 @@ class hydrobird : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(73);
 		this.set_name("Hydrobird", false, "", "");
 		this.set_initial_stats(65.0, 75.0, 55.0, 60.0, 50.0, 60.0, 0.0);
@@ -10684,7 +10684,7 @@ class dramegon : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(74);
 		this.set_name("Dramegon", false, "", "");
 		this.set_initial_stats(73.0, 90.0, 70.0, 85.0, 70.0, 63.0, 0.0);
@@ -10724,7 +10724,7 @@ class loonis : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(75);
 		this.set_name("Loonis", false, "", "");
 		this.set_initial_stats(80.0, 50.0, 45.0, 57.0, 90.0, 80.0, 0.0);
@@ -10762,7 +10762,7 @@ class sacroloon : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(76);
 		this.set_name("Sacroloon", false, "", "");
 		this.set_initial_stats(85.0, 58.0, 65.0, 77.0, 115.0, 100.0, 0.0);
@@ -10802,7 +10802,7 @@ class tedibern : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(77);
 		this.set_name("Tedibern", false, "", "");
 		this.set_initial_stats(50.0, 70.0, 55.0, 65.0, 50.0, 56.0, 0.0);
@@ -10837,7 +10837,7 @@ class merembear : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(78);
 		this.set_name("Merembear", false, "", "");
 		this.set_initial_stats(61.0, 100.0, 83.0, 80.0, 73.0, 66.0, 0.0);
@@ -10875,7 +10875,7 @@ class sluggugg : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(79);
 		this.set_name("Sluggugg", false, "", "");
 		this.set_initial_stats(15.0, 70.0, 80.0, 80.0, 110.0, 50.0, 0.0);
@@ -10912,7 +10912,7 @@ class gronk : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(80);
 		this.set_name("Gronk", false, "", "");
 		this.set_initial_stats(52.0, 70.0, 65.0, 45.0, 70.0, 60.0, 0.0);
@@ -10946,7 +10946,7 @@ class groller : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(81);
 		this.set_name("Groller", false, "", "");
 		this.set_initial_stats(63.0, 81.0, 76.0, 56.0, 81.0, 71.0, 0.0);
@@ -10984,7 +10984,7 @@ class grandlan : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(82);
 		this.set_name("Grandlan", false, "", "");
 		this.set_initial_stats(72.0, 93.0, 80.0, 66.0, 93.0, 80.0, 0.0);
@@ -11027,7 +11027,7 @@ class burgan : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(83);
 		this.set_name("Burgan", false, "", "");
 		this.set_initial_stats(45.0, 40.0, 64.0, 60.0, 75.0, 80.0, 0.0);
@@ -11063,7 +11063,7 @@ class arctana : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(84);
 		this.set_name("Arctana", false, "", "");
 		this.set_initial_stats(70.0, 51.0, 55.0, 80.0, 95.0, 100.0, 0.0);
@@ -11101,7 +11101,7 @@ class deciced : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(85);
 		this.set_name("Deciced", false, "", "");
 		this.set_initial_stats(60.0, 105.0, 100.0, 70.0, 67.0, 80.0, 0.0);
@@ -11140,7 +11140,7 @@ class reefe : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(86);
 		this.set_name("Reefe", false, "", "");
 		this.set_initial_stats(64.0, 65.0, 56.0, 56.0, 60.0, 73.0, 0.0);
@@ -11176,7 +11176,7 @@ class submenno : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(87);
 		this.set_name("Submenno", false, "", "");
 		this.set_initial_stats(76.0, 90.0, 68.0, 60.0, 70.0, 89.0, 0.0);
@@ -11216,7 +11216,7 @@ class palador : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(88);
 		this.set_name("Palador", false, "", "");
 		this.set_initial_stats(45.0, 65.0, 70.0, 40.0, 60.0, 45.0, 0.0);
@@ -11251,7 +11251,7 @@ class paladine : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(89);
 		this.set_name("Paladine", false, "", "");
 		this.set_initial_stats(64.0, 80.0, 90.0, 48.0, 60.0, 57.0, 0.0);
@@ -11289,7 +11289,7 @@ class tenshaino : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(90);
 		this.set_name("Tenshaino", false, "", "");
 		this.set_initial_stats(75.0, 93.0, 105.0, 50.0, 70.0, 64.0, 0.0);
@@ -11329,7 +11329,7 @@ class myaneko : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(91);
 		this.set_name("Myaneko", false, "", "");
 		this.set_initial_stats(200.0, 35.0, 15.0, 56.0, 15.0, 90.0, 0.0);
@@ -11368,7 +11368,7 @@ class trumer : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(92);
 		this.set_name("Trumer", false, "", "");
 		this.set_initial_stats(105.0, 80.0, 67.0, 60.0, 73.0, 74.0, 0.0);
@@ -11406,7 +11406,7 @@ class finaut : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(93);
 		this.set_name("Finaut", false, "", "");
 		this.set_initial_stats(48.0, 50.0, 50.0, 60.0, 70.0, 49.0, 0.0);
@@ -11441,7 +11441,7 @@ class fyngon : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(94);
 		this.set_name("Fyngon", false, "", "");
 		this.set_initial_stats(66.0, 70.0, 88.0, 92.0, 110.0, 80.0, 0.0);
@@ -11479,7 +11479,7 @@ class cacone : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(95);
 		this.set_name("Cacone", false, "", "");
 		this.set_initial_stats(30.0, 45.0, 65.0, 45.0, 30.0, 65.0, 0.0);
@@ -11511,7 +11511,7 @@ class bombusect : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(96);
 		this.set_name("Bombusect", false, "", "");
 		this.set_initial_stats(45.0, 80.0, 90.0, 50.0, 84.0, 60.0, 0.0);
@@ -11547,7 +11547,7 @@ class pythor : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(97);
 		this.set_name("Pythor", false, "", "");
 		this.set_initial_stats(54.0, 70.0, 69.0, 71.0, 70.0, 30.0, 0.0);
@@ -11584,7 +11584,7 @@ class thundron : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(98);
 		this.set_name("Thundron", false, "", "");
 		this.set_initial_stats(63.0, 84.0, 77.0, 78.0, 90.0, 35.0, 0.0);
@@ -11623,7 +11623,7 @@ class guerrerrol : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(99);
 		this.set_name("Guerrerrol", false, "", "");
 		this.set_initial_stats(88.0, 85.0, 65.0, 65.0, 73.0, 88.0, 0.0);
@@ -11661,7 +11661,7 @@ class terruffalo : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(100);
 		this.set_name("Terruffalo", false, "", "");
 		this.set_initial_stats(95.0, 100.0, 73.0, 70.0, 73.0, 83.0, 0.0);
@@ -11697,7 +11697,7 @@ class feruddae : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(101);
 		this.set_name("Feruddae", false, "", "");
 		this.set_initial_stats(60.0, 65.0, 70.0, 20.0, 55.0, 35.0, 0.0);
@@ -11733,7 +11733,7 @@ class steellion : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(102);
 		this.set_name("Steellion", false, "", "");
 		this.set_initial_stats(71.0, 78.0, 87.0, 27.0, 80.0, 53.0, 0.0);
@@ -11773,7 +11773,7 @@ class spirost : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(103);
 		this.set_name("Spirost", false, "", "");
 		this.set_initial_stats(50.0, 50.0, 60.0, 60.0, 60.0, 60.0, 0.0);
@@ -11809,7 +11809,7 @@ class aperishian : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(104);
 		this.set_name("Aperishian", false, "", "");
 		this.set_initial_stats(60.0, 57.0, 65.0, 75.0, 80.0, 70.0, 0.0);
@@ -11849,7 +11849,7 @@ class mortrex : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(105);
 		this.set_name("Mortrex", false, "", "");
 		this.set_initial_stats(66.0, 70.0, 79.0, 89.0, 87.0, 85.0, 0.0);
@@ -11888,7 +11888,7 @@ class feefeye : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(106);
 		this.set_name("Feefeye", false, "", "");
 		this.set_initial_stats(35.0, 60.0, 50.0, 25.0, 40.0, 15.0, 0.0);
@@ -11923,7 +11923,7 @@ class foefumb : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(107);
 		this.set_name("Foefumb", false, "", "");
 		this.set_initial_stats(48.0, 84.0, 63.0, 35.0, 56.0, 25.0, 0.0);
@@ -11961,7 +11961,7 @@ class garganchan : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(108);
 		this.set_name("Garganchan", false, "", "");
 		this.set_initial_stats(60.0, 109.0, 85.0, 60.0, 77.0, 45.0, 0.0);
@@ -12001,7 +12001,7 @@ class electrist : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(109);
 		this.set_name("Electrist", false, "", "");
 		this.set_initial_stats(70.0, 55.0, 60.0, 59.0, 70.0, 47.0, 0.0);
@@ -12037,7 +12037,7 @@ class donnammer : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(110);
 		this.set_name("Donnammer", false, "", "");
 		this.set_initial_stats(90.0, 83.0, 78.0, 65.0, 94.0, 60.0, 0.0);
@@ -12077,7 +12077,7 @@ class dormanoid : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(111);
 		this.set_name("Dormanoid", false, "", "");
 		this.set_initial_stats(100.0, 98.0, 60.0, 50.0, 65.0, 70.0, 0.0);
@@ -12113,7 +12113,7 @@ class chiroperta : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(112);
 		this.set_name("Chiroperta", false, "", "");
 		this.set_initial_stats(60.0, 65.0, 65.0, 55.0, 84.0, 70.0, 0.0);
@@ -12150,7 +12150,7 @@ class ghoperto : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(113);
 		this.set_name("Ghoperto", false, "", "");
 		this.set_initial_stats(84.0, 88.0, 73.0, 61.0, 100.0, 88.0, 0.0);
@@ -12189,7 +12189,7 @@ class sansuran : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(114);
 		this.set_name("Sansuran", false, "", "");
 		this.set_initial_stats(70.0, 60.0, 70.0, 75.0, 90.0, 60.0, 0.0);
@@ -12224,7 +12224,7 @@ class sansurgion : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(115);
 		this.set_name("Sansurgion", false, "", "");
 		this.set_initial_stats(77.0, 75.0, 100.0, 87.0, 100.0, 76.0, 0.0);
@@ -12261,7 +12261,7 @@ class viralite : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(116);
 		this.set_name("Viralite", false, "", "");
 		this.set_initial_stats(40.0, 80.0, 27.0, 60.0, 32.0, 80.0, 0.0);
@@ -12302,7 +12302,7 @@ class sullorb : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(117);
 		this.set_name("Sullorb", false, "", "");
 		this.set_initial_stats(95.0, 65.0, 80.0, 65.0, 90.0, 75.0, 0.0);
@@ -12341,7 +12341,7 @@ class embird : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(118);
 		this.set_name("Embird", false, "", "");
 		this.set_initial_stats(55.0, 68.0, 65.0, 70.0, 62.0, 66.0, 0.0);
@@ -12381,7 +12381,7 @@ class vultair : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(119);
 		this.set_name("Vultair", false, "", "");
 		this.set_initial_stats(81.0, 105.0, 70.0, 80.0, 77.0, 79.0, 0.0);
@@ -12421,7 +12421,7 @@ class drabao : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(120);
 		this.set_name("Drabao", false, "", "");
 		this.set_initial_stats(44.0, 61.0, 45.0, 49.0, 63.0, 56.0, 0.0);
@@ -12456,7 +12456,7 @@ class dragetull : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(121);
 		this.set_name("Dragetull", false, "", "");
 		this.set_initial_stats(59.0, 71.0, 55.0, 66.0, 83.0, 70.0, 0.0);
@@ -12494,7 +12494,7 @@ class dragomier : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(122);
 		this.set_name("Dragomier", false, "", "");
 		this.set_initial_stats(65.0, 91.0, 64.0, 97.0, 87.0, 82.0, 0.0);
@@ -12534,7 +12534,7 @@ class mutmo : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(123);
 		this.set_name("Mutmo", false, "", "");
 		this.set_initial_stats(70.0, 55.0, 55.0, 45.0, 60.0, 60.0, 0.0);
@@ -12573,7 +12573,7 @@ class blaizond : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(124);
 		this.set_name("Blaizond", false, "", "");
 		this.set_initial_stats(75.0, 110.0, 70.0, 75.0, 100.0, 70.0, 0.0);
@@ -12609,7 +12609,7 @@ class elvond : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(125);
 		this.set_name("Elvond", false, "", "");
 		this.set_initial_stats(100.0, 70.0, 70.0, 90.0, 75.0, 100.0, 0.0);
@@ -12645,7 +12645,7 @@ class duskond : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(126);
 		this.set_name("Duskond", false, "", "");
 		this.set_initial_stats(68.0, 100.0, 65.0, 105.0, 60.0, 70.0, 0.0);
@@ -12681,7 +12681,7 @@ class roazah : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(127);
 		this.set_name("Roazah", false, "", "");
 		this.set_initial_stats(60.0, 50.0, 60.0, 70.0, 60.0, 55.0, 0.0);
@@ -12717,7 +12717,7 @@ class thornita : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(128);
 		this.set_name("Thornita", false, "", "");
 		this.set_initial_stats(89.0, 78.0, 68.0, 80.0, 65.0, 70.0, 0.0);
@@ -12755,7 +12755,7 @@ class torto : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(129);
 		this.set_name("Torto", false, "", "");
 		this.set_initial_stats(45.0, 48.0, 70.0, 55.0, 65.0, 40.0, 0.0);
@@ -12791,7 +12791,7 @@ class turoison : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(130);
 		this.set_name("Turoison", false, "", "");
 		this.set_initial_stats(58.0, 63.0, 110.0, 60.0, 105.0, 44.0, 0.0);
@@ -12830,7 +12830,7 @@ class effigem : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(131);
 		this.set_name("Effigem", false, "", "");
 		this.set_initial_stats(53.0, 30.0, 60.0, 20.0, 50.0, 20.0, 0.0);
@@ -12865,7 +12865,7 @@ class sculpton : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(132);
 		this.set_name("Sculpton", false, "", "");
 		this.set_initial_stats(67.0, 34.0, 82.0, 23.0, 76.0, 28.0, 0.0);
@@ -12902,7 +12902,7 @@ class simulon : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(133);
 		this.set_name("Simulon", false, "", "");
 		this.set_initial_stats(73.0, 51.0, 110.0, 30.0, 105.0, 35.0, 0.0);
@@ -12941,7 +12941,7 @@ class sheepit : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(134);
 		this.set_name("Sheepit", false, "", "");
 		this.set_initial_stats(74.0, 70.0, 65.0, 55.0, 50.0, 65.0, 0.0);
@@ -12978,7 +12978,7 @@ class lamgurk : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(135);
 		this.set_name("Lamgurk", false, "", "");
 		this.set_initial_stats(105.0, 105.0, 78.0, 57.0, 54.0, 70.0, 0.0);
@@ -13015,7 +13015,7 @@ class squarpha : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(136);
 		this.set_name("Squarpha", false, "", "");
 		this.set_initial_stats(59.0, 61.0, 87.0, 79.0, 93.0, 68.0, 0.0);
@@ -13056,7 +13056,7 @@ class zapistan : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(137);
 		this.set_name("Zapistan", false, "", "");
 		this.set_initial_stats(60.0, 80.0, 64.0, 73.0, 67.0, 68.0, 0.0);
@@ -13098,7 +13098,7 @@ class dussoket : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(138);
 		this.set_name("Dussoket", false, "", "");
 		this.set_initial_stats(80.0, 105.0, 79.0, 78.0, 92.0, 82.0, 0.0);
@@ -13141,7 +13141,7 @@ class houndorf : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(139);
 		this.set_name("Houndorf", false, "", "");
 		this.set_initial_stats(45.0, 60.0, 44.0, 70.0, 65.0, 75.0, 0.0);
@@ -13178,7 +13178,7 @@ class frenrir : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(140);
 		this.set_name("Frenrir", false, "", "");
 		this.set_initial_stats(66.0, 80.0, 54.0, 90.0, 88.0, 90.0, 0.0);
@@ -13217,7 +13217,7 @@ class snowmonno : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(141);
 		this.set_name("Snowmonno", false, "", "");
 		this.set_initial_stats(110.0, 100.0, 35.0, 100.0, 30.0, 83.0, 0.0);
@@ -13259,7 +13259,7 @@ class redonkeus : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(142);
 		this.set_name("Redonkeus", false, "", "");
 		this.set_initial_stats(75.0, 115.0, 56.0, 40.0, 73.0, 74.0, 0.0);
@@ -13296,7 +13296,7 @@ class remullion : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(143);
 		this.set_name("Remullion", false, "", "");
 		this.set_initial_stats(80.0, 80.0, 80.0, 80.0, 80.0, 90.0, 0.0);
@@ -13334,7 +13334,7 @@ class placebot : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(144);
 		this.set_name("Placebot", false, "", "");
 		this.set_initial_stats(60.0, 60.0, 60.0, 60.0, 60.0, 60.0, 0.0);
@@ -13378,7 +13378,7 @@ class ampheakub : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(145);
 		this.set_name("Ampheakub", false, "", "");
 		this.set_initial_stats(50.0, 58.0, 50.0, 50.0, 56.0, 50.0, 0.0);
@@ -13412,7 +13412,7 @@ class bearran : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(146);
 		this.set_name("Bearran", false, "", "");
 		this.set_initial_stats(60.0, 75.0, 65.0, 58.0, 80.0, 60.0, 0.0);
@@ -13449,7 +13449,7 @@ class grizzlord : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(147);
 		this.set_name("Grizzlord", false, "", "");
 		this.set_initial_stats(80.0, 84.0, 70.0, 70.0, 95.0, 70.0, 0.0);
@@ -13486,7 +13486,7 @@ class tarba : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(148);
 		this.set_name("Tarba", false, "", "");
 		this.set_initial_stats(115.0, 60.0, 35.0, 60.0, 40.0, 30.0, 0.0);
@@ -13527,7 +13527,7 @@ class tarboo : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(149);
 		this.set_name("Tarboo", false, "", "");
 		this.set_initial_stats(145.0, 65.0, 38.0, 78.0, 50.0, 35.0, 0.0);
@@ -13572,7 +13572,7 @@ class rhinodyo : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(150);
 		this.set_name("Rhinodyo", false, "", "");
 		this.set_initial_stats(100.0, 100.0, 70.0, 50.0, 60.0, 85.0, 0.0);
@@ -13613,7 +13613,7 @@ class eksponge : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(151);
 		this.set_name("Eksponge", false, "", "");
 		this.set_initial_stats(60.0, 50.0, 108.0, 70.0, 120.0, 100.0, 0.0);
@@ -13652,7 +13652,7 @@ class galvana : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(152);
 		this.set_name("Galvana", false, "", "");
 		this.set_initial_stats(100.0, 90.0, 80.0, 95.0, 90.0, 120.0, 0.0);
@@ -13692,7 +13692,7 @@ class kinidul : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(153);
 		this.set_name("Kinidul", false, "", "");
 		this.set_initial_stats(100.0, 80.0, 110.0, 75.0, 110.0, 90.0, 0.0);
@@ -13732,7 +13732,7 @@ class polosses : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(154);
 		this.set_name("Polosses", false, "", "");
 		this.set_initial_stats(100.0, 105.0, 90.0, 115.0, 80.0, 95.0, 0.0);
@@ -13772,7 +13772,7 @@ class zeognioss : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(155);
 		this.set_name("Zeognioss", false, "", "");
 		this.set_initial_stats(100.0, 95.0, 90.0, 120.0, 100.0, 100.0, 0.0);
@@ -13814,7 +13814,7 @@ class irroadium : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(156);
 		this.set_name("Irroadium", false, "", "");
 		this.set_initial_stats(100.0, 120.0, 85.0, 100.0, 95.0, 110.0, 0.0);
@@ -13855,7 +13855,7 @@ class tabalus : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(157);
 		this.set_name("Tabalus", false, "", "");
 		this.set_initial_stats(130.0, 100.0, 100.0, 100.0, 100.0, 100.0, 0.0);
@@ -13899,7 +13899,7 @@ class peggisen : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(158);
 		this.set_name("Peggisen", false, "", "");
 		this.set_initial_stats(100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 0.0);
@@ -13942,7 +13942,7 @@ class irroadium_boss : character
 
 	void reset()
 	{
-		this.reset();
+		character::reset();
 		this.set_type(161);
 		this.set_name("Irroadium", false, "", "irroadium_boss");
 		this.set_initial_stats(500.0, 120.0, 250.0, 120.0, 250.0, 150.0, 0.0);
@@ -20650,7 +20650,7 @@ class character : class_type
 		uint v10_0;
 		uint v10_1;
 		uint v12;
-		this.reset();
+		class_type::reset();
 		this.voice_pan = 0;
 		this.voice_volume = 0;
 		this.controlled = false;
@@ -22185,7 +22185,7 @@ class arcade_shop : shop
 
 	void reset()
 	{
-		this.reset();
+		shop::reset();
 		this.currency = "credit";
 	}
 
@@ -22541,7 +22541,7 @@ class hold_item : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.field_item = false;
 	}
 
@@ -22558,7 +22558,7 @@ class exp_item : hold_item
 
 	void reset()
 	{
-		this.reset();
+		hold_item::reset();
 		this.exp_cut = 1.0;
 	}
 
@@ -22574,7 +22574,7 @@ class exp_pal : exp_item
 
 	void reset()
 	{
-		this.reset();
+		exp_item::reset();
 		this.type = 67;
 		this.set_name("EXP Pal");
 		this.description = "An item which, when held by a Manamon, allows the holder to obtain experience from battles without participating. The Manamon will only receive some of the experience from the battle, not as much as if it had participated.";
@@ -22600,7 +22600,7 @@ class herb : healer_item
 
 	void reset()
 	{
-		this.reset();
+		healer_item::reset();
 		this.set_name("Herb");
 		this.type = 2;
 		this.cost = 300;
@@ -22621,7 +22621,7 @@ class strong_herb : healer_item
 
 	void reset()
 	{
-		this.reset();
+		healer_item::reset();
 		this.set_name("Strong Herb");
 		this.type = 16;
 		this.cost = 700;
@@ -22642,7 +22642,7 @@ class mighty_herb : healer_item
 
 	void reset()
 	{
-		this.reset();
+		healer_item::reset();
 		this.set_name("Mighty Herb");
 		this.type = 37;
 		this.cost = 1500;
@@ -22663,7 +22663,7 @@ class master_herb : healer_item
 
 	void reset()
 	{
-		this.reset();
+		healer_item::reset();
 		this.set_name("Master Herb");
 		this.type = 43;
 		this.cost = 2200;
@@ -22684,7 +22684,7 @@ class medical_miracle : healer_item
 
 	void reset()
 	{
-		this.reset();
+		healer_item::reset();
 		this.set_name("Medical Miracle");
 		this.type = 45;
 		this.cost = 2700;
@@ -22703,7 +22703,7 @@ class medical_miracle : healer_item
 		bool v1;
 		if (!this.has_curable_status())
 		{
-			v1 = this.will_fail();
+			v1 = healer_item::will_fail();
 		}
 		else
 		{
@@ -22748,7 +22748,7 @@ class usage_point_item : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.select_user = true;
 		this.battle_item = true;
 		this.item_classification = 1;
@@ -22847,7 +22847,7 @@ class skill_drink : usage_point_item
 
 	void reset()
 	{
-		this.reset();
+		usage_point_item::reset();
 		this.type = 34;
 		this.all_moves = false;
 		this.percent = 50.0;
@@ -22869,7 +22869,7 @@ class max_skill_drink : usage_point_item
 
 	void reset()
 	{
-		this.reset();
+		usage_point_item::reset();
 		this.type = 42;
 		this.all_moves = false;
 		this.percent = 100.0;
@@ -22891,7 +22891,7 @@ class up_restorative : usage_point_item
 
 	void reset()
 	{
-		this.reset();
+		usage_point_item::reset();
 		this.type = 47;
 		this.all_moves = true;
 		this.percent = 50.0;
@@ -22913,7 +22913,7 @@ class max_up_restorative : usage_point_item
 
 	void reset()
 	{
-		this.reset();
+		usage_point_item::reset();
 		this.type = 48;
 		this.all_moves = true;
 		this.percent = 100.0;
@@ -22938,7 +22938,7 @@ class encounter_modifier : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.select_user = false;
 		this.multiplier = 0.0;
 		this.battle_item = false;
@@ -23007,7 +23007,7 @@ class encounter_down : encounter_modifier
 
 	void reset()
 	{
-		this.reset();
+		encounter_modifier::reset();
 		this.type = 29;
 		this.multiplier = 0.0;
 		this.step_duration = 150;
@@ -23029,7 +23029,7 @@ class super_encounter_down : encounter_modifier
 
 	void reset()
 	{
-		this.reset();
+		encounter_modifier::reset();
 		this.type = 40;
 		this.multiplier = 0.0;
 		this.step_duration = 400;
@@ -23051,7 +23051,7 @@ class ultra_encounter_down : encounter_modifier
 
 	void reset()
 	{
-		this.reset();
+		encounter_modifier::reset();
 		this.type = 44;
 		this.multiplier = 0.0;
 		this.step_duration = 800;
@@ -23073,7 +23073,7 @@ class revive : healer_item
 
 	void reset()
 	{
-		this.reset();
+		healer_item::reset();
 		this.type = 19;
 		this.set_name("Revive");
 		this.description = "A magical powder that when sprinkled on a dead creature will regenerate it to half health.";
@@ -23135,7 +23135,7 @@ class full_revive : revive
 
 	void reset()
 	{
-		this.reset();
+		healer_item::reset();
 		this.type = 41;
 		this.set_name("Full Revive");
 		this.description = "A magical powder that when sprinkled on a dead creature will regenerate it to full health.";
@@ -23160,7 +23160,7 @@ class life_tonic : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.type = 49;
 		this.select_user = true;
 		this.battle_item = false;
@@ -23219,7 +23219,7 @@ class key_item : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.item_classification = 3;
 		this.cost = -1;
 		this.field_item = false;
@@ -23246,7 +23246,7 @@ class rope : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 50;
 		this.set_name("Rope");
 		this.description = "A rope used to climb things.";
@@ -23265,7 +23265,7 @@ class swim_gear : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 58;
 		this.set_name("Swim Gear");
 		this.description = "Swimming gear of the highest quality. It insures swimming across even dangerous waters is safe.";
@@ -23285,7 +23285,7 @@ class engagement_ring : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 27;
 		this.set_name("Engagement Ring");
 		this.description = "A ring belonging to a troubled couple.";
@@ -23314,7 +23314,7 @@ class irod_pendent : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 31;
 		this.set_name("Irod Pendent");
 		this.description = "A small orb-like gem hangs from a thin metal chain. The gem reflects light in an odd, yet beautiful way.";
@@ -23346,7 +23346,7 @@ class holy_medallion : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 28;
 		this.set_name("Holy Medallion");
 		this.description = "A beautiful medallion. Though it appears as if it should be cold to the touch, it is in fact warm as if it had been placed near a fireplace for an hour before being touched. It never loses this heat.";
@@ -23422,7 +23422,7 @@ class manalith_key : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 53;
 		this.set_name("Manalith Key");
 		this.description = "A key to the Manalith Factory";
@@ -23441,7 +23441,7 @@ class storage_key : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 54;
 		this.set_name("Storage Key");
 		this.description = "A key to the storage basement in the Manalith Factory.";
@@ -23461,7 +23461,7 @@ class restricted_area_key : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 55;
 		this.set_name("Restricted Area Key");
 		this.description = "A key allowing top administrators access to a highly restricted door on the third floor.";
@@ -23481,7 +23481,7 @@ class prison_key : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 56;
 		this.set_name("Prison Key");
 		this.description = "A key to the prison in the Manalith Factory.";
@@ -23503,7 +23503,7 @@ class creature_container : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.type = 57;
 		@this.creature = null;
 		this.obtain_text = "";
@@ -23548,7 +23548,7 @@ class sacred_relic : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 38;
 		this.set_name("Sacred Relic");
 		this.description = "A replica of an ancient relic used by the third stadium leader in his stadium.";
@@ -23567,7 +23567,7 @@ class pocket_copter : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 33;
 		this.field_item = true;
 		this.set_name("Pocket Copter");
@@ -23639,7 +23639,7 @@ class stadium_key : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 	}
 
 }
@@ -23655,7 +23655,7 @@ class amplify_key : stadium_key
 
 	void reset()
 	{
-		this.reset();
+		stadium_key::reset();
 		this.type = 20;
 		this.set_name("Amplify Key");
 		this.description = "A key received for defeating the Hazeldale city Stadium. It has the image of a microphone on it.";
@@ -23674,7 +23674,7 @@ class classic_key : stadium_key
 
 	void reset()
 	{
-		this.reset();
+		stadium_key::reset();
 		this.type = 30;
 		this.set_name("Classic Key");
 		this.description = "A key received for defeating the Avalette city Stadium. It has the image of a plain man on it.";
@@ -23693,7 +23693,7 @@ class heaven_key : stadium_key
 
 	void reset()
 	{
-		this.reset();
+		stadium_key::reset();
 		this.type = 39;
 		this.set_name("Heaven Key");
 		this.description = "A key received for defeating the San-cot city Stadium. Printed on it is an image commonly used to represent the relationship between Zeognioss, Irroadium, and Tabalus.";
@@ -23712,7 +23712,7 @@ class silt_key : stadium_key
 
 	void reset()
 	{
-		this.reset();
+		stadium_key::reset();
 		this.type = 46;
 		this.set_name("Silt Key");
 		this.description = "A key received for defeating the Brightwater city Stadium. It has the image of a bunch of gravel surrounding a bubbling pit of mud on it.";
@@ -23731,7 +23731,7 @@ class bewitch_key : stadium_key
 
 	void reset()
 	{
-		this.reset();
+		stadium_key::reset();
 		this.type = 51;
 		this.set_name("Bewitch Key");
 		this.description = "A key received for defeating the Orianda city Stadium. It has the image of an old grinning woman holding a broomstick like a staff on it.";
@@ -23750,7 +23750,7 @@ class elemental_key : stadium_key
 
 	void reset()
 	{
-		this.reset();
+		stadium_key::reset();
 		this.type = 63;
 		this.set_name("Elemental Key");
 		this.description = "A key received for defeating the Verlorene city Stadium. It has the image of a rainbow surrounded by differently colored clouds on it.";
@@ -23769,7 +23769,7 @@ class spark_key : stadium_key
 
 	void reset()
 	{
-		this.reset();
+		stadium_key::reset();
 		this.type = 64;
 		this.set_name("Spark Key");
 		this.description = "A key received for defeating the Snowstar city Stadium. It has the image of two large thunderclouds shooting out brilliant streaks of lightning on it.";
@@ -23788,7 +23788,7 @@ class daedalus_dust : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.set_name("Daedalus Dust");
 		this.type = 18;
 		this.cost = 600;
@@ -23827,7 +23827,7 @@ class rare_jewel : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.type = 17;
 		this.field_item = false;
 		this.set_name("Rare Jewel");
@@ -23847,7 +23847,7 @@ class antique_jewel : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.type = 65;
 		this.field_item = false;
 		this.set_name("Antique Jewel");
@@ -23868,7 +23868,7 @@ class ice_crystal : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 66;
 		this.set_name("Ice Crystal");
 		this.description = "A beautiful chunk of solid ice.";
@@ -23890,7 +23890,7 @@ class capture_item : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.select_user = true;
 		this.multiplier = 0.0;
 		this.target_self = false;
@@ -23977,7 +23977,7 @@ class mananet : capture_item
 
 	void reset()
 	{
-		this.reset();
+		capture_item::reset();
 		this.type = 10;
 		this.set_name("Mananet");
 		this.cost = 100;
@@ -23998,7 +23998,7 @@ class meganet : capture_item
 
 	void reset()
 	{
-		this.reset();
+		capture_item::reset();
 		this.type = 23;
 		this.set_name("Meganet");
 		this.cost = 350;
@@ -24019,7 +24019,7 @@ class giganet : capture_item
 
 	void reset()
 	{
-		this.reset();
+		capture_item::reset();
 		this.type = 24;
 		this.set_name("Giganet");
 		this.cost = 1000;
@@ -24039,7 +24039,7 @@ class gamanet : capture_item
 
 	void reset()
 	{
-		this.reset();
+		capture_item::reset();
 		this.type = 68;
 		this.set_name("Gamanet");
 		this.cost = 20000;
@@ -24061,7 +24061,7 @@ class rainbow_talisman : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 69;
 		this.set_name("Rainbow Talisman");
 		this.description = "A large stone which seems to have a natural rainbow coloration. When used at the Tangeria Tower, something extraordinary may occur.";
@@ -24093,7 +24093,7 @@ class golden_metal : hold_item
 
 	void reset()
 	{
-		this.reset();
+		hold_item::reset();
 		this.type = 70;
 		this.multiplier = 1.5;
 		this.set_name("Golden Metal");
@@ -24113,7 +24113,7 @@ class arcade_case : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 71;
 		this.set_name("Arcade Case");
 		this.description = "A case used to store arcade related objects.";
@@ -24139,7 +24139,7 @@ class combat_recorder : key_item
 
 	void reset()
 	{
-		this.reset();
+		key_item::reset();
 		this.type = 72;
 		this.set_name("Combat Recorder");
 		this.description = "A device used to play back recorded battles.";
@@ -24166,7 +24166,7 @@ class stat_item : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.select_user = true;
 		this.stat_changes.resize(0);
 		this.field_item = false;
@@ -24233,7 +24233,7 @@ class power_potion : stat_item
 
 	void reset()
 	{
-		this.reset();
+		stat_item::reset();
 		this.type = 25;
 		this.add_stat_change(1, 2, 100);
 		this.set_name("Power Potion");
@@ -24253,7 +24253,7 @@ class defensive_potion : stat_item
 
 	void reset()
 	{
-		this.reset();
+		stat_item::reset();
 		this.type = 26;
 		this.add_stat_change(2, 2, 100);
 		this.set_name("Defensive Potion");
@@ -24273,7 +24273,7 @@ class speedy_potion : stat_item
 
 	void reset()
 	{
-		this.reset();
+		stat_item::reset();
 		this.type = 36;
 		this.add_stat_change(5, 2, 100);
 		this.set_name("Speedy Potion");
@@ -24293,7 +24293,7 @@ class optical_potion : stat_item
 
 	void reset()
 	{
-		this.reset();
+		stat_item::reset();
 		this.type = 59;
 		this.add_stat_change(7, 2, 100);
 		this.set_name("Optical Potion");
@@ -24313,7 +24313,7 @@ class magic_potion : stat_item
 
 	void reset()
 	{
-		this.reset();
+		stat_item::reset();
 		this.type = 60;
 		this.add_stat_change(3, 1, 100);
 		this.add_stat_change(4, 1, 100);
@@ -24334,7 +24334,7 @@ class charmed_potion : stat_item
 
 	void reset()
 	{
-		this.reset();
+		stat_item::reset();
 		this.type = 61;
 		this.add_stat_change(3, 2, 100);
 		this.set_name("Charmed Potion");
@@ -24354,7 +24354,7 @@ class aura_potion : stat_item
 
 	void reset()
 	{
-		this.reset();
+		stat_item::reset();
 		this.type = 62;
 		this.add_stat_change(4, 2, 100);
 		this.set_name("Aura Potion");
@@ -24438,7 +24438,7 @@ class healer_item : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.select_user = true;
 		this.healing_amount = 0;
 		this.healing_percent = 0;
@@ -24459,7 +24459,7 @@ class wine : herb
 
 	void reset()
 	{
-		this.reset();
+		healer_item::reset();
 		this.set_name("Wine Bottle");
 		this.type = 8;
 		this.cost = 20;
@@ -24469,7 +24469,7 @@ class wine : herb
 
 	bool use()
 	{
-		if (this.use())
+		if (healer_item::use())
 		{
 			if (this.user.has_flag(2))
 			{
@@ -24502,7 +24502,7 @@ class levelup_herb : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.type = 22;
 		this.select_user = true;
 		this.battle_item = false;
@@ -24551,7 +24551,7 @@ class transformation_item : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.select_user = true;
 	}
 
@@ -24633,7 +24633,7 @@ class update_installer : transformation_item
 
 	void reset()
 	{
-		this.reset();
+		transformation_item::reset();
 		this.set_name("Update Installer");
 		this.type = 12;
 		this.cost = 5000;
@@ -24653,7 +24653,7 @@ class star_element : transformation_item
 
 	void reset()
 	{
-		this.reset();
+		transformation_item::reset();
 		this.set_name("Star Element");
 		this.type = 13;
 		this.cost = 5000;
@@ -24673,7 +24673,7 @@ class smoke_element : transformation_item
 
 	void reset()
 	{
-		this.reset();
+		transformation_item::reset();
 		this.set_name("Smoke Element");
 		this.type = 21;
 		this.cost = 5000;
@@ -24693,7 +24693,7 @@ class lightning_element : transformation_item
 
 	void reset()
 	{
-		this.reset();
+		transformation_item::reset();
 		this.set_name("Lightning Element");
 		this.type = 14;
 		this.cost = 5000;
@@ -24713,7 +24713,7 @@ class soulless_heartstone : transformation_item
 
 	void reset()
 	{
-		this.reset();
+		transformation_item::reset();
 		this.set_name("Soulless Heartstone");
 		this.type = 32;
 		this.cost = 5000;
@@ -24736,7 +24736,7 @@ class status_cure : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.select_user = true;
 		this.battle_item = true;
 		this.item_classification = 1;
@@ -24848,7 +24848,7 @@ class antidote : status_cure
 
 	void reset()
 	{
-		this.reset();
+		status_cure::reset();
 		this.set_name("Antidote");
 		this.type = 3;
 		this.cost = 50;
@@ -24871,7 +24871,7 @@ class scorch_ointment : status_cure
 
 	void reset()
 	{
-		this.reset();
+		status_cure::reset();
 		this.set_name("Scorch Ointment");
 		this.type = 4;
 		this.cost = 50;
@@ -24893,7 +24893,7 @@ class smelling_salts : status_cure
 
 	void reset()
 	{
-		this.reset();
+		status_cure::reset();
 		this.set_name("Smelling Salts");
 		this.type = 15;
 		this.cost = 50;
@@ -24921,7 +24921,7 @@ class paralysis_vaccine : status_cure
 
 	void reset()
 	{
-		this.reset();
+		status_cure::reset();
 		this.set_name("Paralysis Vaccine");
 		this.type = 5;
 		this.cost = 50;
@@ -24943,7 +24943,7 @@ class total_cure : status_cure
 
 	void reset()
 	{
-		this.reset();
+		status_cure::reset();
 		this.set_name("Total Cure");
 		this.type = 35;
 		this.cost = 550;
@@ -24965,7 +24965,7 @@ class magic_restorative : healer_item
 
 	void reset()
 	{
-		this.reset();
+		healer_item::reset();
 		this.set_name("Magic Restorative");
 		this.type = 6;
 		this.cost = 80;
@@ -25033,7 +25033,7 @@ class flier : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.set_name("Flier");
 		this.type = 0;
 		this.cost = 30;
@@ -25104,7 +25104,7 @@ class melton_farm : flier
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.set_name("Melton Farm Flier");
 		this.type = 1;
 		this.cost = -1;
@@ -25121,7 +25121,7 @@ class melton_farm : flier
 		bool v11;
 		uint v12;
 		bool v14;
-		if (this.use())
+		if (flier::use())
 		{
 			@v4 = map_from_name("vensek");
 			v8 = 0;
@@ -25196,7 +25196,7 @@ class action_item : item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.sound_file = "";
 		this.action_file = "";
 	}
@@ -25265,7 +25265,7 @@ class walking_speed_booster : action_item
 
 	void reset()
 	{
-		this.reset();
+		item::reset();
 		this.type = 52;
 		this.modifier = 0;
 		this.action_file = "speed_booster";
@@ -25307,7 +25307,7 @@ class newspaper : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 23;
 		this.pan_step = 2.7f;
 		this.volume_step = 2.1f;
@@ -25743,7 +25743,7 @@ class benediction : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 0;
 		this.runs = 3;
 		this.set_name("Benediction");
@@ -25768,7 +25768,7 @@ class mana_conversion : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.runs = 2;
 		this.set_name("Mana Conversion");
 		this.description = "When the Manamon is hurt, it regains half the damage dealt as magic points.";
@@ -25806,7 +25806,7 @@ class domesticate : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 2;
 		this.runs = 1;
 		this.set_name("Domesticate");
@@ -25832,7 +25832,7 @@ class antitoxin : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 3;
 		this.set_name("Antitoxin");
 		this.description = "The antibodies in the Manamon's body make it immune to poison.";
@@ -25854,7 +25854,7 @@ class extended_memory : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 4;
 		this.set_name("Extended Memory");
 		this.allowed_owner_skills = 7;
@@ -25873,7 +25873,7 @@ class poisonous_essence : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 5;
 		this.runs = 5;
 		this.add_status(0, 5, false, -1, -1);
@@ -25909,7 +25909,7 @@ class vibration : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 6;
 		this.runs = 12;
 		this.set_name("Vibration");
@@ -25949,7 +25949,7 @@ class hard_hearing : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 7;
 		this.runs = 14;
 		this.set_name("Hard Hearing");
@@ -25975,7 +25975,7 @@ class high_voltage : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 8;
 		this.runs = 12;
 		this.add_status(4, 30, false, -1, -1);
@@ -26011,7 +26011,7 @@ class entrap : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 9;
 		this.runs = 14;
 		this.set_name("Entrap");
@@ -26032,7 +26032,7 @@ class thorny_body : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 10;
 		this.runs = 12;
 		this.set_name("Thorny Body");
@@ -26075,7 +26075,7 @@ class dishearten : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 11;
 		this.runs = 0;
 		this.set_name("Dishearten");
@@ -26108,7 +26108,7 @@ class aptitude : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 12;
 		this.set_name("Aptitude");
 		this.description = "The user cannot lose usage points.";
@@ -26132,7 +26132,7 @@ class slippery_skin : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 13;
 		this.set_name("Slippery Skin");
 		this.description = "Its slippery skin prevents it from becoming trapped.";
@@ -26152,7 +26152,7 @@ class panic : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 14;
 		this.runs = 14;
 		this.set_name("Panic");
@@ -26184,7 +26184,7 @@ class hot_blooded : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 15;
 		this.runs = 12;
 		this.add_status(3, 30, false, -1, -1);
@@ -26221,7 +26221,7 @@ class clear_mind : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 16;
 		this.set_name("Clear Mind");
 		this.description = "Its clear head prevents it from becoming confused, berserk, or horrified.";
@@ -26244,7 +26244,7 @@ class absorbent : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 17;
 		this.runs = 14;
 		this.set_name("Absorbent");
@@ -26269,7 +26269,7 @@ class skin_armor : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 18;
 		this.runs = 14;
 		this.set_name("Skin Armor");
@@ -26297,7 +26297,7 @@ class seedy_heart : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 19;
 		this.runs = 14;
 		this.set_name("Seedy Heart");
@@ -26329,7 +26329,7 @@ class steel_armor : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 20;
 		this.runs = 14;
 		this.set_name("Steel Armor");
@@ -26357,7 +26357,7 @@ class heavy_hitter : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 21;
 		this.runs = 5;
 		this.add_status(6, 10, false, -1, -1);
@@ -26397,7 +26397,7 @@ class avenging_spirit : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 22;
 		this.runs = 12;
 		this.set_name("Avenging Spirit");
@@ -26448,7 +26448,7 @@ class minature_body : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 23;
 		this.runs = 0;
 		this.set_name("Minature Body");
@@ -26473,7 +26473,7 @@ class super_dodger : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 24;
 		this.runs = 12;
 		this.set_name("Super Dodger");
@@ -26505,7 +26505,7 @@ class levitation : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 25;
 		this.runs = 14;
 		this.set_name("Levitation");
@@ -26530,7 +26530,7 @@ class burning_heart : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 26;
 		this.runs = 14;
 		this.set_name("Burning Heart");
@@ -26562,7 +26562,7 @@ class normality : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 27;
 		this.runs = 14;
 		this.set_name("Normality");
@@ -26595,7 +26595,7 @@ class frostfoot : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 28;
 		this.runs = 12;
 		this.set_name("Frostfoot");
@@ -26634,7 +26634,7 @@ class drowned_heart : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 29;
 		this.runs = 14;
 		this.set_name("Drowned Heart");
@@ -26666,7 +26666,7 @@ class misusage : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 30;
 		this.runs = 11;
 		this.set_name("Misusage");
@@ -26717,7 +26717,7 @@ class soulless : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 31;
 		this.set_name("Soulless");
 		this.description = "The Manamon is immune to recurring health draining attacks such as Implant and De-soul.";
@@ -26739,7 +26739,7 @@ class antivirus : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 32;
 		this.set_name("Antivirus");
 		this.description = "The antibodies in the Manamon's body make it immune to death plague disease.";
@@ -26759,7 +26759,7 @@ class elemental_armor : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 33;
 		this.runs = 14;
 		this.set_name("Elemental Armor");
@@ -26788,7 +26788,7 @@ class natural_healing : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 34;
 		this.runs = 13;
 		this.set_name("Natural Healing");
@@ -26827,7 +26827,7 @@ class stable_health : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 35;
 		this.runs = 14;
 		this.set_name("Stable Health");
@@ -26875,7 +26875,7 @@ class realism : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 36;
 		this.set_name("Realism");
 		this.description = "The manamon's realistic and logical mind prevents it from becoming cursed. It also prevents the moves Night Terror and Death Cry from effecting the Manamon.";
@@ -26898,7 +26898,7 @@ class sleepless : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 37;
 		this.set_name("Sleepless");
 		this.description = "The Manamon is unable to fall asleep.";
@@ -26919,7 +26919,7 @@ class irroadium_scales : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 38;
 		this.set_name("Irroadium Scales");
 		this.description = "The Manamon is protected against a variety of ailments.";
@@ -26946,7 +26946,7 @@ class irroadium_stat_regulator : ability
 
 	void reset()
 	{
-		this.reset();
+		ability::reset();
 		this.type = 39;
 		this.runs = 13;
 		this.set_name("Irroadium Stat Regulator");
@@ -27247,7 +27247,7 @@ class poison : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 0;
 		this.set_name("Poison");
 		this.runs = 6;
@@ -27320,7 +27320,7 @@ class protection : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 2;
 		this.runs = 4;
 		this.set_pseudo();
@@ -27334,7 +27334,7 @@ class protection : status
 	void infect()
 	{
 		this.length = 0;
-		this.infect();
+		status::infect();
 	}
 
 	void speak_infect_text()
@@ -27359,7 +27359,7 @@ class stat_changer : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 22;
 		this.runs = 13;
 		this.length = -1;
@@ -27399,7 +27399,7 @@ class lethal_poison : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 1;
 		this.set_name("Lethal Poison");
 		this.runs = 6;
@@ -27464,7 +27464,7 @@ class death_plague : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 5;
 		this.set_name("Death Plague");
 		this.runs = 13;
@@ -27527,7 +27527,7 @@ class scorch : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 3;
 		this.set_name("scorch");
 		this.runs = 6;
@@ -27584,7 +27584,7 @@ class trap_damage : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 8;
 		this.runs = 13;
 		this.set_pseudo();
@@ -27614,7 +27614,7 @@ class trap_damage : status
 
 	void infect()
 	{
-		this.infect();
+		status::infect();
 		if (!this.ends_with_user_death)
 		{
 			return;
@@ -27682,7 +27682,7 @@ class frozen : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 16;
 		this.set_name("Frozen");
 		this.runs = 7;
@@ -27714,7 +27714,7 @@ class frozen : status
 
 	void infect()
 	{
-		this.infect();
+		status::infect();
 	}
 
 	void speak_infect_text()
@@ -27724,7 +27724,7 @@ class frozen : status
 
 	void uninfect()
 	{
-		this.uninfect();
+		status::uninfect();
 	}
 
 	void speak_uninfect_text()
@@ -27763,7 +27763,7 @@ class health_drain : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.runs = 13;
 		this.pseudo_status = true;
 		this.persistent = false;
@@ -27860,7 +27860,7 @@ class health_drain : status
 		@this.receive_party = fight.get_friendly_party(v1);
 		this.receive_index = get_party_member_index(this.receive_party, v1);
 		@this.last_receiver = this.receive_party[this.receive_index];
-		this.infect();
+		status::infect();
 	}
 
 	void speak_uninfect_text()
@@ -27902,7 +27902,7 @@ class desoul_status : health_drain
 
 	void reset()
 	{
-		this.reset();
+		health_drain::reset();
 		this.type = 14;
 		this.set_name("De-soul");
 		this.percent_to_heal = 50.0;
@@ -27927,7 +27927,7 @@ class implant_status : health_drain
 
 	void reset()
 	{
-		this.reset();
+		health_drain::reset();
 		this.type = 18;
 		this.set_name("Implant");
 		this.percent_to_heal = 50.0;
@@ -27952,7 +27952,7 @@ class curse : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 20;
 		this.set_name("Curse");
 		this.runs = 6;
@@ -27992,7 +27992,7 @@ class night_terror_status : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 21;
 		this.set_name("Night Terror");
 		this.persistent = false;
@@ -28055,7 +28055,7 @@ class health_restore : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 15;
 		this.runs = 13;
 		this.pseudo_status = true;
@@ -28103,7 +28103,7 @@ class element_boost : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 9;
 		this.runs = 6;
 		this.set_pseudo();
@@ -28123,7 +28123,7 @@ class element_boost : status
 	{
 		uint v1;
 		uint v3;
-		this.infect();
+		status::infect();
 		v1 = this.modifiers.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -28142,7 +28142,7 @@ class element_boost : status
 		uint v1;
 		uint v3;
 		int v4;
-		this.uninfect();
+		status::uninfect();
 		v1 = this.modifiers.length();
 		v3 = 0;
 		while (v3 < v1)
@@ -28194,7 +28194,7 @@ class sleep_status : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 10;
 		this.set_name("Sleep");
 		this.runs = 7;
@@ -28224,7 +28224,7 @@ class sleep_status : status
 		{
 			this.length = random(1, 4);
 		}
-		this.infect();
+		status::infect();
 	}
 
 	void speak_infect_text()
@@ -28234,7 +28234,7 @@ class sleep_status : status
 
 	void uninfect()
 	{
-		this.uninfect();
+		status::uninfect();
 	}
 
 	void speak_uninfect_text()
@@ -28255,7 +28255,7 @@ class death_cry_status : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 11;
 		this.set_name("Death Cry");
 		this.runs = 6;
@@ -28282,7 +28282,7 @@ class death_cry_status : status
 	void infect()
 	{
 		this.length = -1;
-		this.infect();
+		status::infect();
 	}
 
 	void speak_infect_text()
@@ -28291,7 +28291,7 @@ class death_cry_status : status
 
 	void uninfect()
 	{
-		this.uninfect();
+		status::uninfect();
 	}
 
 	void speak_uninfect_text()
@@ -28311,7 +28311,7 @@ class paralysis : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 4;
 		this.set_name("Paralysis");
 		this.runs = 7;
@@ -28364,7 +28364,7 @@ class confusion : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 6;
 		this.set_name("Confusion");
 		this.runs = 7;
@@ -28395,7 +28395,7 @@ class confusion : status
 	void infect()
 	{
 		this.length = random(1, 5);
-		this.infect();
+		status::infect();
 	}
 
 	void speak_infect_text()
@@ -28405,7 +28405,7 @@ class confusion : status
 
 	void uninfect()
 	{
-		this.uninfect();
+		status::uninfect();
 	}
 
 	void speak_uninfect_text()
@@ -28431,7 +28431,7 @@ class berserk : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 7;
 		this.set_name("Berserk");
 		this.runs = 4;
@@ -28469,7 +28469,7 @@ class berserk : status
 	void infect()
 	{
 		this.length = random(1, 5);
-		this.infect();
+		status::infect();
 	}
 
 	void speak_infect_text()
@@ -28479,7 +28479,7 @@ class berserk : status
 
 	void uninfect()
 	{
-		this.uninfect();
+		status::uninfect();
 	}
 
 	void speak_uninfect_text()
@@ -28505,7 +28505,7 @@ class horrify_status : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 12;
 		this.set_name("horrify");
 		this.runs = 7;
@@ -28532,7 +28532,7 @@ class horrify_status : status
 	void infect()
 	{
 		this.length = -1;
-		this.infect();
+		status::infect();
 	}
 
 	void speak_infect_text()
@@ -28542,7 +28542,7 @@ class horrify_status : status
 
 	void uninfect()
 	{
-		this.uninfect();
+		status::uninfect();
 	}
 
 	void speak_uninfect_text()
@@ -28563,7 +28563,7 @@ class stifle_status : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 13;
 		this.runs = 4;
 		this.set_pseudo();
@@ -28615,7 +28615,7 @@ class restrain_status : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 17;
 		this.runs = 4;
 		this.set_pseudo();
@@ -28668,7 +28668,7 @@ class adrenaline_penalty : status
 
 	void reset()
 	{
-		this.reset();
+		status::reset();
 		this.type = 19;
 		this.set_name("Adrenaline Penalty");
 		this.runs = 6;
@@ -34179,7 +34179,7 @@ class dynamic_menu
 										return -1;
 									}
 								}
-								else if (!screen_reader_speak_interrupt(this.speech_output, p0))
+								else if (!m1_screen_reader_speak_interrupt(this.speech_output, p0))
 								{
 									return -1;
 								}
@@ -34236,7 +34236,7 @@ class dynamic_menu
 											return -1;
 										}
 									}
-									else if (!screen_reader_speak_interrupt(this.speech_output, v25))
+									else if (!m1_screen_reader_speak_interrupt(this.speech_output, v25))
 									{
 										this.running = false;
 										return -1;
@@ -34304,7 +34304,7 @@ class dynamic_menu
 											v4 = true;
 											continue;
 										}
-										if (!screen_reader_speak(this.speech_output, this.item_list[this.menu_position - 1].option))
+										if (!m1_screen_reader_speak(this.speech_output, this.item_list[this.menu_position - 1].option))
 										{
 											this.running = false;
 											return -1;
@@ -35857,7 +35857,7 @@ class bone_dagger : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 0;
 		this.set_stat_boost(1, 5, -1.0);
@@ -35879,7 +35879,7 @@ class bone_dagger2 : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 2;
 		this.set_stat_boost(1, 5, -1.0);
@@ -35900,7 +35900,7 @@ class power_dagger : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 3;
 		this.set_stat_boost(1, 12, -1.0);
@@ -35923,7 +35923,7 @@ class fire_suit : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 4;
 		this.add_element_modifier(1, 0.5, false);
@@ -35945,7 +35945,7 @@ class aqua_suit : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 5;
 		this.add_element_modifier(2, 0.5, false);
@@ -35967,7 +35967,7 @@ class nature_suit : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 6;
 		this.add_element_modifier(3, 0.5, false);
@@ -35989,7 +35989,7 @@ class stone_guard : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 38;
 		this.add_element_modifier(19, 0.5, false);
@@ -36011,7 +36011,7 @@ class rapid_cloak : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 7;
 		this.set_stat_boost(2, 0, 0.8500000000000001);
@@ -36036,7 +36036,7 @@ class small_shield : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 8;
 		this.set_stat_boost(2, 7, -1.0);
@@ -36059,7 +36059,7 @@ class megaphone : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 1;
 		this.set_name("Megaphone");
@@ -36081,7 +36081,7 @@ class earplugs : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 9;
 		this.add_element_modifier(17, 0.7500000000000001, false);
@@ -36103,7 +36103,7 @@ class holy_robe : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 10;
 		this.add_element_modifier(9, 0.0, false);
@@ -36124,7 +36124,7 @@ class heavy_blade : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 11;
 		this.set_stat_boost(1, 0, 1.5);
@@ -36148,7 +36148,7 @@ class gas_mask : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 12;
 		this.add_element_modifier(16, 0.9, false);
@@ -36172,7 +36172,7 @@ class shadow_dagger : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 14;
 		this.set_stat_boost(1, 0, 1.1300000000000001);
@@ -36196,7 +36196,7 @@ class torch_hammer : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 17;
 		this.add_element_modifier(1, 1.25, true);
@@ -36221,7 +36221,7 @@ class marine_cannon : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 18;
 		this.add_element_modifier(2, 1.25, true);
@@ -36246,7 +36246,7 @@ class willow_hammer : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 19;
 		this.add_element_modifier(3, 1.25, true);
@@ -36271,7 +36271,7 @@ class padded_vest : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 13;
 		this.critical_hit_protection = true;
@@ -36292,7 +36292,7 @@ class classic_shield : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 15;
 		this.add_element_modifier(14, 0.9, false);
@@ -36314,7 +36314,7 @@ class blessed_necklace : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 4;
 		this.type = 21;
 		this.add_element_modifier(11, 0.0, false);
@@ -36336,7 +36336,7 @@ class gravity_magnet : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 25;
 		this.add_immunity_negation(7, 2.0);
@@ -36357,7 +36357,7 @@ class broomstick : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 4;
 		this.type = 26;
 		this.add_element_modifier(15, 0.0, false);
@@ -36378,7 +36378,7 @@ class powerhit_bracer : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 28;
 		this.set_stat_boost(2, -5, -1.0);
@@ -36409,7 +36409,7 @@ class ice_dagger : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 27;
 		this.add_element_modifier(12, 1.2, true);
@@ -36430,7 +36430,7 @@ class spirit_staff : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 16;
 		this.add_immunity_negation(9, 0.5);
@@ -36451,7 +36451,7 @@ class spirit_staff2 : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 23;
 		this.add_immunity_negation(9, 1.0);
@@ -36472,7 +36472,7 @@ class lightning_rod : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 24;
 		this.add_immunity_negation(15, 1.0);
@@ -36493,7 +36493,7 @@ class holy_ring : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 4;
 		this.type = 20;
 		this.set_stat_boost(1, 5, -1.0);
@@ -36520,7 +36520,7 @@ class bone_club : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 22;
 		this.set_stat_boost(1, 0, 1.25);
@@ -36545,7 +36545,7 @@ class snow_shield : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 29;
 		this.add_element_modifier(12, 0.8, false);
@@ -36566,7 +36566,7 @@ class rubber_gloves : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 30;
 		this.add_element_modifier(4, 0.0, false);
@@ -36597,7 +36597,7 @@ class chain_shield : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 31;
 		this.set_stat_boost(2, 0, 1.1);
@@ -36621,7 +36621,7 @@ class power_bracelet : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 4;
 		this.type = 33;
 		this.set_stat_boost(1, 25, -1.0);
@@ -36652,7 +36652,7 @@ class technique_cloak : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 34;
 		this.set_name("Technique Cloak");
@@ -36698,7 +36698,7 @@ class speed_anklet : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 4;
 		this.type = 32;
 		this.set_stat_boost(5, 0, 1.1);
@@ -36721,7 +36721,7 @@ class dimbranch_club : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 35;
 		this.set_stat_boost(1, 5, -1.0);
@@ -36744,7 +36744,7 @@ class elemental_crown : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 36;
 		this.add_element_modifier(1, 0.9, false);
@@ -36768,7 +36768,7 @@ class yellow_star : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 37;
 		this.set_name("Yellow Star");
@@ -36789,7 +36789,7 @@ class gold_shield : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 39;
 		this.set_stat_boost(2, 30, -1.0);
@@ -36812,7 +36812,7 @@ class sword_of_the_undead : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 40;
 		this.add_element_modifier(10, 1.2, true);
@@ -36834,7 +36834,7 @@ class mount_cindar_torch : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 41;
 		this.set_stat_boost(3, -5, -1.0);
@@ -36857,7 +36857,7 @@ class super_guardian : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 42;
 		this.set_stat_boost(5, -10, -1.0);
@@ -36887,7 +36887,7 @@ class detuned_bell : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 43;
 		this.add_skill(39);
@@ -36908,7 +36908,7 @@ class fairy_suit : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 44;
 		this.add_element_modifier(5, 0.7000000000000001, false);
@@ -36930,7 +36930,7 @@ class purple_ring : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 4;
 		this.type = 45;
 		this.add_element_modifier(14, 1.5, true);
@@ -36957,7 +36957,7 @@ class placebot_armor : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 46;
 		this.set_stat_boost(2, 0, 1.5);
@@ -36980,7 +36980,7 @@ class placebot_sword : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 47;
 		this.set_stat_boost(1, 0, 2.0);
@@ -37002,7 +37002,7 @@ class placebot_staff : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 48;
 		this.set_stat_boost(3, 0, 2.0);
@@ -37024,7 +37024,7 @@ class placebot_power_add_on : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 49;
 		this.set_stat_boost(1, 0, 1.5);
@@ -37047,7 +37047,7 @@ class placebot_wheels : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 50;
 		this.set_stat_boost(5, 0, 2.0);
@@ -37069,7 +37069,7 @@ class placebot_arsenal : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 51;
 		this.add_skill(38);
@@ -37130,7 +37130,7 @@ class razor_talon : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 52;
 		this.set_stat_boost(1, 0, 0.9);
@@ -37157,7 +37157,7 @@ class grandlan_clay : equipment
 		bool v1_0;
 		bool v1_1;
 		int v2;
-		this.reset();
+		equipment::reset();
 		this.kind = 4;
 		this.type = 53;
 		v2 = 1;
@@ -37210,7 +37210,7 @@ class haunted_hat : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 4;
 		this.type = 54;
 		this.set_name("Haunted Hat");
@@ -37233,7 +37233,7 @@ class polar_bug : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 55;
 		this.add_element_modifier(12, 0.0, false);
@@ -37255,7 +37255,7 @@ class venomous_lance : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 56;
 		this.add_element_modifier(16, 1.25, true);
@@ -37276,7 +37276,7 @@ class altered_gas_mask : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 3;
 		this.type = 57;
 		this.add_status_immunity(0);
@@ -37298,7 +37298,7 @@ class mega_mic : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 0;
 		this.type = 58;
 		this.add_skill(208);
@@ -37321,7 +37321,7 @@ class headstone_amulet : equipment
 
 	void reset()
 	{
-		this.reset();
+		equipment::reset();
 		this.kind = 4;
 		this.type = 59;
 		this.add_element_modifier(13, 0.0, false);
@@ -38323,7 +38323,7 @@ class claw_swipe : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 40;
 		this.set_max_up(40);
@@ -38347,7 +38347,7 @@ class headbutt : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 35;
 		this.set_max_up(40);
@@ -38372,7 +38372,7 @@ class evil_eyes : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(35);
 		this.set_type(2);
@@ -38397,7 +38397,7 @@ class sneer : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(25);
 		this.set_type(3);
@@ -38422,7 +38422,7 @@ class quicken : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(15);
 		this.set_type(5);
@@ -38446,7 +38446,7 @@ class pounce : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 45;
 		this.set_max_up(40);
@@ -38470,7 +38470,7 @@ class exorcise : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(15);
 		this.set_type(7);
@@ -38495,7 +38495,7 @@ class swoop : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 35;
 		this.set_max_up(20);
@@ -38519,7 +38519,7 @@ class holy_water : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 40;
 		this.set_max_up(25);
@@ -38546,7 +38546,7 @@ class bugbite : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 30;
 		this.set_max_up(35);
@@ -38570,7 +38570,7 @@ class batter_branch : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 40;
 		this.set_max_up(20);
@@ -38596,7 +38596,7 @@ class venom_shot : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 35;
 		this.set_max_up(35);
@@ -38622,7 +38622,7 @@ class fire_breath : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 45;
 		this.set_max_up(25);
@@ -38649,7 +38649,7 @@ class tidal_wave : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 45;
 		this.set_max_up(25);
@@ -38675,7 +38675,7 @@ class thicken : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(20);
 		this.set_type(15);
@@ -38699,7 +38699,7 @@ class electric_shock : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 40;
 		this.set_max_up(30);
@@ -38725,7 +38725,7 @@ class laser_arm : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 65;
 		this.set_max_up(15);
@@ -38751,7 +38751,7 @@ class metal_fist : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 35;
 		this.set_max_up(20);
@@ -38777,7 +38777,7 @@ class aura_master : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 60;
 		this.set_max_up(20);
@@ -38802,7 +38802,7 @@ class sandy_wind : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(35);
 		this.set_type(20);
@@ -38827,7 +38827,7 @@ class magic_lights : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(20);
 		this.set_type(21);
@@ -38852,7 +38852,7 @@ class bite : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 55;
 		this.set_max_up(30);
@@ -38877,7 +38877,7 @@ class growl : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(25);
 		this.set_type(4);
@@ -38904,7 +38904,7 @@ class sonic_boom : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 35;
 		this.set_max_up(35);
@@ -38930,7 +38930,7 @@ class focus : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 3;
 		this.set_max_up(20);
 		this.set_type(24);
@@ -38956,7 +38956,7 @@ class fireball_flurry : skill
 	void reset()
 	{
 		array<int>@ t1;
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 10;
 		this.set_max_up(20);
@@ -38986,7 +38986,7 @@ class sharpen : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(20);
 		this.set_type(26);
@@ -39010,7 +39010,7 @@ class mana_boost : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(15);
 		this.set_type(27);
@@ -39034,7 +39034,7 @@ class fear_feed : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 30;
 		this.set_max_up(15);
@@ -39060,7 +39060,7 @@ class stagnant_goo : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(35);
 		this.set_type(29);
@@ -39085,7 +39085,7 @@ class wind_force : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 65;
 		this.set_max_up(15);
@@ -39111,7 +39111,7 @@ class smoke_and_mirrors : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(20);
 		this.set_type(31);
@@ -39137,7 +39137,7 @@ class dark_gift : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(35);
 		this.set_type(32);
@@ -39162,7 +39162,7 @@ class scourge_tail : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 70;
 		this.set_max_up(15);
@@ -39187,7 +39187,7 @@ class smoke_shield : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(10);
 		this.set_type(34);
@@ -39212,7 +39212,7 @@ class blaze_rampage : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 90;
 		this.set_max_up(10);
@@ -39237,7 +39237,7 @@ class charge_tackle : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 30;
 		this.set_max_up(20);
@@ -39262,7 +39262,7 @@ class ash_rain : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.set_type(37);
@@ -39287,7 +39287,7 @@ class flame_blizzard : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 115;
 		this.set_max_up(5);
@@ -39314,7 +39314,7 @@ class dissonant_chime : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(20);
 		this.set_type(39);
@@ -39340,7 +39340,7 @@ class slam : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 70;
 		this.set_max_up(20);
@@ -39365,7 +39365,7 @@ class aqua_zap : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 0;
 		this.set_max_up(17);
@@ -39393,7 +39393,7 @@ class mud_ball : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 10;
 		this.set_max_up(28);
@@ -39421,7 +39421,7 @@ class pummel : skill
 	void reset()
 	{
 		array<int>@ t1;
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 13;
 		this.set_max_up(15);
@@ -39449,7 +39449,7 @@ class drench : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 90;
 		this.set_max_up(12);
@@ -39474,7 +39474,7 @@ class aerial_vision : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(10);
 		this.set_type(45);
@@ -39498,7 +39498,7 @@ class storm_rush : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 120;
 		this.set_max_up(5);
@@ -39525,7 +39525,7 @@ class entangle : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(22);
 		this.set_type(47);
@@ -39549,7 +39549,7 @@ class uproot : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 6;
 		this.effect_points = 0;
 		this.set_max_up(5);
@@ -39574,7 +39574,7 @@ class sleep_spray : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.set_type(49);
@@ -39599,7 +39599,7 @@ class toxic_spray : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.set_type(50);
@@ -39624,7 +39624,7 @@ class stun_spray : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.set_type(51);
@@ -39649,7 +39649,7 @@ class photosynthesis : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 1;
 		this.set_max_up(10);
 		this.set_type(52);
@@ -39674,7 +39674,7 @@ class earthquake : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 100;
 		this.set_max_up(8);
@@ -39700,7 +39700,7 @@ class condemn : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(18);
 		this.set_type(54);
@@ -39725,7 +39725,7 @@ class divine_protection : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 7;
 		this.set_max_up(10);
 		this.set_type(55);
@@ -39749,7 +39749,7 @@ class holy_light : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 60;
 		this.set_max_up(20);
@@ -39775,7 +39775,7 @@ class white_lance : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 110;
 		this.set_max_up(7);
@@ -39800,7 +39800,7 @@ class shred : skill
 	void reset()
 	{
 		array<int>@ t1;
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 17;
 		this.set_max_up(15);
@@ -39827,7 +39827,7 @@ class soul_split : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = -4;
 		this.set_max_up(10);
@@ -39853,7 +39853,7 @@ class oblivion_slash : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 130;
 		this.set_max_up(5);
@@ -39878,7 +39878,7 @@ class black_mana : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = -4;
 		this.set_max_up(2);
@@ -39904,7 +39904,7 @@ class obscure : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(10);
 		this.set_type(62);
@@ -39929,7 +39929,7 @@ class cyclone_claw : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 70;
 		this.set_max_up(15);
@@ -39954,7 +39954,7 @@ class restoration : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 9;
 		this.set_max_up(20);
 		this.set_type(64);
@@ -39980,7 +39980,7 @@ class fly : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 100;
 		this.set_max_up(10);
@@ -40007,7 +40007,7 @@ class hoan_blade : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(5);
 		this.set_type(66);
@@ -40031,7 +40031,7 @@ class subliminal_radio_wave : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.set_type(67);
@@ -40056,7 +40056,7 @@ class berserk_branch : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 65;
 		this.set_max_up(13);
@@ -40081,7 +40081,7 @@ class rage_bug : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 95;
 		this.set_max_up(10);
@@ -40107,7 +40107,7 @@ class toxic_storm : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 65;
 		this.set_max_up(13);
@@ -40134,7 +40134,7 @@ class power_punch : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 60;
 		this.set_max_up(20);
@@ -40158,7 +40158,7 @@ class power_kick : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 90;
 		this.set_max_up(15);
@@ -40182,7 +40182,7 @@ class battle_cry : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(15);
 		this.set_type(73);
@@ -40208,7 +40208,7 @@ class fang_drain : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 25;
 		this.set_max_up(23);
@@ -40233,7 +40233,7 @@ class star_fall : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 35;
 		this.set_max_up(20);
@@ -40259,7 +40259,7 @@ class stun_volt : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(30);
 		this.set_type(76);
@@ -40284,7 +40284,7 @@ class superspark : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 90;
 		this.set_max_up(12);
@@ -40310,7 +40310,7 @@ class vulnerability_scan : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 40;
 		this.set_max_up(10);
@@ -40336,7 +40336,7 @@ class knockout_venom : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 10;
 		this.set_max_up(20);
@@ -40362,7 +40362,7 @@ class piledriver : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = -4;
 		this.set_max_up(15);
@@ -40387,7 +40387,7 @@ class meteor_rush : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 100;
 		this.set_max_up(10);
@@ -40413,7 +40413,7 @@ class electric_shield : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 7;
 		this.set_max_up(15);
 		this.set_type(82);
@@ -40438,7 +40438,7 @@ class thunderstorm : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 20;
 		this.set_max_up(15);
@@ -40464,7 +40464,7 @@ class zap_slam : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 130;
 		this.set_max_up(6);
@@ -40489,7 +40489,7 @@ class peck : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 35;
 		this.set_max_up(30);
@@ -40513,7 +40513,7 @@ class sonic_missile : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 60;
 		this.set_max_up(20);
@@ -40539,7 +40539,7 @@ class sing : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(20);
 		this.set_type(87);
@@ -40564,7 +40564,7 @@ class suicide_dive : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 130;
 		this.set_max_up(8);
@@ -40589,7 +40589,7 @@ class sound_wave : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = -4;
 		this.set_max_up(15);
@@ -40615,7 +40615,7 @@ class heavens_winds : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 60;
 		this.set_max_up(15);
@@ -40641,7 +40641,7 @@ class volume_level : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = -4;
 		this.set_max_up(15);
@@ -40667,7 +40667,7 @@ class glare : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.set_type(92);
@@ -40692,7 +40692,7 @@ class poison_dart : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 65;
 		this.set_max_up(25);
@@ -40719,7 +40719,7 @@ class roar : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(20);
 		this.set_type(94);
@@ -40745,7 +40745,7 @@ class toxic_tail : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 100;
 		this.set_max_up(15);
@@ -40771,7 +40771,7 @@ class bubble : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 35;
 		this.set_max_up(30);
@@ -40797,7 +40797,7 @@ class sucker_root : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 20;
 		this.set_max_up(25);
@@ -40822,7 +40822,7 @@ class power_leaf : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 55;
 		this.set_max_up(20);
@@ -40848,7 +40848,7 @@ class death_cry : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(10);
 		this.set_type(99);
@@ -40876,7 +40876,7 @@ class copy : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 5;
 		this.set_max_up(15);
 		this.set_type(100);
@@ -40900,7 +40900,7 @@ class unending_curse : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 15;
 		this.set_max_up(10);
@@ -40926,7 +40926,7 @@ class bazaar_illusion : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(9);
 		this.set_type(102);
@@ -40951,7 +40951,7 @@ class guard_up : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(20);
 		this.set_type(103);
@@ -40975,7 +40975,7 @@ class splash : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.target_self = true;
@@ -40999,7 +40999,7 @@ class waterlog : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(20);
 		this.set_type(105);
@@ -41022,7 +41022,7 @@ class lightning_bolt : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 125;
 		this.set_max_up(5);
@@ -41048,7 +41048,7 @@ class solar_conversion : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(15);
 		this.set_type(107);
@@ -41073,7 +41073,7 @@ class assault_tackle : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 80;
 		this.set_max_up(21);
@@ -41097,7 +41097,7 @@ class nature_dance : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 130;
 		this.set_max_up(7);
@@ -41123,7 +41123,7 @@ class pollution_solution : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(10);
 		this.set_type(110);
@@ -41148,7 +41148,7 @@ class powerfang : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = -4;
 		this.set_max_up(10);
@@ -41173,7 +41173,7 @@ class lava_lick : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 40;
 		this.set_max_up(27);
@@ -41199,7 +41199,7 @@ class fire_stream : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 70;
 		this.set_max_up(20);
@@ -41226,7 +41226,7 @@ class rookie_punch : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 30;
 		this.set_max_up(25);
@@ -41251,7 +41251,7 @@ class rookie_kick : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 50;
 		this.set_max_up(20);
@@ -41276,7 +41276,7 @@ class black_bite : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 65;
 		this.set_max_up(20);
@@ -41301,7 +41301,7 @@ class blind_rush : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 130;
 		this.set_max_up(5);
@@ -41328,7 +41328,7 @@ class quake : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 60;
 		this.set_max_up(17);
@@ -41353,7 +41353,7 @@ class slash : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 70;
 		this.set_max_up(20);
@@ -41378,7 +41378,7 @@ class charge_of_fury : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 0;
 		this.set_max_up(5);
@@ -41403,7 +41403,7 @@ class final_endeavor : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 40;
 		this.set_max_up(-1);
@@ -41429,7 +41429,7 @@ class takedown : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 85;
 		this.set_max_up(15);
@@ -41454,7 +41454,7 @@ class stone_throw : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 55;
 		this.set_max_up(23);
@@ -41479,7 +41479,7 @@ class shatter : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(5);
 		this.set_type(123);
@@ -41504,7 +41504,7 @@ class gravel_guard : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 7;
 		this.set_max_up(15);
 		this.set_type(124);
@@ -41529,7 +41529,7 @@ class mudslide : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 120;
 		this.set_max_up(5);
@@ -41555,7 +41555,7 @@ class stirdy_stone : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 10;
 		this.set_max_up(10);
 		this.set_type(126);
@@ -41581,7 +41581,7 @@ class polish : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.target_self = true;
@@ -41605,7 +41605,7 @@ class iron_tackle : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 45;
 		this.set_max_up(35);
@@ -41630,7 +41630,7 @@ class iron_guard : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(15);
 		this.set_type(129);
@@ -41654,7 +41654,7 @@ class inner_healing : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 1;
 		this.set_max_up(10);
 		this.set_type(130);
@@ -41679,7 +41679,7 @@ class power_pacify : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(5);
 		this.set_type(131);
@@ -41705,7 +41705,7 @@ class cute_eyes : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(30);
 		this.set_type(132);
@@ -41730,7 +41730,7 @@ class daring_comeback : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = -4;
 		this.set_max_up(10);
@@ -41755,7 +41755,7 @@ class horrify : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(20);
 		this.set_type(134);
@@ -41780,7 +41780,7 @@ class crunch : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 95;
 		this.set_max_up(17);
@@ -41805,7 +41805,7 @@ class energy_burst : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 45;
 		this.set_max_up(30);
@@ -41830,7 +41830,7 @@ class stifle : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(20);
 		this.set_type(137);
@@ -41856,7 +41856,7 @@ class tri_beam : skill
 	void reset()
 	{
 		array<int>@ t1;
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 30;
 		this.set_max_up(10);
@@ -41886,7 +41886,7 @@ class teleport_skill : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 11;
 		this.target_self = true;
 		this.set_max_up(25);
@@ -41910,7 +41910,7 @@ class suffocate : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 20;
 		this.set_max_up(20);
@@ -41935,7 +41935,7 @@ class manatize : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(15);
 		this.set_type(141);
@@ -41960,7 +41960,7 @@ class demanatize : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(15);
 		this.set_type(142);
@@ -41985,7 +41985,7 @@ class eternal_vortex : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 35;
 		this.set_max_up(10);
@@ -42011,7 +42011,7 @@ class power_surge : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 50;
 		this.set_max_up(15);
@@ -42039,7 +42039,7 @@ class sparking_tail : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 100;
 		this.set_max_up(15);
@@ -42064,7 +42064,7 @@ class bone_kick : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 50;
 		this.set_max_up(25);
@@ -42089,7 +42089,7 @@ class skull_duggery : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 70;
 		this.set_max_up(7);
@@ -42115,7 +42115,7 @@ class clobber : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 90;
 		this.set_max_up(15);
@@ -42140,7 +42140,7 @@ class desoul : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.set_type(149);
@@ -42165,7 +42165,7 @@ class mini_tornado : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 45;
 		this.set_max_up(25);
@@ -42190,7 +42190,7 @@ class waterbomb : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 70;
 		this.set_max_up(20);
@@ -42216,7 +42216,7 @@ class rehydrate : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.set_type(152);
@@ -42240,7 +42240,7 @@ class dragon_fang : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 80;
 		this.set_max_up(15);
@@ -42264,7 +42264,7 @@ class draco_breaker : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 150;
 		this.set_max_up(5);
@@ -42290,7 +42290,7 @@ class divine_barrier : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 7;
 		this.set_max_up(10);
 		this.set_type(155);
@@ -42314,7 +42314,7 @@ class broil : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 0;
 		this.set_max_up(20);
@@ -42341,7 +42341,7 @@ class tunnel : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 90;
 		this.set_max_up(15);
@@ -42368,7 +42368,7 @@ class ice_cutter : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 55;
 		this.set_max_up(23);
@@ -42393,7 +42393,7 @@ class frigid_touch : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 90;
 		this.set_max_up(20);
@@ -42418,7 +42418,7 @@ class ice_tempest : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 110;
 		this.set_max_up(5);
@@ -42445,7 +42445,7 @@ class spirit_force : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 75;
 		this.set_max_up(20);
@@ -42470,7 +42470,7 @@ class hydro_fang : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 65;
 		this.set_max_up(20);
@@ -42495,7 +42495,7 @@ class restrain : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(20);
 		this.set_type(163);
@@ -42519,7 +42519,7 @@ class meow : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 45;
 		this.set_max_up(30);
@@ -42546,7 +42546,7 @@ class retribution : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 0;
 		this.set_max_up(10);
@@ -42571,7 +42571,7 @@ class lim_thrust : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 145;
 		this.set_max_up(5);
@@ -42597,7 +42597,7 @@ class bubble_burst : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 65;
 		this.set_max_up(23);
@@ -42623,7 +42623,7 @@ class thunder_hammer : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 110;
 		this.set_max_up(10);
@@ -42649,7 +42649,7 @@ class implant : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.set_type(169);
@@ -42674,7 +42674,7 @@ class alphadrain : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 40;
 		this.set_max_up(15);
@@ -42699,7 +42699,7 @@ class gammadrain : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 60;
 		this.set_max_up(8);
@@ -42724,7 +42724,7 @@ class adrenaline_rush : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(5);
 		this.set_type(172);
@@ -42749,7 +42749,7 @@ class tricky_gaze : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 35;
 		this.set_max_up(28);
@@ -42775,7 +42775,7 @@ class psycho_trick : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 65;
 		this.set_max_up(18);
@@ -42805,7 +42805,7 @@ class steel_horn : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 65;
 		this.set_max_up(20);
@@ -42829,7 +42829,7 @@ class trample : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 30;
 		this.set_max_up(15);
@@ -42855,7 +42855,7 @@ class iron_impact : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 150;
 		this.set_max_up(5);
@@ -42881,7 +42881,7 @@ class night_stick : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 70;
 		this.set_max_up(15);
@@ -42906,7 +42906,7 @@ class diabolical_fire : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 50;
 		this.set_max_up(18);
@@ -42933,7 +42933,7 @@ class charge : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.target_self = true;
@@ -42957,7 +42957,7 @@ class hammer_head : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 80;
 		this.set_max_up(15);
@@ -42981,7 +42981,7 @@ class grave_gun : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 50;
 		this.set_max_up(25);
@@ -43006,7 +43006,7 @@ class deadmans_curse : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(10);
 		this.set_type(183);
@@ -43032,7 +43032,7 @@ class night_terror : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.set_type(184);
@@ -43057,7 +43057,7 @@ class acid_slap : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 45;
 		this.set_max_up(25);
@@ -43082,7 +43082,7 @@ class viscism : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 50;
 		this.set_max_up(20);
@@ -43107,7 +43107,7 @@ class ooze_blast : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 75;
 		this.set_max_up(15);
@@ -43133,7 +43133,7 @@ class soul_ripper : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 6;
 		this.effect_points = 0;
 		this.set_max_up(5);
@@ -43158,7 +43158,7 @@ class rock_barrage : skill
 	void reset()
 	{
 		array<int>@ t1;
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 12;
 		this.set_max_up(20);
@@ -43187,7 +43187,7 @@ class feather_down : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(30);
 		this.set_type(190);
@@ -43213,7 +43213,7 @@ class rev_up : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(15);
 		this.target_self = true;
@@ -43237,7 +43237,7 @@ class cyclone : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 45;
 		this.set_max_up(20);
@@ -43262,7 +43262,7 @@ class dragon_burst : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = -4;
 		this.set_max_up(15);
@@ -43287,7 +43287,7 @@ class wing_slash : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 60;
 		this.set_max_up(20);
@@ -43311,7 +43311,7 @@ class elemental_breath : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 70;
 		this.set_max_up(20);
@@ -43338,7 +43338,7 @@ class torch : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 95;
 		this.set_max_up(10);
@@ -43364,7 +43364,7 @@ class magic_wave : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 60;
 		this.set_max_up(15);
@@ -43390,7 +43390,7 @@ class shadow_claw : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 50;
 		this.set_max_up(20);
@@ -43414,7 +43414,7 @@ class stone_fist : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 60;
 		this.set_max_up(20);
@@ -43441,7 +43441,7 @@ class rock_avalanche : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 90;
 		this.set_max_up(15);
@@ -43467,7 +43467,7 @@ class rock_n_roll : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 27;
 		this.set_max_up(20);
@@ -43493,7 +43493,7 @@ class snowball : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 27;
 		this.set_max_up(20);
@@ -43519,7 +43519,7 @@ class frostbite : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 95;
 		this.set_max_up(10);
@@ -43545,7 +43545,7 @@ class tri_kick : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 15;
 		this.set_max_up(19);
@@ -43572,7 +43572,7 @@ class hibernate : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 1;
 		this.set_max_up(10);
 		this.set_type(205);
@@ -43601,7 +43601,7 @@ class frenzied_rage : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 120;
 		this.set_max_up(10);
@@ -43627,7 +43627,7 @@ class tail_wag : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(30);
 		this.set_type(207);
@@ -43652,7 +43652,7 @@ class audio_blast : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 120;
 		this.set_max_up(5);
@@ -43679,7 +43679,7 @@ class stunning_call : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(25);
 		this.set_type(209);
@@ -43704,7 +43704,7 @@ class berserk_call : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 4;
 		this.set_max_up(10);
 		this.set_type(210);
@@ -43728,7 +43728,7 @@ class call_to_arms : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(15);
 		this.set_type(211);
@@ -43753,7 +43753,7 @@ class execution : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 6;
 		this.effect_points = 0;
 		this.set_max_up(5);
@@ -43777,7 +43777,7 @@ class team_soak : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 7;
 		this.set_max_up(15);
 		this.set_type(214);
@@ -43802,7 +43802,7 @@ class snow_shovel : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(20);
 		this.set_type(213);
@@ -43825,7 +43825,7 @@ class draco_blitz : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 120;
 		this.set_max_up(10);
@@ -43852,7 +43852,7 @@ class magic_dragon : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 80;
 		this.set_max_up(5);
@@ -43878,7 +43878,7 @@ class solar_cannon : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 120;
 		this.set_max_up(10);
@@ -43903,7 +43903,7 @@ class demonic_oblivion : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 90;
 		this.set_max_up(100000000);
@@ -43928,7 +43928,7 @@ class vulnerability_oblivion : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 0;
 		this.effect_points = 60;
 		this.set_max_up(100000000);
@@ -43953,7 +43953,7 @@ class final_oblivion : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 6;
 		this.effect_points = 0;
 		this.set_max_up(100000000);
@@ -43977,7 +43977,7 @@ class mystic_guard : skill
 
 	void reset()
 	{
-		this.reset();
+		skill::reset();
 		this.effect = 8;
 		this.set_max_up(15);
 		this.set_type(218);
@@ -47697,7 +47697,7 @@ class field_event : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 0;
 		this.on_approach = true;
 		this.hidden = true;
@@ -47720,7 +47720,7 @@ class watersource : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 28;
 		this.solid = false;
 		this.pan_step = 2.0f;
@@ -47761,7 +47761,7 @@ class watersource : interact
 			}
 			v4++;
 		}
-		this.init();
+		interact::init();
 	}
 
 	void act()
@@ -47847,7 +47847,7 @@ class timed_event : field_event
 
 	void reset()
 	{
-		this.reset();
+		field_event::reset();
 		this.type = 8;
 		this.always_act = true;
 		this.ms_value = 0;
@@ -47903,7 +47903,7 @@ class vent : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.sound_file = "vent";
 		this.type = 2;
 		this.solid = false;
@@ -47932,7 +47932,7 @@ class vent : interact
 			}
 			v4++;
 		}
-		this.init();
+		interact::init();
 	}
 
 }
@@ -47948,7 +47948,7 @@ class bed : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 3;
 		this.pan_step = 2.7f;
 		this.volume_step = 2.1f;
@@ -47965,7 +47965,7 @@ class bed : interact
 			this.by = this.y - 1;
 		}
 		this.sound_file = "bed";
-		this.init();
+		interact::init();
 	}
 
 	void act()
@@ -47995,7 +47995,7 @@ class trap : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 26;
 		this.solid = false;
 		this.on_approach = true;
@@ -48040,7 +48040,7 @@ class moving_trap : trap
 
 	void reset()
 	{
-		this.reset();
+		trap::reset();
 		this.type = 34;
 		this.solid = false;
 		this.on_approach = true;
@@ -48060,7 +48060,7 @@ class moving_trap : trap
 		{
 			return;
 		}
-		this.act();
+		trap::act();
 	}
 
 	void get_new_path()
@@ -48121,7 +48121,7 @@ class periodic_trap : trap
 
 	void reset()
 	{
-		this.reset();
+		trap::reset();
 		this.type = 41;
 		this.solid = false;
 		this.pan_step = 4.95f;
@@ -48140,7 +48140,7 @@ class periodic_trap : trap
 		{
 			pool.pause_sound(this.action_slot);
 		}
-		this.pause_noise();
+		interact::pause_noise();
 	}
 
 	void resume_noise()
@@ -48149,7 +48149,7 @@ class periodic_trap : trap
 		{
 			pool.resume_sound(this.action_slot);
 		}
-		this.resume_noise();
+		interact::resume_noise();
 	}
 
 	void act()
@@ -48167,7 +48167,7 @@ class periodic_trap : trap
 			this.destroy_action_sound_if_finished();
 			if (this.is_inside(xpos, ypos))
 			{
-				this.act();
+				trap::act();
 			}
 		}
 		if (this.lethal)
@@ -48202,18 +48202,18 @@ class periodic_trap : trap
 	void pause_actions()
 	{
 		this.lethal_timer.pause();
-		this.pause_actions();
+		interact::pause_actions();
 	}
 
 	void resume_actions()
 	{
 		this.lethal_timer.resume();
-		this.resume_actions();
+		interact::resume_actions();
 	}
 
 	void destroy_sound()
 	{
-		this.destroy_sound();
+		interact::destroy_sound();
 		this.destroy_action_sound();
 	}
 
@@ -48224,7 +48224,7 @@ class periodic_trap : trap
 
 	void exit_area()
 	{
-		this.exit_area();
+		interact::exit_area();
 		this.destroy_sound();
 	}
 
@@ -48338,7 +48338,7 @@ class transportal : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 18;
 		this.pan_step = 2.7f;
 		this.volume_step = 2.1f;
@@ -48375,7 +48375,7 @@ class chest : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 9;
 		this.pan_step = 4.0f;
 		this.volume_step = 4.0f;
@@ -48394,7 +48394,7 @@ class chest : interact
 		{
 			this.sound_file = "chest";
 		}
-		this.init();
+		interact::init();
 	}
 
 	void act()
@@ -48534,7 +48534,7 @@ class field_item : chest
 
 	void reset()
 	{
-		this.reset();
+		chest::reset();
 		this.type = 20;
 		this.pan_step = 4.0f;
 		this.volume_step = 4.0f;
@@ -48544,7 +48544,7 @@ class field_item : chest
 
 	void init()
 	{
-		this.init();
+		interact::init();
 	}
 
 	void play_open_chest()
@@ -48567,7 +48567,7 @@ class field_action_item : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 38;
 		this.solid = false;
 		this.importance = 10;
@@ -48822,7 +48822,7 @@ class person : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.sound_file = "person";
 		this.type = 6;
 		pool.destroy_sound(this.slot);
@@ -48981,7 +48981,7 @@ class doctor_murettes : person
 
 	void reset()
 	{
-		this.reset();
+		person::reset();
 		this.type = 43;
 		this.evaluators.resize(0);
 		this.add_reward(10, 0, generate_item(16, 1));
@@ -49204,7 +49204,7 @@ class field_tamer : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.sound_file = "person";
 		this.type = 17;
 		pool.destroy_sound(this.slot);
@@ -49512,7 +49512,7 @@ class field_telephone : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 22;
 		this.pan_step = 2.7f;
 		this.volume_step = 2.1f;
@@ -49550,7 +49550,7 @@ class fire : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.sound_file = "fire";
 		this.type = 11;
 		pool.destroy_sound(this.slot);
@@ -49573,7 +49573,7 @@ class rage_fire : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.sound_file = "rage_fire";
 		this.type = 7;
 		pool.destroy_sound(this.slot);
@@ -49587,7 +49587,7 @@ class rage_fire : interact
 
 	void init()
 	{
-		this.init();
+		interact::init();
 	}
 
 	void act()
@@ -49630,7 +49630,7 @@ class movable_interact : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.sound_file = "movable_interact";
 		this.type = 24;
 		this.pan_step = 3.0f;
@@ -49718,7 +49718,7 @@ class letter_tablet : movable_interact
 
 	void reset()
 	{
-		this.reset();
+		movable_interact::reset();
 		this.type = 33;
 		this.sound_file = "letter_tablet";
 		this.bump_sound = "bump_stone";
@@ -49753,7 +49753,7 @@ class letter_tablet : movable_interact
 
 	void exit_area()
 	{
-		this.exit_area();
+		interact::exit_area();
 		this.currently_forming_word = false;
 	}
 
@@ -49836,7 +49836,7 @@ class interact_collision : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.solid = false;
 		this.pan_step = 3.0f;
 		this.volume_step = 3.0f;
@@ -49864,7 +49864,7 @@ class magic_panel : interact_collision
 
 	void reset()
 	{
-		this.reset();
+		interact_collision::reset();
 		this.type = 25;
 		this.sound_file = "magic_panel";
 	}
@@ -49888,7 +49888,7 @@ class impact_switch : interact_collision
 
 	void reset()
 	{
-		this.reset();
+		interact_collision::reset();
 		this.type = 32;
 		this.sound_file = "switch";
 		this.check_event_function = 1;
@@ -49926,7 +49926,7 @@ class landmark : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 4;
 		this.solid = true;
 		pool.destroy_sound(this.slot);
@@ -49940,7 +49940,7 @@ class landmark : interact
 	{
 		if (this.has_something_to_do())
 		{
-			this.get_examine_information();
+			interact::get_examine_information();
 			return;
 		}
 	}
@@ -49958,7 +49958,7 @@ class toilet : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 30;
 		this.sound_file = "toilet";
 		this.pan_step = 3.0f;
@@ -49978,7 +49978,7 @@ class toilet : interact
 
 	void enter_area()
 	{
-		this.enter_area();
+		interact::enter_area();
 		this.action_timer.force(50000.0);
 	}
 
@@ -49998,7 +49998,7 @@ class clock : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.chime = 0;
 		this.sound_file = "clock";
 		this.type = 36;
@@ -50185,7 +50185,7 @@ class field_flier : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 10;
 		this.solid = false;
 		this.sound_file = "flier";
@@ -50242,7 +50242,7 @@ class field_manamon : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.type = 5;
 		this.pan_step = 4.5f;
 		this.volume_step = 4.5f;
@@ -50252,7 +50252,7 @@ class field_manamon : interact
 	void init()
 	{
 		this.sound_file = this.name + "/intro1";
-		this.init();
+		interact::init();
 	}
 
 	void make_noise(string p0 = "")
@@ -50291,7 +50291,7 @@ class ambience : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.sound_file = "";
 		this.type = 1;
 		this.solid = false;
@@ -50307,7 +50307,7 @@ class ambience : interact
 	{
 		if (this.has_something_to_do())
 		{
-			this.set_examined();
+			interact::set_examined();
 			return;
 		}
 	}
@@ -50316,7 +50316,7 @@ class ambience : interact
 	{
 		if (this.has_something_to_do())
 		{
-			this.get_examine_information();
+			interact::get_examine_information();
 			return;
 		}
 	}
@@ -50334,7 +50334,7 @@ class landscape : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.sound_file = "";
 		this.type = 40;
 		this.solid = false;
@@ -50606,7 +50606,7 @@ class connection : interact
 
 	void exit_area()
 	{
-		this.exit_area();
+		interact::exit_area();
 		if (!this.lock_on_exit)
 		{
 			return;
@@ -50689,7 +50689,7 @@ class connection : interact
 
 	void reset()
 	{
-		this.reset();
+		interact::reset();
 		this.entering_x = 0;
 		this.entering_y = 0;
 		this.sound_file = "connection";
@@ -50749,7 +50749,7 @@ class house_connection : connection
 
 	void reset()
 	{
-		this.reset();
+		connection::reset();
 		this.sound_file = "house_connection";
 		this.type = 29;
 	}
@@ -50767,7 +50767,7 @@ class door : connection
 
 	void reset()
 	{
-		this.reset();
+		connection::reset();
 		this.volume_step = 3.5f;
 		this.pan_step = 3.687f;
 		this.sound_file = "door";
@@ -50788,7 +50788,7 @@ class stairs : connection
 
 	void reset()
 	{
-		this.reset();
+		connection::reset();
 		this.volume_step = 3.5f;
 		this.pan_step = 3.347f;
 		this.sound_file = "stairs";
@@ -50810,7 +50810,7 @@ class rocky_stairs : connection
 
 	void reset()
 	{
-		this.reset();
+		connection::reset();
 		this.volume_step = 2.5f;
 		this.pan_step = 2.747f;
 		this.sound_file = "rocky_stairs";
@@ -50832,7 +50832,7 @@ class wooden_stairs : connection
 
 	void reset()
 	{
-		this.reset();
+		connection::reset();
 		this.volume_step = 2.5f;
 		this.pan_step = 2.747f;
 		this.sound_file = "wooden_stairs";
@@ -50854,7 +50854,7 @@ class stone_door : door
 
 	void reset()
 	{
-		this.reset();
+		connection::reset();
 		this.volume_step = 3.5f;
 		this.pan_step = 3.687f;
 		this.sound_file = "stone_door";
@@ -50876,7 +50876,7 @@ class stadium_door : door
 
 	void reset()
 	{
-		this.reset();
+		door::reset();
 		this.volume_step = 3.5f;
 		this.pan_step = 3.687f;
 		this.sound_file = "door";
@@ -50899,7 +50899,7 @@ class ladder : connection
 
 	void reset()
 	{
-		this.reset();
+		connection::reset();
 		this.volume_step = 2.5f;
 		this.pan_step = 2.687f;
 		this.sound_file = "ladder";
@@ -50921,7 +50921,7 @@ class teleporter : connection
 
 	void reset()
 	{
-		this.reset();
+		connection::reset();
 		this.type = 31;
 		this.volume_step = 3.5f;
 		this.pan_step = 3.687f;
@@ -50997,7 +50997,7 @@ class gate : door
 
 	void reset()
 	{
-		this.reset();
+		connection::reset();
 		this.volume_step = 3.5f;
 		this.pan_step = 3.687f;
 		this.sound_file = "gate";
@@ -51018,7 +51018,7 @@ class dungeon_door : door
 
 	void reset()
 	{
-		this.reset();
+		connection::reset();
 		this.volume_step = 3.5f;
 		this.pan_step = 3.687f;
 		this.sound_file = "dungeon_door";
@@ -51741,7 +51741,7 @@ class manaflex : minigame
 
 	void reset()
 	{
-		this.reset();
+		minigame::reset();
 		this.intro = "Welcome to Manaflex.";
 		this.info = "When you play a round of Manaflex, you will hear a tone.[/]Occasionally, you will hear a bang noise.[/]When you hear the bang noise, press enter.[/]The quicker you press enter, the more credits you win.[/]The fastest time you react is also a factor when determining your final score.[/]At the end, the average time it took you to hit the button will determine the amount of credits you receive.";
 		this.token_cost = 3;
@@ -51886,7 +51886,7 @@ class slot_machine : minigame
 
 	void reset()
 	{
-		this.reset();
+		minigame::reset();
 		this.intro = "Welcome to the Slot Machine";
 		this.info = "The slot machines work very simply.[/]When you play a round, three Manamon will be lined up.[/]If they are all of the same species, you win!";
 		this.token_cost = 2;
@@ -52134,7 +52134,7 @@ class coin_collector : minigame
 
 	void reset()
 	{
-		this.reset();
+		minigame::reset();
 		this.intro = "Welcome to Coin Collector.";
 		this.info = "In this game, you play as a bird.[/]Coins are floating around in the wind storm, and you have to catch as many as you can.[/]Tap the arrow keys rapidly to chase the coins.[/]The game may vary in length the more coins you collect.[/]Coins will disappear after a while, so try to get to them quickly!";
 		this.token_cost = 4;
@@ -52422,7 +52422,7 @@ class manamem : minigame
 
 	void reset()
 	{
-		this.reset();
+		minigame::reset();
 		this.intro = "Welcome to Manamem.";
 		this.info = "The machine will present you with a manamon.[/]Your job is to remember that manamon, along with all previous manamon.[/]The more manamon you can remember, the more credits you receive.[/]Each Manamon has a number assigned to it.[/]To learn which number corresponds to which Manamon, there is a learn Manamon option from the game menu.[/]You are also timed, so make sure to think fast![/]The more Manamon you have to guess, the longer the round will last!";
 		this.token_cost = 5;
@@ -52653,7 +52653,7 @@ class monseye : minigame
 
 	void reset()
 	{
-		this.reset();
+		minigame::reset();
 		this.intro = "Welcome to the Monseye Shot Machine.";
 		this.info = "You will hear a sound indicating a target.[/]You must aim as accurately as you can, so that the mirror image of the target on the gun best matches the target itself.[/]The different image properties are represented by sound.[/]Position is represented by panning, clarity by volume, and brightness by pitch.[/]The clearer and brighter the target, the closer your aim is.[/]Use left and right arrows to position left or right.[/]Use up and down to move the gun forwards or backwards.[/]Use home and end to position the gun up and down.[/]Press backspace to load your gun, and press space to fire!";
 		this.token_cost = 7;
@@ -52880,7 +52880,7 @@ class highlow : minigame
 
 	void reset()
 	{
-		this.reset();
+		minigame::reset();
 		this.intro = "Welcome to the High-Low game.";
 		this.info = "You will be presented with a number.[/]You must then decide whether the next number will be higher or lower.[/]The more times you are correct, the more credits you win.[/]Beware though, one wrong guess and you will lose all your accumulated credits.";
 		this.token_cost = 7;
@@ -53234,7 +53234,7 @@ class spacemon : minigame
 
 	void reset()
 	{
-		this.reset();
+		minigame::reset();
 		this.intro = "Welcome to Spacemon.";
 		this.info = "The classic game of Space invaders has hit the Manamon arcade![/]If ten ships land, the game ends.[/]Use the left and right arrows to aim, and the space bar to shoot.[/]Ships will spawn and move faster and faster, so beware![/]Don't get too trigger happy, because the number of missed shots will affect how many credits you receive!";
 		this.token_cost = 4;
@@ -53453,7 +53453,7 @@ class mathmon : minigame
 
 	void reset()
 	{
-		this.reset();
+		minigame::reset();
 		this.intro = "Welcome to Mathmon!";
 		this.info = "Do you have the brains to sell yourself in mental arithmetic?[/]How many questions can you answer in 60 seconds?[/]Find out now![/]To answer a question, type the answer using your numbers and press enter.[/]To repeat the current arithmetic problem, press space.[/]To clear your current input, press the delete key.";
 		this.token_cost = 5;
@@ -54102,7 +54102,10 @@ array<manamon_entry> manamon_table;
 array<skill_entry> skill_table;
 array<array<character@>> backup_parties;
 array<send_out_container> send_out_queue;
-pathfinder locator;
+// OVERRIDDEN (src/overrides.as)
+// NVGT's pathfinder refuses BGT-style (legacy) callbacks while path caching is on, which aborted
+// the game during start-up. The game's callback depends on the current map, so caching is off.
+pathfinder locator(1024, false);
 array<int> used_newspaper_entries;
 array<item@> global_items;
 string log_text;
@@ -54411,6 +54414,7 @@ void output_sapi_log()
 
 void create_the_world()
 {
+	m1_pump();
 	create_world();
 	upon_world_creation();
 }
@@ -54564,6 +54568,7 @@ void handle_beta_registration()
 
 void load_beta_registration()
 {
+	m1_pump();
 	file@ v1;
 	@v1 = file();
 	v1.open(save_directory + "betareg.dat", "rb");
@@ -55394,6 +55399,7 @@ void add_criteria_to_gift(unknown_gift@ p0)
 
 void create_type_effectiveness_file()
 {
+	m1_pump();
 	file@ v1;
 	@v1 = file();
 	v1.open("type_effectiveness_manual.txt", "wb");
@@ -55784,6 +55790,7 @@ string bl(string p0)
 
 void create_victory_container()
 {
+	m1_pump();
 	victory_container@ v1;
 	@v1 = victory_container();
 	v1.set_victory_party(your_party);
@@ -56281,6 +56288,7 @@ bool can_access_unknown_gifts()
 
 bool preload_add(string p0)
 {
+	m1_pump();
 	sound@ v2;
 	if (!preloads.exists(p0))
 	{
@@ -56320,6 +56328,7 @@ bool remove_preload(string p0)
 
 void load_resources()
 {
+	m1_pump();
 	preload_add("sounds/dynamic_ambience/arcade/1.wav");
 	preload_add("sounds/dynamic_ambience/arcade/10.wav");
 	preload_add("sounds/dynamic_ambience/arcade/11.wav");
@@ -57031,6 +57040,7 @@ void load_resources()
 
 void initialize_connections(wireless_manager@ p0)
 {
+	m1_pump();
 	if (!p0.is_server)
 	{
 		connect_to(p0);
@@ -57196,10 +57206,10 @@ void options_menu()
 		menu_add_item("Storyline text auto-scrolls, currently " + on_or_off(continuous_story), "continuestory", false);
 		menu_add_item("Automatically check for updates when Manamon starts, currently " + on_or_off(check_updates_at_startup), "autoupdate", false);
 		menu_add_item("Check for updates now", "updatenow", false);
-		v9 = "Switch to screen reader, not recommended";
+		v9 = "Switch to screen reader";
 		if (screen_reader)
 		{
-			v9 = "switch to SAPI five, recommended";
+			v9 = "Switch to SAPI five";
 		}
 		menu_add_item(v9, "speechmode", false);
 		v10 = menu_run_extended("Options menu. Select an option to modify.", true, 1, true, true, true);
@@ -57552,6 +57562,7 @@ void save_options()
 
 void load_options()
 {
+	m1_pump();
 	file@ v1;
 	@v1 = file();
 	v1.open(save_directory + "settings.dat", "rb");
@@ -57584,6 +57595,7 @@ string serialize_options()
 
 void deserialize_options(dictionary@ p0)
 {
+	m1_pump();
 	bool v3_0;
 	bool v3_1;
 	bool v3_2;
@@ -57666,7 +57678,7 @@ void deserialize_options(dictionary@ p0)
 	}
 	if (!p0.exists("screen_reader"))
 	{
-		screen_reader = false;
+		screen_reader = true;
 	}
 	else
 	{
@@ -57678,6 +57690,7 @@ void deserialize_options(dictionary@ p0)
 
 void deserialize_voice_parameters(dictionary@ p0)
 {
+	m1_pump();
 	string v1_0;
 	string v1_1;
 	int64 v5_0;
@@ -57847,6 +57860,7 @@ void add_tile(string p0)
 
 void initialize_tiles()
 {
+	m1_pump();
 	array<string>@ v1;
 	uint v3;
 	uint v5;
@@ -57938,6 +57952,7 @@ tile_helper@ get_helper(int p0)
 
 void initialize_tile_helpers()
 {
+	m1_pump();
 	tile_helper@ v1;
 	@v1 = tile_helper();
 	v1.reset();
@@ -58405,6 +58420,7 @@ dictionary@ serialize_all()
 
 void deserialize_all(dictionary@ p0)
 {
+	m1_pump();
 	int64 v2_0;
 	int64 v2_1;
 	int64 v2_2;
@@ -58694,10 +58710,12 @@ void save_flags(dictionary@ p0)
 
 void load_flags(dictionary@ p0)
 {
+	m1_pump();
 }
 
 dictionary@ load_save_file(bool&out p0 = void)
 {
+	m1_pump();
 	file@ v2;
 	string v5;
 	p0 = false;
@@ -58735,6 +58753,7 @@ void save_data_file(string p0, dictionary@ p1)
 
 void load_tamer_data()
 {
+	m1_pump();
 	if (tamer_data is null)
 	{
 		@tamer_data = open_data_file("tamerdata");
@@ -58750,6 +58769,7 @@ void save_transportal_data(dictionary@ p0 = @ save_data)
 
 bool load_transportal_data(dictionary@ p0 = @ save_data)
 {
+	m1_pump();
 	bool v1_0;
 	bool v1_1;
 	bool v2_0;
@@ -58784,6 +58804,7 @@ void serialize_global_items(dictionary@ p0)
 
 void deserialize_global_items(dictionary@ p0)
 {
+	m1_pump();
 	deserialize_items(p0, "global_items", global_items);
 }
 
@@ -58835,6 +58856,7 @@ bool save_recording(string p0)
 
 void load_recording(string p0)
 {
+	m1_pump();
 	file@ v1;
 	string v4;
 	dictionary@ v8;
@@ -59229,6 +59251,7 @@ bool is_member_of(character@ p0, array<character@>@ p1)
 
 character@ create_manamon(int p0, array<character@>@ p1, int p2 = 1, bool p3 = true)
 {
+	m1_pump();
 	character@ v1;
 	character@ v2;
 	bool v3;
@@ -59252,6 +59275,7 @@ character@ create_manamon(int p0, array<character@>@ p1, int p2 = 1, bool p3 = t
 
 character@ create_manamon(int p0)
 {
+	m1_pump();
 	character@ v1;
 	if (p0 == 1)
 	{
@@ -59894,6 +59918,7 @@ character@ create_manamon(int p0)
 
 skill@ create_skill(int p0)
 {
+	m1_pump();
 	skill@ v1;
 	if (p0 == 0)
 	{
@@ -60792,6 +60817,7 @@ skill@ create_skill(int p0)
 
 equipment@ create_equipment(int p0)
 {
+	m1_pump();
 	equipment@ v1;
 	if (p0 == 0)
 	{
@@ -61038,6 +61064,7 @@ equipment@ create_equipment(int p0)
 
 status@ create_status(int p0, skill@ p1 = null)
 {
+	m1_pump();
 	status@ v1;
 	if (p0 == 0)
 	{
@@ -61140,6 +61167,7 @@ status@ create_status(int p0, skill@ p1 = null)
 
 item@ create_item(int p0)
 {
+	m1_pump();
 	item@ v1;
 	if (p0 == 0)
 	{
@@ -61426,6 +61454,7 @@ item@ create_item(int p0)
 
 flier@ create_flier(int p0)
 {
+	m1_pump();
 	flier@ v1;
 	if (p0 == 0)
 	{
@@ -61515,6 +61544,7 @@ void speak(string p0, bool p1 = true, bool p2 = true, bool p3 = true)
 
 class_type@ create_class(int p0)
 {
+	m1_pump();
 	class_type@ v1;
 	return v1;
 }
@@ -61678,6 +61708,7 @@ void give_proper_names(array<character@>@ p0)
 
 void create_enemy(int p0, int p1 = 1, int p2 = 1)
 {
+	m1_pump();
 	int v1;
 	v1 = 1;
 	while (v1 <= p2)
@@ -61779,6 +61810,7 @@ bool play_wall_tone(int p0, int p1)
 
 string create_internal_name(string p0)
 {
+	m1_pump();
 	p0 = string_to_lower_case(p0);
 	p0 = string_replace(p0, " ", "_", true);
 	p0 = string_replace(p0, "'", "", true);
@@ -62027,6 +62059,7 @@ string get_plural(string p0)
 
 connection@ create_connection(int p0)
 {
+	m1_pump();
 	connection@ v1;
 	if (p0 == 12)
 	{
@@ -62234,6 +62267,7 @@ void wait_for_fx()
 
 interact@ create_interact(int p0)
 {
+	m1_pump();
 	interact@ v1;
 	if (p0 == 4)
 	{
@@ -63973,6 +64007,7 @@ void wait_for_interact_key()
 
 internal_stat@ create_stat_instance(int p0)
 {
+	m1_pump();
 	internal_stat@ v1;
 	if (p0 == 0)
 	{
@@ -64678,6 +64713,7 @@ string get_possessive(string p0)
 
 ability@ create_ability(int p0)
 {
+	m1_pump();
 	ability@ v1;
 	if (p0 == 0)
 	{
@@ -64971,6 +65007,7 @@ void examine_skill(skill@ p0)
 
 tamer_class@ create_tamer_class(int p0)
 {
+	m1_pump();
 	tamer_class@ v1;
 	if (p0 == 1)
 	{
@@ -65766,6 +65803,7 @@ array<character@> get_alive_party_members(array<character@>@ p0)
 
 dynamic_ambience@ setup_dynamic_ambience(map@ p0)
 {
+	m1_pump();
 	return cast<dynamic_ambience>(global_interacts[p0.add_dynamic_ambience(0, 50000, 50000, 0)]);
 }
 
@@ -65907,6 +65945,7 @@ string plus_or_minus_number(int p0)
 
 field_effect@ create_field_effect(int p0)
 {
+	m1_pump();
 	field_effect@ v1;
 	if (p0 == 0)
 	{
@@ -66513,6 +66552,7 @@ void serialize_party(array<character@>@ p0, dictionary@ p1, string p2)
 
 void deserialize_party(array<character@>@ p0, dictionary@ p1, string p2, tamer@ p3 = @ player)
 {
+	m1_pump();
 	int v2;
 	int64 v4_0;
 	int64 v4_1;
@@ -67866,6 +67906,7 @@ void serialize_items(dictionary@ p0, string p1, array<collect@>@ p2)
 
 void deserialize_items(dictionary@ p0, string p1, array<collect@>@ p2)
 {
+	m1_pump();
 	int v1;
 	int64 v4;
 	int v6;
@@ -67896,6 +67937,7 @@ void serialize_items(dictionary@ p0, string p1, array<item@>@ p2)
 
 void deserialize_items(dictionary@ p0, string p1, array<item@>@ p2)
 {
+	m1_pump();
 	uint v1;
 	int64 v4;
 	int v6;
@@ -67920,6 +67962,7 @@ void deserialize_items(dictionary@ p0, string p1, array<item@>@ p2)
 
 collect@ deserialize_item(dictionary@ p0, string p1)
 {
+	m1_pump();
 	bool v1;
 	bool v2_0;
 	bool v2_1;
@@ -68322,6 +68365,7 @@ void serialize_calendar(calendar@ p0, dictionary@ p1, string p2)
 
 void deserialize_calendar(calendar@ p0, dictionary@ p1, string p2)
 {
+	m1_pump();
 	int v1;
 	int v2;
 	int v3;
@@ -69019,6 +69063,7 @@ void show_lots_of_statistics()
 
 void setup_boss_irroadium(character@ p0)
 {
+	m1_pump();
 	p0.set_skills(153, 53, 38, 144, 81, 70, true);
 	p0.set_skills(119, 195, 78, 64, 171, 216, false);
 	p0.force_learn_attack(222);
@@ -74339,6 +74384,7 @@ void init_new()
 
 void initialize_menu_things()
 {
+	m1_pump();
 	menu.enable_home_and_end = true;
 	menu.set_tts_object(voice);
 	menu.set_callback(@rpg_callback, "");
@@ -74347,6 +74393,7 @@ void initialize_menu_things()
 
 void initialize_manamon_entries()
 {
+	m1_pump();
 	int v2;
 	v2 = 1;
 	while (v2 < 159)
@@ -74372,6 +74419,7 @@ void upon_world_creation()
 
 void initialize_skill_entries()
 {
+	m1_pump();
 	int v1;
 	v1 = 0;
 	while (v1 < 220)
@@ -74383,6 +74431,7 @@ void initialize_skill_entries()
 
 void initialize_tamer_classes()
 {
+	m1_pump();
 	int v1;
 	v1 = 1;
 	while (v1 < 39)
@@ -74394,6 +74443,7 @@ void initialize_tamer_classes()
 
 void initialize_quick_items()
 {
+	m1_pump();
 	uint v3;
 	quick_items.resize(10);
 	v3 = 0;
@@ -74406,6 +74456,7 @@ void initialize_quick_items()
 
 void create_resources()
 {
+	m1_pump();
 	initialize_tamer_classes();
 	create_tamers();
 	export_tamer_data();
@@ -74428,6 +74479,7 @@ void add_online_center(map@ p0)
 
 void create_world()
 {
+	m1_pump();
 	monster_party@ v1_0;
 	monster_party@ v1_1;
 	monster_party@ v1_2;
@@ -78234,6 +78286,7 @@ void export_tamer_data()
 
 void create_tamers()
 {
+	m1_pump();
 	string v2;
 	character@ v3_0;
 	character@ v3_1;
@@ -80966,6 +81019,7 @@ void save_slots(dictionary@ p0)
 
 void load_slots(dictionary@ p0)
 {
+	m1_pump();
 	bool v2_0;
 	bool v2_1;
 	bool v2_2;
@@ -85319,6 +85373,7 @@ void teleport(int p0, int p1, map@ p2, string p3 = "", bool p4 = true, int p5 = 
 
 int setup_trade(trade_criteria p0, character@ p1, string p2, bool p3 = true)
 {
+	m1_pump();
 	bool v4;
 	character@ v5;
 	int v8_0;
@@ -85438,6 +85493,7 @@ void perform_trade(character@ p0, character@ p1, array<character@>@ p2 = @ your_
 
 trade_criteria@ create_criteria(int p0, int p1 = - 1, int p2 = - 1)
 {
+	m1_pump();
 	trade_criteria@ v1;
 	@v1 = trade_criteria();
 	v1.species = p0;
@@ -85483,6 +85539,7 @@ bool warn_trade(character@ p0)
 
 void initialize_voices()
 {
+	m1_pump();
 	voice_manager@ v1;
 	@v1 = voice_manager();
 	v1.reset();
@@ -87217,6 +87274,7 @@ void resume_tile_tones()
 
 void initialize_sonars()
 {
+	m1_pump();
 	find_tile@ v1;
 	@v1 = find_tile();
 	v1.direction_sounds = true;
@@ -87533,6 +87591,7 @@ double get_stadium_volume()
 
 bool load_map_file(string p0, map@ p1)
 {
+	m1_pump();
 	bool v3_0;
 	bool v3_1;
 	bool v3_2;
