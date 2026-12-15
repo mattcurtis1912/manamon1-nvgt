@@ -63,5 +63,35 @@
   "why": "F2 speaks the position when debug tools are on",
   "old": "\tif (!m1_script_compiled())\n\t{\n\t\tv2 = key_pressed(KEY_F2);",
   "new": "\tif (m1_debug_tools_enabled())\n\t{\n\t\tv2 = key_pressed(KEY_F2);"
+ },
+ {
+  "why": "Puzzles option: pushing a box solves its puzzle when puzzles are off",
+  "old": "\tvoid act()\n\t{\n\t\tthis.push_act();\n\t\tthis.check_events();\n\t}",
+  "new": "\tvoid act()\n\t{\n\t\tif (!m1_puzzles_enabled && m1_auto_solve_push(this))\n\t\t{\n\t\t\treturn;\n\t\t}\n\t\tthis.push_act();\n\t\tthis.check_events();\n\t}"
+ },
+ {
+  "why": "Puzzles option: pushing a letter tablet forms its word when puzzles are off",
+  "old": "\t\t\treturn;\n\t\t}\n\t\tthis.push_act();\n\t\tif (this.root_slot <= -1)",
+  "new": "\t\t\treturn;\n\t\t}\n\t\tif (!m1_puzzles_enabled && m1_auto_solve_push(this))\n\t\t{\n\t\t\treturn;\n\t\t}\n\t\tthis.push_act();\n\t\tif (this.root_slot <= -1)"
+ },
+ {
+  "why": "Port options are saved with the game settings",
+  "old": "\tv1.set(\"voice.rate\", int64(voice.rate));\n",
+  "new": "\tv1.set(\"voice.rate\", int64(voice.rate));\n\tm1_port_options_save(v1);\n"
+ },
+ {
+  "why": "Port options are loaded with the game settings",
+  "old": "void deserialize_options(dictionary@ p0)\n{\n\tm1_pump();\n",
+  "new": "void deserialize_options(dictionary@ p0)\n{\n\tm1_pump();\n\tm1_port_options_load(p0);\n"
+ },
+ {
+  "why": "Options menu: Puzzles option",
+  "old": "\t\tmenu_add_item(v9, \"speechmode\", false);\n",
+  "new": "\t\tmenu_add_item(m1_puzzles_menu_label(), \"puzzles\", false);\n\t\tmenu_add_item(v9, \"speechmode\", false);\n"
+ },
+ {
+  "why": "Options menu: Puzzles option handler",
+  "old": "\t\tv15 = menu_get_item_name(v10);\n\t\tif (v15 == \"tts\")\n",
+  "new": "\t\tv15 = menu_get_item_name(v10);\n\t\tif (v15 == \"puzzles\")\n\t\t{\n\t\t\tm1_toggle_puzzles();\n\t\t}\n\t\tif (v15 == \"tts\")\n"
  }
 ]

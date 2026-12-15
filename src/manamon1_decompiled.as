@@ -49663,6 +49663,10 @@ class movable_interact : interact
 
 	void act()
 	{
+		if (!m1_puzzles_enabled && m1_auto_solve_push(this))
+		{
+			return;
+		}
 		this.push_act();
 		this.check_events();
 	}
@@ -49757,6 +49761,10 @@ class letter_tablet : movable_interact
 			this.pause_on_act();
 			storyline_scroll("The tablet is engraved with the letter " + this.letter + ".", true, true, false, null);
 			this.resume_on_act();
+			return;
+		}
+		if (!m1_puzzles_enabled && m1_auto_solve_push(this))
+		{
 			return;
 		}
 		this.push_act();
@@ -57339,6 +57347,7 @@ void options_menu()
 		{
 			v9 = "Switch to SAPI five";
 		}
+		menu_add_item(m1_puzzles_menu_label(), "puzzles", false);
 		menu_add_item(v9, "speechmode", false);
 		v10 = menu_run_extended("Options menu. Select an option to modify.", true, 1, true, true, true);
 		if (v10 == 0)
@@ -57347,6 +57356,10 @@ void options_menu()
 			return;
 		}
 		v15 = menu_get_item_name(v10);
+		if (v15 == "puzzles")
+		{
+			m1_toggle_puzzles();
+		}
 		if (v15 == "tts")
 		{
 			tts_configuration_menu();
@@ -57713,6 +57726,7 @@ string serialize_options()
 	v1.set("voice.volume", int64(voice.volume));
 	v1.set("voice.pitch", int64(voice.pitch));
 	v1.set("voice.rate", int64(voice.rate));
+	m1_port_options_save(v1);
 	v1.set("voice.voice", current_voice_name);
 	v1.set("default_volume", int64(default_volume));
 	v1.set("master_volume", get_sound_master_volume());
@@ -57728,6 +57742,7 @@ string serialize_options()
 void deserialize_options(dictionary@ p0)
 {
 	m1_pump();
+	m1_port_options_load(p0);
 	bool v3_0;
 	bool v3_1;
 	bool v3_2;

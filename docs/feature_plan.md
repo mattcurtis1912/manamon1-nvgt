@@ -25,7 +25,9 @@ Menus
 - [ ] Number fields start with the current value selected
 
 Gameplay options
-- [ ] Automatic puzzle solving (ask the user exactly how it behaves in the M2 port)
+- [x] Puzzles option (M2: puzzles_enabled). Off: pushing a box/boulder puts it on its switch and runs
+  the switch event; pushing a letter tablet forms the word and runs its event; path-blocking boxes move
+  aside (src/m1_port.as)
 - [ ] Escape in the main battle menu does not cost a turn (option to restore)
 - [ ] Obtain perfect Manamon option (off by default)
 - [ ] Choose opening Manamon order for multi-battler battles
