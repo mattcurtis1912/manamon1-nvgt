@@ -47,6 +47,8 @@ std::deque<Command> g_queue;
 std::thread g_worker;
 std::atomic<bool> g_ready{false};
 std::atomic<bool> g_failed{false};
+std::atomic<bool> g_stop{false};
+std::atomic<bool> g_exited{false};
 std::atomic<bool> g_speaking{false};
 std::atomic<int> g_pitch{0};
 std::atomic<int> g_voice{-1};
@@ -127,11 +129,12 @@ void worker_main() {
 		}
 		enumerate_voices();
 		g_ready = true;
-		for (;;) {
+		while (!g_stop) {
 			Command c;
 			{
 				std::unique_lock<std::mutex> lock(g_mutex);
-				g_cv.wait_for(lock, std::chrono::milliseconds(20), [] { return !g_queue.empty(); });
+				g_cv.wait_for(lock, std::chrono::milliseconds(20), [] { return !g_queue.empty() || g_stop.load(); });
+				if (g_stop) break;
 				if (g_queue.empty()) {
 					SPVOICESTATUS st{};
 					if (SUCCEEDED(voice->GetStatus(&st, nullptr)))
@@ -170,7 +173,13 @@ void worker_main() {
 			}
 			}
 		}
+		voice->Speak(nullptr, SPF_PURGEBEFORESPEAK, nullptr);
+		for (auto t : g_tokens) t->Release();
+		g_tokens.clear();
+		voice->Release();
 	}
+	CoUninitialize();
+	g_exited = true;
 }
 
 void push(Command c) {
@@ -280,4 +289,15 @@ EXPORT int m1sapi_set_voice(int index) {
 
 EXPORT int m1sapi_get_voice() {
 	return g_voice;
+}
+
+// Stops the speech thread; call before the game exits (otherwise unloading the DLL while the
+// thread runs can hang the process on exit).
+EXPORT int m1sapi_shutdown() {
+	if (!g_ready) return 1;
+	g_stop = true;
+	g_cv.notify_all();
+	for (int i = 0; i < 200 && !g_exited; i++) Sleep(10);
+	g_ready = false;
+	return g_exited ? 1 : 0;
 }

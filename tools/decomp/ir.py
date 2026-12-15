@@ -281,7 +281,11 @@ class Call(Expr):
         args = [fn(a) for a in self.args]
         if obj is self.obj and all(a is b for a, b in zip(args, self.args)):
             return self
-        return Call(self.name, args, obj, self.func, self.ns)
+        n = Call(self.name, args, obj, self.func, self.ns)
+        for k, v in self.__dict__.items():
+            if k not in ('name', 'args', 'obj', 'func', 'ns'):
+                setattr(n, k, v)
+        return n
 
     def render(self):
         a = ', '.join(x.r(PREC_ASSIGN + 1) for x in self.args)

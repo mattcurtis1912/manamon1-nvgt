@@ -292,3 +292,13 @@ void m1_debug(const string&in text) {
 		f.close();
 	}
 }
+
+// Exiting: stop the SAPI helper thread first, otherwise NVGT can hang while unloading it.
+void m1_exit(int code = 0) {
+	if (m1_sapi_state > 0) {
+		m1_sapi_lib.call("int m1sapi_shutdown()");
+		m1_sapi_lib.unload();
+		m1_sapi_state = -1;
+	}
+	exit(code);
+}

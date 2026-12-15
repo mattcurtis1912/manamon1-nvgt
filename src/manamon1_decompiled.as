@@ -3443,7 +3443,7 @@ class foreign_battle
 			if (!random_set_state(this.random_seed))
 			{
 				alert("failed", "Failed to seed random generator with \"" + this.random_seed + "\"\n" + get_last_error_text());
-				exit();
+				m1_exit();
 			}
 			assert(this.random_seed == random_get_state());
 		}
@@ -13977,7 +13977,7 @@ class irroadium_boss : character
 			{
 				if (!this.ready_for_super_move())
 				{
-					return this.calculate_score(p0, p1, p2, p3);
+					return character::calculate_score(p0, p1, p2, p3);
 				}
 				return -1.0;
 			}
@@ -13999,7 +13999,7 @@ class irroadium_boss : character
 			}
 			return -1.0;
 		}
-		return this.calculate_score(p0, p1, p2, p3);
+		return character::calculate_score(p0, p1, p2, p3);
 	}
 
 	bool immune_to_one_hit_ko_attacks()
@@ -16806,7 +16806,7 @@ class character : class_type
 		uint v11_0;
 		uint v11_1;
 		uint v13;
-		this.serialize(p0, p1);
+		class_type::serialize(p0, p1);
 		p0.set(p1 + "current_exp", int64(this.current_exp));
 		p0.set(p1 + "level", int64(this.level));
 		p0.set(p1 + "check_level_transformations", this.check_level_transformations);
@@ -16927,7 +16927,7 @@ class character : class_type
 		double v20_5;
 		int64 v20_6;
 		skill@ v26;
-		this.deserialize(p0, p1);
+		class_type::deserialize(p0, p1);
 		this.stat.resize(0);
 		p0.get(p1 + "stat", v8_0);
 		v4 = int(v8_0);
@@ -22957,14 +22957,14 @@ class encounter_modifier : item
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		this.serialize(p0, p1);
+		item::serialize(p0, p1);
 		p0.set(p1 + "start_steps", int64(this.start_steps));
 	}
 
 	void deserialize(dictionary@ p0, string p1)
 	{
 		int64 v6;
-		this.deserialize(p0, p1);
+		item::deserialize(p0, p1);
 		p0.get(p1 + "start_steps", v6);
 		this.start_steps = int(v6);
 	}
@@ -27275,7 +27275,7 @@ class poison : status
 	{
 		bool v2;
 		bool v3;
-		if (this.can_infect(p0))
+		if (status::can_infect(p0))
 		{
 			if (!p0.has_element(16))
 			{
@@ -27428,7 +27428,7 @@ class lethal_poison : status
 	bool can_infect(character@ p0)
 	{
 		bool v2;
-		if (this.can_infect(p0))
+		if (status::can_infect(p0))
 		{
 			if (!p0.has_element(16))
 			{
@@ -27491,7 +27491,7 @@ class death_plague : status
 	bool can_infect(character@ p0)
 	{
 		bool v2;
-		if (this.can_infect(p0))
+		if (status::can_infect(p0))
 		{
 			if (!p0.has_element(9))
 			{
@@ -27553,7 +27553,7 @@ class scorch : status
 
 	bool can_infect(character@ p0)
 	{
-		if (this.can_infect(p0))
+		if (status::can_infect(p0))
 		{
 			if (!p0.has_element(1))
 			{
@@ -27730,7 +27730,7 @@ class frozen : status
 
 	bool can_infect(character@ p0)
 	{
-		if (this.can_infect(p0))
+		if (status::can_infect(p0))
 		{
 			if (!p0.has_element(12))
 			{
@@ -28026,7 +28026,7 @@ class night_terror_status : status
 
 	bool can_infect(character@ p0)
 	{
-		if (this.can_infect(p0))
+		if (status::can_infect(p0))
 		{
 			if (p0.has_status(10))
 			{
@@ -28336,7 +28336,7 @@ class paralysis : status
 
 	bool can_infect(character@ p0)
 	{
-		if (this.can_infect(p0))
+		if (status::can_infect(p0))
 		{
 			if (!p0.has_element(4))
 			{
@@ -47870,14 +47870,14 @@ class timed_event : field_event
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		this.serialize(p0, p1);
+		interact::serialize(p0, p1);
 		p0.set(p1 + "event_timer.elapsed", this.event_timer.get_elapsed());
 	}
 
 	void deserialize(dictionary@ p0, string p1)
 	{
 		int64 v8;
-		this.deserialize(p0, p1);
+		interact::deserialize(p0, p1);
 		p0.get(p1 + "event_timer.elapsed", v8);
 		this.event_timer.force(double(int(v8)));
 	}
@@ -48190,7 +48190,7 @@ class periodic_trap : trap
 	void serialize(dictionary@ p0, string p1)
 	{
 		p0.set(p1 + "lethal_timer", this.lethal_timer.get_elapsed());
-		this.serialize(p0, p1);
+		interact::serialize(p0, p1);
 	}
 
 	void deserialize(dictionary@ p0, string p1)
@@ -48198,7 +48198,7 @@ class periodic_trap : trap
 		int64 v6;
 		p0.get(p1 + "lethal_timer", v6);
 		this.lethal_timer.force(double(int(v6)));
-		this.deserialize(p0, p1);
+		interact::deserialize(p0, p1);
 	}
 
 	void pause_actions()
@@ -48452,7 +48452,7 @@ class chest : interact
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		this.serialize(p0, p1);
+		interact::serialize(p0, p1);
 		if (this.treasure is null)
 		{
 			p0.set(p1 + "nullitem", 0);
@@ -48463,7 +48463,7 @@ class chest : interact
 	void deserialize(dictionary@ p0, string p1)
 	{
 		int64 v8;
-		this.deserialize(p0, p1);
+		interact::deserialize(p0, p1);
 		if (p0.exists(p1 + "nullitem"))
 		{
 			@this.treasure = null;
@@ -49002,7 +49002,7 @@ class doctor_murettes : person
 	{
 		uint v3;
 		uint v9;
-		this.serialize(p0, p1);
+		interact::serialize(p0, p1);
 		v3 = this.evaluators.length();
 		p0.set(p1 + "evaluators", int64(v3));
 		v9 = 0;
@@ -49018,7 +49018,7 @@ class doctor_murettes : person
 		int v3;
 		int64 v8;
 		uint v10;
-		this.deserialize(p0, p1);
+		interact::deserialize(p0, p1);
 		this.evaluators.length();
 		if (!p0.exists(p1 + "evaluators"))
 		{
@@ -49272,14 +49272,14 @@ class field_tamer : interact
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		this.serialize(p0, p1);
+		interact::serialize(p0, p1);
 		p0.set(p1 + "always_act", this.always_act);
 	}
 
 	void deserialize(dictionary@ p0, string p1)
 	{
 		bool v5;
-		this.deserialize(p0, p1);
+		interact::deserialize(p0, p1);
 		p0.get(p1 + "always_act", v5);
 		this.always_act = v5;
 	}
@@ -49652,7 +49652,7 @@ class movable_interact : interact
 
 	bool can_collide(interact@ p0)
 	{
-		if (!this.can_collide(p0))
+		if (!interact::can_collide(p0))
 		{
 			if (p0.solid || this.is_connection())
 			{
@@ -50202,7 +50202,7 @@ class field_flier : interact
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		this.serialize(p0, p1);
+		interact::serialize(p0, p1);
 		if (this.origin_item !is null)
 		{
 			this.origin_item.serialize(p0, p1 + "origin_item.");
@@ -50214,7 +50214,7 @@ class field_flier : interact
 	void deserialize(dictionary@ p0, string p1)
 	{
 		int64 v9;
-		this.deserialize(p0, p1);
+		interact::deserialize(p0, p1);
 		if (!p0.exists(p1 + "nullitem"))
 		{
 			p0.get(p1 + "origin_item.type", v9);
@@ -50259,7 +50259,7 @@ class field_manamon : interact
 
 	void make_noise(string p0 = "")
 	{
-		this.make_noise("sounds/voice/monster/");
+		interact::make_noise("sounds/voice/monster/");
 	}
 
 	void act()
@@ -50417,7 +50417,7 @@ class landscape : interact
 	void serialize(dictionary@ p0, string p1)
 	{
 		p0.set(p1 + "type", int64(this.type));
-		this.save_position(p0, p1);
+		interact::save_position(p0, p1);
 	}
 
 	void deserialize(dictionary@ p0, string p1)
@@ -50425,7 +50425,7 @@ class landscape : interact
 		int64 v4;
 		p0.get(p1 + "type", v4);
 		this.type = int(v4);
-		this.load_position(p0, p1);
+		interact::load_position(p0, p1);
 	}
 
 	void set_examined()
@@ -50560,7 +50560,7 @@ class connection : interact
 
 	void serialize(dictionary@ p0, string p1)
 	{
-		this.serialize(p0, p1);
+		interact::serialize(p0, p1);
 		p0.set(p1 + "locked", this.locked);
 		p0.set(p1 + "lock_text", this.lock_text);
 		p0.set(p1 + "on_approach", this.on_approach);
@@ -50574,7 +50574,7 @@ class connection : interact
 		bool v6;
 		string v7_0;
 		string v7_1;
-		this.deserialize(p0, p1);
+		interact::deserialize(p0, p1);
 		p0.get(p1 + "locked", v5_0);
 		this.locked = v5_0;
 		v7_0 = string();
@@ -54204,13 +54204,13 @@ void main()
 	if (v3.get_is_already_running())
 	{
 		speak("Manamon is already running. You can only have one instance of Manamon open at a time.", true, true, false);
-		exit();
+		m1_exit();
 	}
 	if (create_resource_mode)
 	{
 		create_resources();
 		alert("created resources successfully", "The resources were output successfully. Please turn off create resource mode.");
-		exit();
+		m1_exit();
 	}
 	prepare_audio();
 	setup_registry();
@@ -54260,7 +54260,7 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 	if (p1 != VID)
 	{
 		alert("Version", "Versioning info not updated. Please inform the developer.");
-		exit();
+		m1_exit();
 	}
 	manamon_intro.stream("sounds/scene/manamon_intro.wav");
 	manamon_intro.play_looped();
@@ -54459,7 +54459,7 @@ void get_debug_exp_data()
 	v11.open("levelinfos.txt", "w");
 	v11.write(v4);
 	alert("done", "done");
-	exit();
+	m1_exit();
 }
 
 void write_log(string p0)
@@ -59277,7 +59277,7 @@ void exit_game()
 		online.shutdown();
 	}
 	save_options();
-	exit();
+	m1_exit();
 }
 
 character@ character_with_lowest_health(array<character@>@ p0)
