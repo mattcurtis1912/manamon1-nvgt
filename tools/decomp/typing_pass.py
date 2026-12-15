@@ -302,6 +302,21 @@ class Typer:
             t = self.fixed_type(w[0])
             if t is not None:
                 self.webtype[w] = t
+        # Small-integer signedness comes from the read side (swTOi/uwTOi, sbTOi/ubTOi), which often
+        # applies to a temporary copy of the variable; the write side (iTOw/iTOb) cannot tell
+        # signed from unsigned. Share that evidence across plain copies so e.g. an int16 counter
+        # is not declared uint16 (which wraps to 65535 instead of -1).
+        small = ('int16', 'uint16', 'int8', 'uint8')
+        for _ in range(4):
+            changed = False
+            for a, b in self.copies:
+                for x, y in ((a, b), (b, a)):
+                    for p, t in list(self.cands.get(y, [])):
+                        if p == 4 and t in small and (4, t) not in self.cands.get(x, []):
+                            self.cands.setdefault(x, []).append((4, t))
+                            changed = True
+            if not changed:
+                break
         for _ in range(6):
             for w in allwebs:
                 if w in self.webtype and self.fixed_type(w[0]) is not None:
@@ -339,8 +354,13 @@ class Typer:
         for s in L.order:
             for st in block_items(L.blocks[s]):
                 if isinstance(st, Assign):
-                    if isinstance(st.rhs, RawConst) and st.rhs.typ is None:
-                        st.rhs.typ = self.typeof(st.lhs)
+                    if isinstance(st.rhs, RawConst):
+                        # The destination's (final) type decides how the raw bits read; an
+                        # earlier pass may have guessed from the width alone (e.g. int64 for
+                        # what is really a double).
+                        t = self.typeof(st.lhs)
+                        if t is not None or st.rhs.typ is None:
+                            st.rhs.typ = t
                     elif isinstance(st.rhs, Slot) is False and isinstance(st.rhs, RawConst):
                         pass
                 if isinstance(st, RetTerm) and isinstance(st.e, RawConst):

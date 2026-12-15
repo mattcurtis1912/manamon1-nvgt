@@ -32397,7 +32397,7 @@ class battle
 				{
 					v1[v20].should_get_experience = false;
 					v24_0 = v1[v20].get_swap_exp_cut();
-					v28 = 4609434218613702656;
+					v28 = 1.5;
 					if (v24_0 <= 0.0)
 					{
 						v26 = v28;
@@ -38030,7 +38030,7 @@ class turn
 		int v13;
 		array<character@>@ v14;
 		int v18;
-		v1 = 4294967295;
+		v1 = -1;
 		p0.get(p1 + "action", v6_2);
 		this.action = int(v6_2);
 		@this.user = p2;
@@ -51164,7 +51164,7 @@ class find_tile
 		bool v7_3;
 		bool v7_4;
 		array<int>@ v9;
-		uint16 v12;
+		int16 v12;
 		double v16;
 		string v19;
 		if (!this.stop_if_on_tile || !number_is_in_list(this.tile_types, this.world[xpos][ypos].id))
@@ -51936,7 +51936,7 @@ class slot_machine : minigame
 		int v7_1;
 		bool v8_0;
 		int v8_1;
-		int64 v11;
+		double v11;
 		int v14;
 		@v1 = array<int>();
 		this.path = "sounds/minigame/slot_machine/";
@@ -51959,14 +51959,14 @@ class slot_machine : minigame
 			v8_1 = v2.spin_wheel().get_item_type();
 			if (!this.silent)
 			{
-				v11 = 0;
+				v11 = 0.0;
 				if (v7_0 == 1)
 				{
-					v11 = -4606056518893174784;
+					v11 = -5.0;
 				}
 				if (v7_0 == 3)
 				{
-					v11 = 4617315517961601024;
+					v11 = 5.0;
 				}
 				play_manamon_sfx(v8_1, true, int(v11));
 			}
@@ -59261,6 +59261,7 @@ void waiting(bool p0 = true, bool p1 = true)
 		}
 	}
 	m1_wait(5);
+	m1_key_diag();
 	if (allow_reset_game)
 	{
 		v3_4 = shift_keys_down();
@@ -84202,6 +84203,7 @@ void view_item_keystrokes(collect@ p0)
 {
 	string v5;
 	equipment@ v9;
+	if (m1_debug_tools_enabled() && key_down(KEY_N)) m1_debug("view_item_keystrokes: N held, item " + (p0 is null ? "null" : p0.get_name()));
 	if (p0 is null)
 	{
 		return;

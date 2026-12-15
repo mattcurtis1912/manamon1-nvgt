@@ -430,7 +430,14 @@ class Conv(Expr):
 
     def replace_children(self, fn):
         a = fn(self.a)
-        return self if a is self.a else Conv(self.typ, a)
+        if a is self.a:
+            return self
+        n = Conv(self.typ, a)
+        # keep the source type (from_typ): it is the signedness evidence for small integers
+        for k, v in self.__dict__.items():
+            if k not in ('typ', 'a'):
+                setattr(n, k, v)
+        return n
 
     def render(self):
         return '%s(%s)' % (self.typ, self.a.r(0))

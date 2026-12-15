@@ -384,3 +384,15 @@ string m1_bgt_save_decrypt(const string&in data) {
 	for (uint i = 0; i < 16; i++) head += ascii_to_character(character_to_ascii(p[i]) ^ character_to_ascii(fix[i]));
 	return head + p.substr(16);
 }
+
+// Key diagnostics (only while debug tools are on): logs every key that goes down to
+// m1_debug.log, using key_down so the game's own key_pressed checks are not affected.
+array<bool> m1_key_diag_prev(512);
+void m1_key_diag() {
+	if (!m1_debug_tools_enabled()) return;
+	for (int k = 1; k < 512; k++) {
+		bool d = key_down(k);
+		if (d && !m1_key_diag_prev[k]) m1_debug("key down " + k);
+		m1_key_diag_prev[k] = d;
+	}
+}
