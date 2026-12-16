@@ -55567,20 +55567,64 @@ void add_gold_to_gift(unknown_gift_item@ p0)
 	p0.gold = get_numeric_input("How much gold is in this gift?", 0, 2000000000, false);
 }
 
+// OVERRIDDEN (src/overrides.as)
+// The gift maker can put any Manamon in a gift (species list and level), not only one from your
+// party (port change; the party choice is still there).
 void add_manamon_to_gift(unknown_gift_item@ p0)
 {
 	character@ v1;
-	@v1 = select_party_member(your_party, true, "Please select the creature you want to add to the gift.", 1, true, null);
-	if (v1 !is null)
+	menu_reset(false);
+	menu_add_item("No Manamon in this gift", "none", false);
+	menu_add_item("Any Manamon: choose the species and level", "any", false);
+	menu_add_item("A Manamon from your party", "party", false);
+	int how = menu_run_extended("Add a Manamon to the gift?", true, 1, true, false, true);
+	if (how <= 0 || menu_get_item_name(how) == "none")
 	{
+		return;
+	}
+	if (menu_get_item_name(how) == "any")
+	{
+		menu_reset(false);
+		array<int> types;
+		for (uint i = 0; i < manamon_table.length(); i++)
+		{
+			character@ c = create_manamon(i);
+			if (c is null || c.name == "") continue;
+			types.insert_last(i);
+			menu_add_item(c.name, "m" + i, false);
+		}
+		int pick = menu_run_extended("Which Manamon? " + types.length() + " species. Type the first letters to jump.", true, 1, true, false, true);
+		if (pick <= 0)
+		{
+			return;
+		}
+		int level = get_numeric_input("What level should it be? 1 to 100.", 1, 100, false);
+		if (level < 1)
+		{
+			level = 5;
+		}
+		@v1 = create_manamon(types[pick - 1]);
+		v1.set_level(level, false, false);
+		heal_character(v1);
+		if (m1_yes_no("Give it perfect stats?"))
+		{
+			m1_make_perfect(v1);
+		}
+	}
+	else
+	{
+		@v1 = select_party_member(your_party, true, "Please select the creature you want to add to the gift.", 1, true, null);
+		if (v1 is null)
+		{
+			return;
+		}
 		if ((v1.original_tamer != "") && (multiple_choice("Reset original tamer?", "Yes[nc]No", "question", false, true, true) == 1))
 		{
 			v1.original_tamer = "";
 		}
-		@p0.creature = v1;
-		v1.capture_text = get_input("What is the obtain text?", true, 256, false);
-		return;
 	}
+	@p0.creature = v1;
+	v1.capture_text = get_input("What is the obtain text? For example: You received a " + v1.name + "!", true, 256, false);
 }
 
 void add_criteria_to_gift(unknown_gift@ p0)

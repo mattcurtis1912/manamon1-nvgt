@@ -21,7 +21,7 @@ string m1_new_gift_id()
 
 void m1_gift_maker_intro()
 {
-	speak("Gift maker. You will choose what the gift contains: first a Manamon from your party, then an item, equipment, an amount of gold, and an item the player must already have. Press Escape at any step to leave that part out. Last, type the message players hear when they receive the gift.", true, true, false);
+	speak("Gift maker. You will choose what the gift contains: first a Manamon (any species, or one from your party), then an item, equipment, an amount of gold, and an item the player must already have. Press Escape at any step to leave that part out. Last, type the message players hear when they receive the gift.", true, true, false);
 }
 
 string m1_gift_summary(unknown_gift@ g)
