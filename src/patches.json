@@ -87,12 +87,12 @@
  {
   "why": "Options menu: Puzzles option",
   "old": "\t\tmenu_add_item(v9, \"speechmode\", false);\n",
-  "new": "\t\tmenu_add_item(m1_puzzles_menu_label(), \"puzzles\", false);\n\t\tmenu_add_item(v9, \"speechmode\", false);\n"
+  "new": "\t\tmenu_add_item(m1_puzzles_menu_label(), \"puzzles\", false);\n\t\tmenu_add_item(\"Obtain perfect Manamon, currently \" + on_or_off(m1_obtain_perfect), \"perfect\", false);\n\t\tmenu_add_item(v9, \"speechmode\", false);\n"
  },
  {
   "why": "Options menu: Puzzles option handler",
   "old": "\t\tv15 = menu_get_item_name(v10);\n\t\tif (v15 == \"tts\")\n",
-  "new": "\t\tv15 = menu_get_item_name(v10);\n\t\tif (v15 == \"puzzles\")\n\t\t{\n\t\t\tm1_toggle_puzzles();\n\t\t}\n\t\tif (v15 == \"tts\")\n"
+  "new": "\t\tv15 = menu_get_item_name(v10);\n\t\tif (v15 == \"perfect\")\n\t\t{\n\t\t\tm1_toggle_obtain_perfect();\n\t\t}\n\t\tif (v15 == \"puzzles\")\n\t\t{\n\t\t\tm1_toggle_puzzles();\n\t\t}\n\t\tif (v15 == \"tts\")\n"
  },
  {
   "why": "Menu type-ahead: typing the start of an item's name jumps to it",
@@ -108,5 +108,10 @@
   "why": "Online: Join room through a server lists the open rooms",
   "old": "\tv1 = get_input(\"Please enter the IP address or hostname you want to connect to.\", true, -1, false);\n",
   "new": "\tv1 = m1_use_server_room ? m1_choose_room() : get_input(\"Please enter the IP address or hostname you want to connect to.\", true, -1, false);\n"
+ },
+ {
+  "why": "Obtain perfect Manamon option: newly received Manamon get perfect stats",
+  "old": "void received_manamon(character@ p0)\n{\n\tupdate_seen_and_caught(p0);\n\tif (p0.unique_id != \"\")\n\t{\n\t\treturn;\n\t}\n",
+  "new": "void received_manamon(character@ p0)\n{\n\tupdate_seen_and_caught(p0);\n\tif (p0.unique_id != \"\")\n\t{\n\t\treturn;\n\t}\n\tif (m1_obtain_perfect)\n\t{\n\t\tm1_make_perfect(p0);\n\t}\n"
  }
 ]

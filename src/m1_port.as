@@ -17,6 +17,7 @@ bool m1_puzzles_enabled = true;
 void m1_port_options_save(dictionary@ d)
 {
 	d.set("puzzles_enabled", m1_puzzles_enabled);
+	d.set("obtain_perfect_manamon", m1_obtain_perfect);
 }
 
 void m1_port_options_load(dictionary@ d)
@@ -24,6 +25,7 @@ void m1_port_options_load(dictionary@ d)
 	if (d is null) return;
 	bool b;
 	if (d.get("puzzles_enabled", b)) m1_puzzles_enabled = b;
+	if (d.get("obtain_perfect_manamon", b)) m1_obtain_perfect = b;
 }
 
 void m1_toggle_puzzles()
@@ -299,4 +301,31 @@ bool m1_menu_type_ahead(dynamic_menu@ m, int count)
 		}
 	}
 	return false;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Obtain perfect Manamon (like the Manamon 2 port; off by default): every Manamon you receive
+// (caught, given, gifted) is born with perfect potential in every stat (variation 40, what the
+// stat judge calls "perfect"). Manamon you already own and Manamon received in trades keep theirs.
+
+bool m1_obtain_perfect = false;
+
+void m1_toggle_obtain_perfect()
+{
+	m1_obtain_perfect = !m1_obtain_perfect;
+	speak(m1_obtain_perfect ? "Manamon you obtain from now on have perfect stats." : "Manamon you obtain have normal, random stats.", true, true, false);
+}
+
+void m1_make_perfect(character@ c)
+{
+	if (c is null) return;
+	for (uint i = 0; i < c.stat.length(); i++)
+	{
+		internal_stat@ s = c.stat[i];
+		if (s is null || s.battle_stat) continue;
+		double old_base = s.base;
+		s.variation = double(max_variation);
+		s.calculate_stat(c.level, true);
+		if (s.current >= old_base) s.current = s.base;
+	}
 }

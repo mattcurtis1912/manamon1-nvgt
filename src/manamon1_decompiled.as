@@ -57371,6 +57371,7 @@ void options_menu()
 			v9 = "Switch to SAPI five";
 		}
 		menu_add_item(m1_puzzles_menu_label(), "puzzles", false);
+		menu_add_item("Obtain perfect Manamon, currently " + on_or_off(m1_obtain_perfect), "perfect", false);
 		menu_add_item(v9, "speechmode", false);
 		v10 = menu_run_extended("Options menu. Select an option to modify.", true, 1, true, true, true);
 		if (v10 == 0)
@@ -57379,6 +57380,10 @@ void options_menu()
 			return;
 		}
 		v15 = menu_get_item_name(v10);
+		if (v15 == "perfect")
+		{
+			m1_toggle_obtain_perfect();
+		}
 		if (v15 == "puzzles")
 		{
 			m1_toggle_puzzles();
@@ -69264,6 +69269,10 @@ void received_manamon(character@ p0)
 	if (p0.unique_id != "")
 	{
 		return;
+	}
+	if (m1_obtain_perfect)
+	{
+		m1_make_perfect(p0);
 	}
 	p0.generate_creature_id();
 }
