@@ -15,3 +15,4 @@ manager/build/
 manager/dist/
 manager/*.spec
 manager/dist_next/
+recovered/compressed_region_dump.bin

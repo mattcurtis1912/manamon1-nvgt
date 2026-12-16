@@ -514,3 +514,80 @@ int m1_choose_opener(tamer@ t, array<int>@ chosen, int nth)
 }
 
 bool m1_opener_escaped = false;
+
+// ---------------------------------------------------------------------------------------------
+// Warping safely: after a debug warp, if the player is boxed in (walls, solid objects, deep
+// water), move them to the nearest open spot with room to walk.
+
+bool m1_tile_open(int x, int y)
+{
+	if (current_map is null || x < 0 || y < 0 || x >= current_map.level_width || y >= current_map.level_height) return false;
+	if (x >= int(current_map.world.length()) || y >= int(current_map.world[x].length())) return false;
+	if (current_map.world[x][y] is null) return false;
+	if (current_map.world[x][y].id == 27) return false;  // deep water needs swimming
+	if (solid_tile_in_location(x, y, false, -1, -1)) return false;
+	for (uint i = 0; i < current_map.interacts.length(); i++)
+	{
+		interact@ o = current_map.interacts[i];
+		if (o is null || !o.active || !o.solid) continue;
+		int orx = o.rx < 0 ? o.x : o.rx;
+		int oby = o.by < 0 ? o.y : o.by;
+		if (x >= o.x && x <= orx && y >= oby && y <= o.y) return false;
+	}
+	return true;
+}
+
+// Counts open tiles reachable from (x, y), stopping at limit.
+int m1_open_area(int x, int y, int limit)
+{
+	if (!m1_tile_open(x, y)) return 0;
+	array<int> qx = {x};
+	array<int> qy = {y};
+	dictionary seen;
+	seen.set(x + "," + y, true);
+	uint head = 0;
+	while (head < qx.length() && int(qx.length()) < limit)
+	{
+		int cx = qx[head], cy = qy[head];
+		head++;
+		array<int> dx = {1, -1, 0, 0};
+		array<int> dy = {0, 0, 1, -1};
+		for (uint d = 0; d < 4; d++)
+		{
+			int nx = cx + dx[d], ny = cy + dy[d];
+			string k = nx + "," + ny;
+			if (seen.exists(k) || !m1_tile_open(nx, ny)) continue;
+			seen.set(k, true);
+			qx.insert_last(nx);
+			qy.insert_last(ny);
+		}
+	}
+	return qx.length();
+}
+
+void m1_unstick_player()
+{
+	if (current_map is null) return;
+	const int room = 10;
+	if (m1_open_area(xpos, ypos, room) >= room) return;
+	int w = current_map.level_width, h = current_map.level_height;
+	int maxr = w > h ? w : h;
+	for (int r = 1; r <= maxr; r++)
+	{
+		for (int dx = -r; dx <= r; dx++)
+		{
+			for (int dy = -r; dy <= r; dy++)
+			{
+				if (abs(dx) != r && abs(dy) != r) continue;  // only the ring at distance r
+				int nx = xpos + dx, ny = ypos + dy;
+				if (m1_open_area(nx, ny, room) >= room)
+				{
+					move_player(nx, ny);
+					update();
+					speak("That spot was closed in, so you were moved to x " + nx + ", y " + ny + ", where you can walk.", true, true, false);
+					return;
+				}
+			}
+		}
+	}
+}

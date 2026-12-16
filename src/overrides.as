@@ -69,7 +69,7 @@ pathfinder locator(1024, false);
 
 // override: debug_panel_menu
 // The original developer debug panel (F1), extended with testing tools for the port.
-// Available when the file "debug_tools.on" exists in the game folder (see m1_debug_tools_enabled).
+// Available to everyone (port decision).
 void debug_panel_menu()
 {
 	int v6;
@@ -127,7 +127,19 @@ void debug_panel_menu()
 		{
 			v13 = current_map.internal_name;
 		}
-		teleport(int(string_to_number(input_box("X", "X position"))), int(string_to_number(input_box("Y", "Y position"))), map_from_name(v13), "", true, 0, null);
+		map@ wm = map_from_name(v13);
+		if (wm is null)
+		{
+			speak("There is no map called " + v13 + ".", true, true, false);
+			return;
+		}
+		string wx = input_box("X", "X position. Leave blank for the middle of the map.");
+		string wy = input_box("Y", "Y position. Leave blank for the middle of the map.");
+		wm.load_map_file(false);
+		int tx = wx == "" ? wm.level_width / 2 : int(string_to_number(wx));
+		int ty = wy == "" ? wm.level_height / 2 : int(string_to_number(wy));
+		teleport(tx, ty, wm, "", true, 0, null);
+		m1_unstick_player();
 	}
 	if (v6 == 7)
 	{
@@ -192,9 +204,14 @@ void debug_panel_menu()
 		int pick = menu_run_extended("Warp to which map?", true, 1, true, false, true);
 		if (pick > 0)
 		{
-			string x = input_box("X", "X position (blank for 0).");
-			string y = input_box("Y", "Y position (blank for 0).");
-			teleport(int(string_to_number(x)), int(string_to_number(y)), world[pick - 1], "", true, 0, null);
+			string x = input_box("X", "X position. Leave blank for the middle of the map.");
+			string y = input_box("Y", "Y position. Leave blank for the middle of the map.");
+			map@ wm = world[pick - 1];
+			wm.load_map_file(false);
+			int tx = x == "" ? wm.level_width / 2 : int(string_to_number(x));
+			int ty = y == "" ? wm.level_height / 2 : int(string_to_number(y));
+			teleport(tx, ty, wm, "", true, 0, null);
+			m1_unstick_player();
 		}
 	}
 	if (v6 == 12)

@@ -29,11 +29,36 @@ string m1_server_list_file()
 	return save_directory + "servers.dat";
 }
 
+// Servers listed for new players (name|host|port per line in default_servers.txt next to the game).
+void m1_load_default_servers()
+{
+	file f;
+	if (!f.open("default_servers.txt", "rb")) return;
+	array<string>@ lines = string_split(f.read(), "\n", false);
+	f.close();
+	for (uint i = 0; i < lines.length(); i++)
+	{
+		string line = lines[i].trim_whitespace();
+		if (line == "" || line.substr(0, 1) == "#") continue;
+		array<string>@ parts = string_split(line, "|", true);
+		if (parts.length() < 2) continue;
+		m1_server_entry e;
+		e.name = parts[0].trim_whitespace();
+		e.host = parts[1].trim_whitespace();
+		e.port = parts.length() > 2 ? int(string_to_number(parts[2])) : 8765;
+		if (e.name != "" && e.host != "" && e.port > 0) m1_servers.insert_last(e);
+	}
+}
+
 void m1_load_servers()
 {
 	m1_servers.resize(0);
 	file f;
-	if (!f.open(m1_server_list_file(), "rb")) return;
+	if (!f.open(m1_server_list_file(), "rb"))
+	{
+		m1_load_default_servers();
+		return;
+	}
 	string raw = f.read();
 	f.close();
 	dictionary@ d = deserialize(raw);
