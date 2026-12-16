@@ -9,3 +9,4 @@ backup_original_saves/
 server/.venv/
 server/*.db
 server/config.toml
+deploy/*.tar.gz
