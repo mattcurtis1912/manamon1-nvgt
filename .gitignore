@@ -10,3 +10,7 @@ server/.venv/
 server/*.db
 server/config.toml
 deploy/*.tar.gz
+manager/.venv/
+manager/build/
+manager/dist/
+manager/*.spec

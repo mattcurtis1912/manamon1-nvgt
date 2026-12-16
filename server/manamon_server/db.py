@@ -105,7 +105,7 @@ class Database:
             "SELECT id, name, data, added_by, created_at FROM gifts ORDER BY id")]
 
     # --- settings
-    def get_setting(self, key: str, default: str = "") -> str:
+    def get_setting(self, key: str, default=""):
         r = self.conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
         return r[0] if r else default
 

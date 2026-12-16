@@ -75,12 +75,19 @@ class ManamonServer:
             return bool(self.config.get("allow_registration", True))
         return v == "1"
 
+    def server_name(self) -> str:
+        return self.db.get_setting("name", "") or self.config.get("name", "Manamon 1 server")
+
+    def server_motd(self) -> str:
+        v = self.db.get_setting("motd", None)
+        return v if v is not None else self.config.get("motd", "")
+
     # ------------------------------------------------------------------ connection
     async def handler(self, ws) -> None:
         client = Client(ws, str(ws.remote_address[0]) if ws.remote_address else "?")
         self.clients.add(client)
-        await client.send({"type": "welcome", "server": self.config.get("name", "Manamon 1 server"),
-                           "motd": self.config.get("motd", ""), "protocol": PROTOCOL_VERSION,
+        await client.send({"type": "welcome", "server": self.server_name(),
+                           "motd": self.server_motd(), "protocol": PROTOCOL_VERSION,
                            "registration_open": self.registration_open()})
         try:
             async for raw in ws:
@@ -370,7 +377,22 @@ class ManamonServer:
             await reply(True, "Sign-ups are open." if on else "Sign-ups are closed.")
             return
         if action == "settings":
-            await reply(True, "", auto_approve=self.auto_approve(), registration_open=self.registration_open())
+            await reply(True, "", auto_approve=self.auto_approve(), registration_open=self.registration_open(),
+                        name=self.server_name(), motd=self.server_motd(),
+                        online=len([o for o in self.clients if o.username]))
+            return
+        if action == "set_info":
+            if c.role != OWNER:
+                await reply(False, "Only an owner can change this.")
+                return
+            name = str(msg.get("name", "")).strip()[:80]
+            motd = str(msg.get("motd", "")).strip()[:500]
+            if not name:
+                await reply(False, "The server needs a name.")
+                return
+            self.db.set_setting("name", name)
+            self.db.set_setting("motd", motd)
+            await reply(True, "Server name and welcome message saved.")
             return
         if action == "add_gift":
             name = str(msg.get("name", "")).strip()[:80]
