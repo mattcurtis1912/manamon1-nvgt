@@ -83934,7 +83934,8 @@ int menu_run_extended(string p0, bool p1, int p2, bool p3, bool p4 = false, bool
 			return 0;
 		}
 		all_menus_cancel = false;
-		v9 = menu.run_extended(p0, p1, p2, p3);
+		v9 = menu.run_extended(p0, p1, m1_menu_start_position(p0, p2), p3);
+		m1_menu_remember(p0, v9);
 		if (voice.speaking())
 		{
 			voice.stop();

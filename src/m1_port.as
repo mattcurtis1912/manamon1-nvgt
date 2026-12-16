@@ -329,3 +329,36 @@ void m1_make_perfect(character@ c)
 		if (s.current >= old_base) s.current = s.base;
 	}
 }
+
+// ---------------------------------------------------------------------------------------------
+// Menus reopen on the item chosen last time (like the Manamon 2 port), remembered per menu title.
+// Not for Yes/No questions (their default, often No, is deliberate) or when the game asks for a
+// particular starting item.
+
+dictionary m1_menu_memory;
+
+bool m1_menu_is_question()
+{
+	for (uint i = 0; i < menu.item_list.length(); i++)
+	{
+		string o = menu.item_list[i].option;
+		if (o == "Yes" || o == "No") return true;
+	}
+	return false;
+}
+
+int m1_menu_start_position(const string&in title, int requested)
+{
+	if (requested != 1 || title == "" || m1_menu_is_question()) return requested;
+	int64 pos = 0;
+	if (!m1_menu_memory.get(title, pos)) return requested;
+	if (pos < 1 || pos > int64(menu.item_list.length())) return requested;
+	return int(pos);
+}
+
+void m1_menu_remember(const string&in title, int result)
+{
+	if (result <= 0 || title == "" || m1_menu_is_question()) return;
+	if (result <= int(menu.item_list.length()) && menu.item_list[result - 1].option == "Cancel") return;
+	m1_menu_memory.set(title, int64(result));
+}

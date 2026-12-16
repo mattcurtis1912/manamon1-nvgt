@@ -128,5 +128,10 @@
   "why": "Storyline auto-scroll with a screen reader advances when the screen reader finishes the line",
   "old": "\t\t\t\t\t\t\t\tv12_0 = voice.speaking();\n\t\t\t\t\t\t\t\tv12_1 = !v12_0;\n",
   "new": "\t\t\t\t\t\t\t\tv12_0 = use_screen_reader() ? m1_screen_reader_busy() : voice.speaking();\n\t\t\t\t\t\t\t\tv12_1 = !v12_0;\n"
+ },
+ {
+  "why": "Menus reopen on the item chosen last time",
+  "old": "\t\tv9 = menu.run_extended(p0, p1, p2, p3);\n",
+  "new": "\t\tv9 = menu.run_extended(p0, p1, m1_menu_start_position(p0, p2), p3);\n\t\tm1_menu_remember(p0, v9);\n"
  }
 ]
