@@ -19,7 +19,7 @@ Saves
 Menus
 - [x] Type letters to jump to a menu item (menus without letter hotkeys); Alt+letter not needed yet
 - [x] Ctrl+Up/Down jumps 20 items
-- [ ] Focus returns to the chosen item when a menu reopens
+- [x] Focus returns to the chosen item when a menu reopens (not Yes/No questions or Cancel)
 - [ ] Menus announce their purpose and title
 - [ ] New menu sounds (option to use the legacy sounds)
 - [ ] Number fields start with the current value selected
@@ -29,18 +29,18 @@ Gameplay options
   the switch event; pushing a letter tablet forms the word and runs its event; path-blocking boxes move
   aside (src/m1_port.as)
 - [x] Escape in the main battle menu: already disabled in Manamon 1 (no turn lost)
-- [ ] Obtain perfect Manamon option (off by default)
-- [ ] Choose opening Manamon order for multi-battler battles
-- [ ] See all hidden items (Advanced menu)
-- [ ] Pocket Copter usable indoors (with the same restrictions as M2)
+- [x] Obtain perfect Manamon option (off by default)
+- [x] Choose opening Manamon order for multi-battler battles
+- [x] See all hidden items (F1 debug panel)
+- [x] Pocket Copter indoors: already allowed in Manamon 1 (only dungeons and Master Stadium rooms blocked)
 - [ ] Complete trade-only Manapedia entries
 - [ ] Press N on an item for its description (bag, shop)
 - [ ] Realistic item names (optional; check whether wanted for M1)
 
 Audio and speech
 - [x] Page Up/Down music volume, Shift = master (already in Manamon 1); Ctrl = ambience not added
-- [ ] Optional HRTF world audio, with "behind pitch decrease" option
-- [ ] Storyline text auto-scroll with NVDA/ZDSR
+- [-] HRTF world audio: not wanted (user)
+- [x] Storyline text auto-scroll with a screen reader (screen_reader_is_speaking)
 - [ ] ZDSR support
 
 Advanced (F1) menu
