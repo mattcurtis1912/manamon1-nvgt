@@ -79,6 +79,65 @@ void m1_save_servers()
 // ---------------------------------------------------------------------------------------------
 // Connection
 
+// Checks that something accepts connections at host:port before the (blocking) WebSocket
+// handshake, waiting in small steps so the game stays responsive. Escape cancels.
+// Returns 1 reachable, 0 refused, 2 no answer (timeout), 3 cancelled, -1 address not found.
+int m1_online_probe(const string&in host, int port, int timeout_ms = 8000)
+{
+	socket_address addr;
+	try
+	{
+		addr = socket_address(host, uint16(port));
+	}
+	catch
+	{
+		return -1;
+	}
+	try
+	{
+		stream_socket s(addr.family);
+		s.blocking = false;
+		s.connect_nonblocking(addr);
+		timer t;
+		while (t.elapsed < timeout_ms)
+		{
+			if (s.poll(timespan(0), SOCKET_SELECT_ERROR))
+			{
+				s.close();
+				return 0;
+			}
+			if (s.poll(timespan(0), SOCKET_SELECT_WRITE))
+			{
+				int e = s.error;
+				s.close();
+				return e == 0 ? 1 : 0;
+			}
+			if (backup_keys())
+			{
+				s.close();
+				return 3;
+			}
+			waiting(true, true);
+		}
+		s.close();
+		return 2;
+	}
+	catch
+	{
+		return 0;
+	}
+	return 0;
+}
+
+string m1_online_probe_text(int r, const string&in host, int port)
+{
+	if (r == -1) return "The address " + host + " could not be found. Check the server's address.";
+	if (r == 0) return "Nothing is answering at " + host + ", port " + port + ". The server may not be running, or the port may be wrong.";
+	if (r == 2) return "No answer from " + host + ", port " + port + ". The server may be offline, or a firewall may be blocking that port.";
+	if (r == 3) return "Connecting was cancelled.";
+	return "";
+}
+
 class m1_online_session
 {
 	web_socket@ ws;
@@ -292,10 +351,16 @@ string m1_reply_text(json_object@ r)
 }
 
 // Connects to a server from the list and signs in (asking for the name and password when needed).
-bool m1_online_sign_in(m1_server_entry@ e)
+bool m1_online_sign_in(m1_server_entry@ e, bool create_account = false)
 {
-	if (m1_online.connected && m1_online.logged_in && m1_online.server_name == e.name) return true;
-	speak("Connecting to " + e.name + ".", true, true, false);
+	if (!create_account && m1_online.connected && m1_online.logged_in && m1_online.server_name == e.name) return true;
+	speak("Connecting to " + e.name + ". Press Escape to cancel.", true, true, false);
+	int reach = m1_online_probe(e.host, e.port);
+	if (reach != 1)
+	{
+		speak(m1_online_probe_text(reach, e.host, e.port), true, true, false);
+		return false;
+	}
 	if (!m1_online.connect(e.host, e.port))
 	{
 		speak("Could not connect to " + e.name + " at " + e.host + ", port " + e.port + ".", true, true, false);
@@ -313,22 +378,28 @@ bool m1_online_sign_in(m1_server_entry@ e)
 	speak("Connected to " + string(welcome["server"]) + "." + (motd != "" ? " " + motd : ""), false, true, false);
 	while (true)
 	{
-		if (e.username == "" || e.password == "")
+		if (create_account || e.username == "" || e.password == "")
 		{
-			menu_reset(false);
-			menu_add_item("Log in", "login", false);
-			menu_add_item("Create an account", "register", false);
-			int c = menu_run_extended("You need an account on " + e.name + ".", true, 1, true, false, true);
-			if (c <= 0)
+			string choice = "register";
+			if (!create_account)
 			{
-				m1_online.close();
-				return false;
+				menu_reset(false);
+				menu_add_item("Log in", "login", false);
+				menu_add_item("Create an account", "register", false);
+				int c = menu_run_extended("You need an account on " + e.name + ".", true, 1, true, false, true);
+				if (c <= 0)
+				{
+					m1_online.close();
+					return false;
+				}
+				choice = menu_get_item_name(c);
 			}
-			string name = input_box("Account name", "Your account name on " + e.name + ".", e.username);
+			create_account = false;
+			string name = input_box(choice == "register" ? "Create an account" : "Account name", choice == "register" ? "Choose an account name for " + e.name + " (3 to 24 letters, numbers, spaces, dots, dashes or underscores)." : "Your account name on " + e.name + ".", choice == "register" ? "" : e.username);
 			if (name == "") continue;
-			string pw = input_box("Password", "Your password.");
+			string pw = input_box("Password", choice == "register" ? "Choose a password (at least 6 characters)." : "Your password.");
 			if (pw == "") continue;
-			if (menu_get_item_name(c) == "register")
+			if (choice == "register")
 			{
 				json_object@ reg = m1_msg("register");
 				reg["username"] = name;
@@ -471,6 +542,7 @@ void m1_server_menu(int index)
 		if (!here)
 		{
 			menu_add_item("Sign in", "signin", false);
+			menu_add_item("Create an account", "register", false);
 		}
 		else
 		{
@@ -489,6 +561,7 @@ void m1_server_menu(int index)
 		if (c <= 0) return;
 		string k = menu_get_item_name(c);
 		if (k == "signin") m1_online_sign_in(e);
+		if (k == "register") m1_online_sign_in(e, true);
 		if (k == "signout")
 		{
 			m1_online.close();
