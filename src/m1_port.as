@@ -427,3 +427,47 @@ void m1_hidden_items_menu()
 	teleport(xs[c - 1], ys[c - 1], current_map, "", true, 0, null);
 	speak("You are standing on it. Press Enter to pick it up.", true, true, false);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Debug panel: obtain any Manamon, set walking speed (from the Manamon 2 port's advanced menu)
+
+void m1_obtain_manamon_menu()
+{
+	menu_reset(false);
+	array<int> types;
+	for (uint i = 0; i < manamon_table.length(); i++)
+	{
+		character@ c = create_manamon(i);
+		if (c is null || c.name == "") continue;
+		types.insert_last(i);
+		menu_add_item(c.name + ", number " + i, "m" + i, false);
+	}
+	int pick = menu_run_extended("Obtain which Manamon? " + types.length() + " species.", true, 1, true, false, true);
+	if (pick <= 0) return;
+	string lv = input_box("Level", "Level, 1 to 100. Leave blank for 5.");
+	int level = lv == "" ? 5 : int(string_to_number(lv));
+	if (level < 1 || level > 100)
+	{
+		speak("Levels go from 1 to 100.", true, true, false);
+		return;
+	}
+	character@ c = create_manamon(types[pick - 1]);
+	c.set_level(level, false, false);
+	heal_character(c);
+	obtain_creature(c);
+}
+
+void m1_walking_speed_menu()
+{
+	array<int> speeds = {250, 200, 150, 120, 100};
+	array<string> names = {"Normal", "A little faster", "Faster", "Very fast", "Fastest"};
+	menu_reset(false);
+	for (uint i = 0; i < speeds.length(); i++)
+	{
+		menu_add_item(names[i] + ", " + speeds[i] + " milliseconds per step" + (current_walking_speed == speeds[i] ? ", current" : ""), "s" + i, false);
+	}
+	int c = menu_run_extended("Walking speed (until the game is reloaded)", true, 1, true, false, true);
+	if (c <= 0) return;
+	current_walking_speed = speeds[c - 1];
+	speak("Walking speed set to " + names[c - 1] + ".", true, true, false);
+}
