@@ -1,0 +1,14 @@
+# Manamon 1 community server. Copy this file to config.toml and adjust it.
+[server]
+# Shown to players when they connect.
+name = "My Manamon 1 server"
+motd = "Welcome!"
+# 0.0.0.0 accepts connections from other computers; 127.0.0.1 only from this one.
+bind_ip = "0.0.0.0"
+port = 8765
+database = "manamon1.db"
+# Players can create their own accounts. The first account becomes the owner.
+allow_registration = true
+# true: new accounts can play at once. false: an owner or admin approves each one.
+# Owners can change both settings from inside the game; that choice is stored in the database.
+auto_approve_new_accounts = true
