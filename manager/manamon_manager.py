@@ -205,7 +205,7 @@ class AdminClient:
     async def _connect(self, host, port):
         await self._close()
         try:
-            self.ws = await asyncio.wait_for(websockets.connect(f"ws://{host}:{port}", max_size=4 * 1024 * 1024), 10)
+            self.ws = await asyncio.wait_for(websockets.connect(f"ws://{host}:{port}", max_size=4 * 1024 * 1024), 8)
         except Exception as e:
             self.ws = None
             return False, f"Could not connect to {host} port {port}: {e}"
@@ -460,11 +460,24 @@ class ConnectPage(wx.Panel):
             wx.MessageBox("Type the server's address first.", APP_NAME, wx.ICON_INFORMATION, self)
             self.host.SetFocus()
             return
-        self.status.SetValue("Connecting...")
-        ok, err = self.frame.client.connect(host, self.port.GetValue())
+        self.status.SetValue(f"Connecting to {host}...")
+        speak(f"Connecting to {host}.")
+        self.connect_btn.Disable()
+        port = self.port.GetValue()
+
+        def work():
+            ok, err = self.frame.client.connect(host, port)
+            wx.CallAfter(self._after_connect, ok, err)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _after_connect(self, ok, err):
+        self.connect_btn.Enable()
         if not ok:
             self.status.SetValue("Not connected.")
-            wx.MessageBox(err, APP_NAME, wx.ICON_ERROR, self)
+            wx.MessageBox(err + "
+
+The server may be offline, or a firewall may be blocking the port.", APP_NAME, wx.ICON_ERROR, self)
             return
         self.login(already_connected=True)
 
