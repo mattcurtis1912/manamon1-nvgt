@@ -233,5 +233,15 @@
   "why": "Learn Game Sounds: the loop after choosing a sound never waited, so NVGT never read the keys (Up, Down, Escape did nothing and looping wall sounds froze the menu). Wait each pass like the game's other sound loops, and give a sound 250 ms to start before treating it as finished.",
   "old": "\t\tv17 = pool.play_stationary(v15 + \".wav\", v16, true);\n\t\twhile (true)\n\t\t{\n\t\t\tif (interact_keys())\n\t\t\t{\n\t\t\t\tpool.destroy_sound(v17);\n\t\t\t\tv17 = pool.play_stationary(v15 + \".wav\", v16, true);\n\t\t\t}\n\t\t\tif (pool.sound_is_playing(v17))\n\t\t\t{",
   "new": "\t\tv17 = pool.play_stationary(v15 + \".wav\", v16, true);\n\t\ttimer m1_lgs_started;\n\t\twhile (true)\n\t\t{\n\t\t\twaiting(true, true);\n\t\t\tif (interact_keys())\n\t\t\t{\n\t\t\t\tpool.destroy_sound(v17);\n\t\t\t\tv17 = pool.play_stationary(v15 + \".wav\", v16, true);\n\t\t\t\tm1_lgs_started.restart();\n\t\t\t}\n\t\t\tif (pool.sound_is_playing(v17) || m1_lgs_started.elapsed < 250)\n\t\t\t{"
+ },
+ {
+  "why": "Learn Game Sounds: Up or Down while a sound plays reopens the menu on the next item, which never played the menu move noise; play it like a normal move.",
+  "old": "\t\t\t\t\t\tv1++;\n\t\t\t\t\t\tpool.destroy_sound(v17);\n\t\t\t\t\t\tv4 = true;\n\t\t\t\t\t\tbreak;",
+  "new": "\t\t\t\t\t\tv1++;\n\t\t\t\t\t\tpool.destroy_sound(v17);\n\t\t\t\t\t\tplay_menu_move_noise();\n\t\t\t\t\t\tv4 = true;\n\t\t\t\t\t\tbreak;"
+ },
+ {
+  "why": "Learn Game Sounds: Up or Down while a sound plays reopens the menu on the next item, which never played the menu move noise; play it like a normal move.",
+  "old": "\t\t\t\t\tv1--;\n\t\t\t\t\tpool.destroy_sound(v17);\n\t\t\t\t\tv4 = true;\n\t\t\t\t\tbreak;",
+  "new": "\t\t\t\t\tv1--;\n\t\t\t\t\tpool.destroy_sound(v17);\n\t\t\t\t\tplay_menu_move_noise();\n\t\t\t\t\tv4 = true;\n\t\t\t\t\tbreak;"
  }
 ]

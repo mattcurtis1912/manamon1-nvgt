@@ -57439,6 +57439,7 @@ void learn_game_sounds()
 					{
 						v1++;
 						pool.destroy_sound(v17);
+						play_menu_move_noise();
 						v4 = true;
 						break;
 					}
@@ -57447,6 +57448,7 @@ void learn_game_sounds()
 				{
 					v1--;
 					pool.destroy_sound(v17);
+					play_menu_move_noise();
 					v4 = true;
 					break;
 				}
