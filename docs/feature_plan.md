@@ -66,7 +66,8 @@ adds accounts and rooms and relays the game's own battle/trade messages, so no p
 - [x] Roles: owner, admin, user; self sign-up with optional manual approval
 - [x] Unknown gifts served by the server
 - [x] Online battles and trades (through server rooms or direct IP)
-- [ ] Later: co-op help requests that reuse the story's partner system
+- [x] Live co-op story battles (src/m1_coop.as): helper joins as partner, lockstep battle, AI and exp off the shared random sequence, computer takes over on disconnect; verified with two headless games
+- [ ] Watch / follow mode: hear where the other player is and follow them through an area
 
 ## Known issues to watch
 - Sound effects going silent in long sessions (one file at a time: bagmove, end, save, get_item,

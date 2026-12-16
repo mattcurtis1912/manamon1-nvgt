@@ -138,5 +138,70 @@
   "why": "Choose the order of your opening Manamon when a battle sends out several",
   "old": "\t\t\tv5 = get_first_alive(p0.party, v3);\n\t\t\tif (v5 < 0)\n\t\t\t{\n\t\t\t\tbreak;\n\t\t\t}\n\t\t\tv1.insert_last(p0.party[v5]);\n\t\t\tv2.insert_last(v5);\n",
   "new": "\t\t\tv5 = m1_choose_opener(p0, v2, v3);\n\t\t\tif (v5 < 0)\n\t\t\t{\n\t\t\t\tbreak;\n\t\t\t}\n\t\t\tv1.insert_last(p0.party[v5]);\n\t\t\tv2.insert_last(v5);\n"
+ },
+ {
+  "why": "Online battles: AI choices do not advance the shared random sequence",
+  "old": "\t\t\t\t\t\t\t\t\tthis.ai_act(this.current);\n",
+  "new": "\t\t\t\t\t\t\t\t\tm1_rng_guard_begin();\n\t\t\t\t\t\t\t\t\tthis.ai_act(this.current);\n\t\t\t\t\t\t\t\t\tm1_rng_guard_end();\n"
+ },
+ {
+  "why": "Online battles: the AI's replacement is chosen off the record and sent to a co-op helper",
+  "old": "\t\t\t\t\t@v1 = p0.computer_choose_manamon(this.player_party);\n",
+  "new": "\t\t\t\t\tm1_rng_guard_begin();\n\t\t\t\t\t@v1 = p0.computer_choose_manamon(this.player_party);\n\t\t\t\t\tm1_rng_guard_end();\n\t\t\t\t\tm1_coop_send_ai_replacement(this, p0, v1);\n"
+ },
+ {
+  "why": "Online battles: experience awards do not advance the shared random sequence",
+  "old": "\t\t\tfight.award_for_ko(p1, this);\n",
+  "new": "\t\t\tm1_rng_guard_begin();\n\t\t\tfight.award_for_ko(p1, this);\n\t\t\tm1_rng_guard_end();\n"
+ },
+ {
+  "why": "Co-op: if the helper disconnects, the computer takes over their Manamon (moves)",
+  "old": "\t\t\t\t\t\t\t\t\telse\n\t\t\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\t\tthis.outcome = 6;\n\t\t\t\t\t\t\t\t\t\tcontinue;\n\t\t\t\t\t\t\t\t\t}\n",
+  "new": "\t\t\t\t\t\t\t\t\telse if (m1_coop_takeover(this))\n\t\t\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\t\tthis.ai_act(this.current);\n\t\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\t\telse\n\t\t\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\t\t\tthis.outcome = 6;\n\t\t\t\t\t\t\t\t\t\tcontinue;\n\t\t\t\t\t\t\t\t\t}\n"
+ },
+ {
+  "why": "Co-op: if the helper disconnects, the computer takes over their Manamon (replacements)",
+  "old": "\t\t\t\t\telse\n\t\t\t\t\t{\n\t\t\t\t\t\tthis.outcome = 6;\n\t\t\t\t\t\treturn v3;\n\t\t\t\t\t}\n",
+  "new": "\t\t\t\t\telse if (m1_coop_takeover(this))\n\t\t\t\t\t{\n\t\t\t\t\t\t@v1 = p0.computer_choose_manamon(this.player_party);\n\t\t\t\t\t}\n\t\t\t\t\telse\n\t\t\t\t\t{\n\t\t\t\t\t\tthis.outcome = 6;\n\t\t\t\t\t\treturn v3;\n\t\t\t\t\t}\n"
+ },
+ {
+  "why": "Co-op: random state differences are corrected quietly (no error box)",
+  "old": "\t\t\t\t\t\t\tspeak(\"Error! The RNG seeds have become desynchronized!",
+  "new": "\t\t\t\t\t\t\tif (!m1_coop_battle) speak(\"Error! The RNG seeds have become desynchronized!"
+ },
+ {
+  "why": "Co-op: random state differences are corrected quietly (no error box, alert)",
+  "old": "\t\t\t\t\t\t\tm1_alert(\"Seed error\",",
+  "new": "\t\t\t\t\t\t\tif (!m1_coop_battle) m1_alert(\"Seed error\","
+ },
+ {
+  "why": "Communication center offers co-op story battles",
+  "old": "\t\t\t\tv8 = multiple_choice(\"How can I help you?\", \"Online trading[nc]Online battles[nc]More Info[nc]Cancel\", \"question\", false, true, true);\n",
+  "new": "\t\t\t\tv8 = m1_trading_center_choice();\n"
+ },
+ {
+  "why": "Online moves: a target position that does not exist is ignored instead of crashing",
+  "old": "\t\t\tif (this.target_indexes[v18] > -1)\n\t\t\t{\n\t\t\t\tthis.set_target(v14[this.target_indexes[v18]]);\n\t\t\t}\n",
+  "new": "\t\t\tif (this.target_indexes[v18] >= int(v14.length()))\n\t\t\t{\n\t\t\t\tm1_debug(\"online move target out of range: \" + this.user.name + \" index \" + this.target_indexes[v18] + \" of \" + v14.length());\n\t\t\t\tthis.target_indexes[v18] = -1;\n\t\t\t}\n\t\t\tif (this.target_indexes[v18] > -1)\n\t\t\t{\n\t\t\t\tthis.set_target(v14[this.target_indexes[v18]]);\n\t\t\t}\n"
+ },
+ {
+  "why": "turn: clearing targets also clears their positions (original bug: stale target positions in online moves)",
+  "old": "\tvoid clear_targets()\n\t{\n\t\tthis.targets.resize(0);\n\t\tthis.target_index = -1;\n\t}",
+  "new": "\tvoid clear_targets()\n\t{\n\t\tthis.targets.resize(0);\n\t\tthis.target_indexes.resize(0);\n\t\tthis.target_index = -1;\n\t}"
+ },
+ {
+  "why": "turn: removing a target removes its position too (keeps the two lists aligned)",
+  "old": "\t\t\tif (this.targets[v3] is p0)\n\t\t\t{\n\t\t\t\tthis.targets.remove_at(v3);\n\t\t\t\treturn;\n\t\t\t}\n",
+  "new": "\t\t\tif (this.targets[v3] is p0)\n\t\t\t{\n\t\t\t\tthis.targets.remove_at(v3);\n\t\t\t\tif (v3 < int(this.target_indexes.length()))\n\t\t\t\t{\n\t\t\t\t\tthis.target_indexes.remove_at(v3);\n\t\t\t\t}\n\t\t\t\treturn;\n\t\t\t}\n"
+ },
+ {
+  "why": "Online moves: target positions recalculated just before sending",
+  "old": "\t\t@v4 = dictionary();\n\t\tp0.serialize(v4, \"\");\n\t\tonline.send_event(0, \"move:\" + serialize(v4));\n",
+  "new": "\t\t@v4 = dictionary();\n\t\tm1_refresh_target_indexes(p0);\n\t\tp0.serialize(v4, \"\");\n\t\tonline.send_event(0, \"move:\" + serialize(v4));\n"
+ },
+ {
+  "why": "Co-op: tamer battles run as co-op battles when a helper is with you",
+  "old": "\t\tthis.transition();\n\t\tthis.battle_setup();\n",
+  "new": "\t\tif (m1_coop_intercept(this))\n\t\t{\n\t\t\treturn;\n\t\t}\n\t\tthis.transition();\n\t\tthis.battle_setup();\n"
  }
 ]

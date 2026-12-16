@@ -237,7 +237,7 @@ class ManamonServer:
 
     async def on_host_room(self, c: Client, msg: dict) -> None:
         await self.leave_room(c)
-        kind = msg.get("kind") if msg.get("kind") in ("battle", "trade") else "battle"
+        kind = msg.get("kind") if msg.get("kind") in ("battle", "trade", "coop") else "battle"
         name = str(msg.get("name", "")).strip()[:60] or f"{c.username}'s {kind}"
         room = Room(secrets.token_hex(4), kind, name, c)
         self.rooms[room.id] = room

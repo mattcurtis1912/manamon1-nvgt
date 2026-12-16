@@ -348,6 +348,7 @@ void m1_flush_logs() {
 
 // Exiting: stop the SAPI helper thread first, otherwise NVGT can hang while unloading it.
 void m1_exit(int code = 0) {
+	if (m1_headless) m1_debug("exit called from: " + get_call_stack());
 	m1_flush_logs();
 	if (m1_sapi_state > 0) {
 		m1_sapi_lib.call("int m1sapi_shutdown()");
@@ -438,4 +439,17 @@ bool m1_key_pressed(int k) {
 	if (t <= 0) return false;
 	m1_key_pending_at[k] = 0;
 	return m1_key_clock.elapsed - (t - 1) <= 500;
+}
+
+// Message boxes. Headless tests set m1_headless so nothing can pop up on the user's screen;
+// every alert is also written to m1_debug.log.
+bool m1_headless = false;
+void m1_alert(const string&in title, const string&in text) {
+	m1_debug("alert: " + title + ": " + text);
+	if (m1_headless) {
+		m1_debug("alert called from: " + get_call_stack());
+		m1_flush_logs();
+		return;
+	}
+	alert(title, text);
 }

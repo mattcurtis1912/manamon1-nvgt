@@ -32,7 +32,7 @@ Server to client on connect: `welcome` {server, motd, protocol, registration_ope
 | `change_password` {old, new} | `result` |
 | `who` | `who` {users} |
 | `rooms` {kind?} | `rooms` {rooms: [{id, kind, name, host, full}]} |
-| `host_room` {kind: battle or trade, name} | `room_hosted` {room} |
+| `host_room` {kind: battle, trade or coop, name} | `room_hosted` {room} |
 | `join_room` {id} | `join_result` {ok, room}; both players get `peer_joined` {name} |
 | `leave_room` | the other player gets `peer_left` {name} |
 | `relay` {channel, data} | the other player in the room gets `relay` {channel, data} |

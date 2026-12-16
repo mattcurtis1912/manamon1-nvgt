@@ -59,7 +59,7 @@ void setup_registry()
 	{
 		return;
 	}
-	alert("Error!", "Error creating the settings store. " + get_last_error_text());
+	m1_alert("Error!", "Error creating the settings store. " + get_last_error_text());
 }
 
 // override: @locator
@@ -235,7 +235,7 @@ bool preload_add(string p0)
 	string data;
 	if (!m1_sound_bytes_get(p0, data) && !file_exists(p0))
 	{
-		alert("error!", "Unable to load " + p0 + ".");
+		m1_alert("error!", "Unable to load " + p0 + ".");
 		return false;
 	}
 	sound@ v2 = sound();
@@ -266,7 +266,7 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 	string v24;
 	if (p1 != VID)
 	{
-		alert("Version", "Versioning info not updated. Please inform the developer.");
+		m1_alert("Version", "Versioning info not updated. Please inform the developer.");
 		m1_exit();
 	}
 	manamon_intro.stream("sounds/scene/manamon_intro.wav");

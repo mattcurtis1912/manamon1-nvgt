@@ -48,6 +48,7 @@
   "deserialize": "m1_deserialize",
   "exit": "m1_exit",
   "wait": "m1_wait",
-  "key_pressed": "m1_key_pressed"
+  "key_pressed": "m1_key_pressed",
+  "alert": "m1_alert"
  }
 }

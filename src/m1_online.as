@@ -232,8 +232,13 @@ m1_online_session m1_online;
 
 void m1_online_keepalive()
 {
-	if (!m1_online.connected) return;
+	if (!m1_online.connected)
+	{
+		m1_coop_idle();
+		return;
+	}
 	m1_online.pump();
+	m1_coop_idle();
 	// drop room traffic nobody is reading (not in a trade or battle)
 	if (m1_online.inbox.length() > 200) m1_online.inbox.remove_range(0, m1_online.inbox.length() - 200);
 }

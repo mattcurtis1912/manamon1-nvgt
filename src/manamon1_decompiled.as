@@ -2721,7 +2721,7 @@ class foreign_trade
 							this.hack_terminate = true;
 							return true;
 						}
-						alert("data", "invalid species " + v11);
+						m1_alert("data", "invalid species " + v11);
 						return true;
 					}
 					error("Empty dictionary");
@@ -3442,7 +3442,7 @@ class foreign_battle
 		{
 			if (!random_set_state(this.random_seed))
 			{
-				alert("failed", "Failed to seed random generator with \"" + this.random_seed + "\"\n" + get_last_error_text());
+				m1_alert("failed", "Failed to seed random generator with \"" + this.random_seed + "\"\n" + get_last_error_text());
 				m1_exit();
 			}
 			assert(this.random_seed == random_get_state());
@@ -3450,7 +3450,7 @@ class foreign_battle
 		v2 = online.count_queued_items_of_type("randomseed");
 		if (v2 > 0)
 		{
-			alert("data", "This number should be 0 but it actually is " + v2);
+			m1_alert("data", "This number should be 0 but it actually is " + v2);
 		}
 		this.verify_seed_equality();
 		recorder.give_battle_setup_values(this.random_seed, this.battle_background, this.allowed_creatures);
@@ -3590,6 +3590,7 @@ class foreign_battle
 		v1 = p0;
 		recorder.add_move(this.side, v1);
 		@v4 = dictionary();
+		m1_refresh_target_indexes(p0);
 		p0.serialize(v4, "");
 		online.send_event(0, "move:" + serialize(v4));
 	}
@@ -3777,8 +3778,8 @@ class foreign_battle
 						v14 = this.deserialize_seed(get_message_contents(v10.get_message()), false);
 						if (v14 != random_get_state())
 						{
-							speak("Error! The RNG seeds have become desynchronized! This is a bug that effectively ruins the battle. An alert box will pop up after this message. Press enter to close the message box and then press f10. If the game says \"Debug log exported\", then you did it correctly. After this, take the wireless_battle.txt file from the Manamon folder and send it to me.", true, true, true);
-							alert("Seed error", "The seeds no longer are equivalent. Seed fingerprint: " + crc32(v14) + ". An attempt has been made to reunify the seeds, so see if the battle is synchronized or whether the damage to the battle session is irreversible.");
+							if (!m1_coop_battle) speak("Error! The RNG seeds have become desynchronized! This is a bug that effectively ruins the battle. An alert box will pop up after this message. Press enter to close the message box and then press f10. If the game says \"Debug log exported\", then you did it correctly. After this, take the wireless_battle.txt file from the Manamon folder and send it to me.", true, true, true);
+							if (!m1_coop_battle) m1_alert("Seed error", "The seeds no longer are equivalent. Seed fingerprint: " + crc32(v14) + ". An attempt has been made to reunify the seeds, so see if the battle is synchronized or whether the damage to the battle session is irreversible.");
 							if (!online.is_server)
 							{
 								this.random_seed = v14;
@@ -16355,7 +16356,7 @@ class skill
 						@v9 = this.owner.get_flag(v4);
 						if (v9 is null)
 						{
-							alert("flag", "penalty flag on owner " + this.owner.display_name + " was null but has_flag reported that the owner indeed had it.");
+							m1_alert("flag", "penalty flag on owner " + this.owner.display_name + " was null but has_flag reported that the owner indeed had it.");
 						}
 						if (random(1, 100) <= (100 - v9.intensities[0]))
 						{
@@ -17327,7 +17328,9 @@ class character : class_type
 		}
 		if (v1)
 		{
+			m1_rng_guard_begin();
 			fight.award_for_ko(p1, this);
+			m1_rng_guard_end();
 		}
 		this.kill();
 	}
@@ -18149,7 +18152,7 @@ class character : class_type
 			this.set_stats(false, false);
 			return true;
 		}
-		alert("error", "this character shouldn't be weilding this equipment.");
+		m1_alert("error", "this character shouldn't be weilding this equipment.");
 		return false;
 	}
 
@@ -29512,7 +29515,7 @@ class storage_facility
 			}
 			return;
 		}
-		alert("Data", "Save file corruption, all transportal data lost. Attempting to at the very least recover everything else.");
+		m1_alert("Data", "Save file corruption, all transportal data lost. Attempting to at the very least recover everything else.");
 		manamon_storage.add_list();
 	}
 
@@ -29852,7 +29855,7 @@ class field_effect
 			}
 			return true;
 		}
-		alert("null", "nullzers>");
+		m1_alert("null", "nullzers>");
 		return true;
 	}
 
@@ -30306,6 +30309,10 @@ class battle
 		double v55_3;
 		array<tamer@>@ v56;
 		tamer@ v63;
+		if (m1_coop_intercept(this))
+		{
+			return;
+		}
 		this.transition();
 		this.battle_setup();
 		if (this.battle_type == 0)
@@ -30397,7 +30404,9 @@ class battle
 							{
 								if (!this.current.foreign_battler)
 								{
+									m1_rng_guard_begin();
 									this.ai_act(this.current);
+									m1_rng_guard_end();
 									if (this.online_battle !is null)
 									{
 										v2_2 = this.current.foreign_battler;
@@ -30422,6 +30431,10 @@ class battle
 									{
 										this.move = v21;
 										@this.move.user = this.current;
+									}
+									else if (m1_coop_takeover(this))
+									{
+										this.ai_act(this.current);
 									}
 									else
 									{
@@ -32492,7 +32505,10 @@ class battle
 			{
 				if (!p0.foreign_tamer)
 				{
+					m1_rng_guard_begin();
 					@v1 = p0.computer_choose_manamon(this.player_party);
+					m1_rng_guard_end();
+					m1_coop_send_ai_replacement(this, p0, v1);
 				}
 				else
 				{
@@ -32503,6 +32519,10 @@ class battle
 						{
 							@v1 = p0.party[v9_2];
 						}
+					}
+					else if (m1_coop_takeover(this))
+					{
+						@v1 = p0.computer_choose_manamon(this.player_party);
 					}
 					else
 					{
@@ -37718,6 +37738,7 @@ class turn
 	void clear_targets()
 	{
 		this.targets.resize(0);
+		this.target_indexes.resize(0);
 		this.target_index = -1;
 	}
 
@@ -37982,6 +38003,10 @@ class turn
 			if (this.targets[v3] is p0)
 			{
 				this.targets.remove_at(v3);
+				if (v3 < int(this.target_indexes.length()))
+				{
+					this.target_indexes.remove_at(v3);
+				}
 				return;
 			}
 			v3++;
@@ -38079,6 +38104,11 @@ class turn
 		{
 			p0.get(p1 + "target_indexes_" + v18, v6_0);
 			this.target_indexes[v18] = int(v6_0);
+			if (this.target_indexes[v18] >= int(v14.length()))
+			{
+				m1_debug("online move target out of range: " + this.user.name + " index " + this.target_indexes[v18] + " of " + v14.length());
+				this.target_indexes[v18] = -1;
+			}
 			if (this.target_indexes[v18] > -1)
 			{
 				this.set_target(v14[this.target_indexes[v18]]);
@@ -45478,7 +45508,7 @@ class map
 				}
 				else
 				{
-					alert("null", "Null pointer found, probable save corruption. The game will continue to attempt to recover the file.");
+					m1_alert("null", "Null pointer found, probable save corruption. The game will continue to attempt to recover the file.");
 				}
 			}
 			v8_0++;
@@ -54242,7 +54272,7 @@ void main()
 	if (create_resource_mode)
 	{
 		create_resources();
-		alert("created resources successfully", "The resources were output successfully. Please turn off create resource mode.");
+		m1_alert("created resources successfully", "The resources were output successfully. Please turn off create resource mode.");
 		m1_exit();
 	}
 	prepare_audio();
@@ -54286,7 +54316,7 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 	string v24;
 	if (p1 != VID)
 	{
-		alert("Version", "Versioning info not updated. Please inform the developer.");
+		m1_alert("Version", "Versioning info not updated. Please inform the developer.");
 		m1_exit();
 	}
 	manamon_intro.stream("sounds/scene/manamon_intro.wav");
@@ -54478,7 +54508,7 @@ void get_debug_exp_data()
 	@v11 = file();
 	v11.open("levelinfos.txt", "w");
 	v11.write(v4);
-	alert("done", "done");
+	m1_alert("done", "done");
 	m1_exit();
 }
 
@@ -54563,7 +54593,7 @@ void debug_battles()
 					create_enemy(v16, v11_0, 1);
 					if (key_down(KEY_R))
 					{
-						alert("data", v5 + " battles have ran.");
+						m1_alert("data", v5 + " battles have ran.");
 					}
 					@v21 = normal_battle(false);
 					v21.allow_loss = true;
@@ -54606,7 +54636,7 @@ void destroy_all_tamers()
 void get_content_statistics()
 {
 	pool.pause_all();
-	alert("Content information", "There are " + 158 + " different Manamon species, as well as " + 220 + " skills.");
+	m1_alert("Content information", "There are " + 158 + " different Manamon species, as well as " + 220 + " skills.");
 	pool.resume_all();
 }
 
@@ -54871,7 +54901,7 @@ void debug_hotkeys()
 		return;
 	}
 	output_elemental_manamon_report();
-	alert("output", "Output elemental report.");
+	m1_alert("output", "Output elemental report.");
 }
 
 // OVERRIDDEN (src/overrides.as)
@@ -55537,7 +55567,7 @@ void add_manamon_to_gift(unknown_gift_item@ p0)
 	@v1 = select_party_member(your_party, true, "Please select the creature you want to add to the gift.", 1, true, null);
 	if (v1 !is null)
 	{
-		alert("data", v1.original_tamer);
+		m1_alert("data", v1.original_tamer);
 		if ((v1.original_tamer != "") && (multiple_choice("Reset original tamer?", "Yes[nc]No", "question", false, true, true) == 1))
 		{
 			v1.original_tamer = "";
@@ -55719,7 +55749,7 @@ void setup_registry()
 	{
 		return;
 	}
-	alert("Error!", "Error creating the settings store. " + get_last_error_text());
+	m1_alert("Error!", "Error creating the settings store. " + get_last_error_text());
 }
 
 // OVERRIDDEN (src/overrides.as)
@@ -56473,7 +56503,7 @@ bool preload_add(string p0)
 	string data;
 	if (!m1_sound_bytes_get(p0, data) && !file_exists(p0))
 	{
-		alert("error!", "Unable to load " + p0 + ".");
+		m1_alert("error!", "Unable to load " + p0 + ".");
 		return false;
 	}
 	sound@ v2 = sound();
@@ -57709,13 +57739,13 @@ void tts_configuration_menu()
 					}
 					break;
 				}
-				alert("Sorry", "The TTS voice " + v4[v10] + " cannot be selected.");
+				m1_alert("Sorry", "The TTS voice " + v4[v10] + " cannot be selected.");
 				voice.set_current_voice(get_voice_id(current_voice_name));
 			}
 		}
 		return;
 	}
-	alert("error!", "No SAPI 5 compatible voices could be found on your system. Manamon is self-voiced by SAPI 5 voices. Please download and install some SAPI 5 compatible voices and try running Manamon again.");
+	m1_alert("error!", "No SAPI 5 compatible voices could be found on your system. Manamon is self-voiced by SAPI 5 voices. Please download and install some SAPI 5 compatible voices and try running Manamon again.");
 }
 
 void speak_voice_name(int p0, int p1)
@@ -57730,7 +57760,7 @@ void speak_voice_name(int p0, int p1)
 	{
 		return;
 	}
-	alert("tts unavailable", "the text to speech voice " + v3[p0] + " is not functioning correctly. It cannot be selected.");
+	m1_alert("tts unavailable", "the text to speech voice " + v3[p0] + " is not functioning correctly. It cannot be selected.");
 }
 
 void save_options()
@@ -59194,7 +59224,7 @@ double get_floating_percent_of_range(double p0, double p1, double p2, bool p3 = 
 
 void error(string p0)
 {
-	alert("Error", p0);
+	m1_alert("Error", p0);
 	exit_game();
 }
 
@@ -64251,7 +64281,7 @@ double get_stage_percent(int8 p0)
 	v1_1 = int(v1_0);
 	if ((v1_1 > 5) || (v1_1 < -5))
 	{
-		alert("no", "No no, an error has occurred! Bad things");
+		m1_alert("no", "No no, an error has occurred! Bad things");
 		return 100.0;
 	}
 	switch (v1_1)
@@ -64290,7 +64320,7 @@ int get_accuracy_stage_percent(int8 p0)
 	v1_1 = int(v1_0);
 	if ((v1_1 > 5) || (v1_1 < -5))
 	{
-		alert("no", "No no, a very strange error has occurred! Bad things");
+		m1_alert("no", "No no, a very strange error has occurred! Bad things");
 		return 100;
 	}
 	switch (v1_1)
@@ -64329,7 +64359,7 @@ int get_evasion_stage_percent(int8 p0)
 	v1_1 = int(v1_0);
 	if ((v1_1 > 5) || (v1_1 < -5))
 	{
-		alert("no", "No no, a very strange error has occurred! Bad things with evasion");
+		m1_alert("no", "No no, a very strange error has occurred! Bad things with evasion");
 		return 100;
 	}
 	switch (v1_1)
@@ -69964,7 +69994,7 @@ void octoross_again(interact@ p0)
 	v11.create(13, "Octoross", 0, -1);
 	if (backup_parties.is_empty())
 	{
-		alert("Error", "The backup party specified does not exist. " + get_call_stack());
+		m1_alert("Error", "The backup party specified does not exist. " + get_call_stack());
 	}
 	heal_all(backup_parties[0]);
 	@v14 = backup_parties[0];
@@ -71400,7 +71430,7 @@ void trading_center(interact@ p0)
 		{
 			while (true)
 			{
-				v8 = multiple_choice("How can I help you?", "Online trading[nc]Online battles[nc]More Info[nc]Cancel", "question", false, true, true);
+				v8 = m1_trading_center_choice();
 				if (v8 != 3)
 				{
 					if (chtr)
