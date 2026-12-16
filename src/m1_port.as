@@ -471,3 +471,46 @@ void m1_walking_speed_menu()
 	current_walking_speed = speeds[c - 1];
 	speak("Walking speed set to " + names[c - 1] + ".", true, true, false);
 }
+
+// ---------------------------------------------------------------------------------------------
+// Opening Manamon order (like the Manamon 2 port): when a battle sends out several of your
+// Manamon at once and more are healthy than there are places, you choose them in order. Fainted
+// and already chosen Manamon are not offered; a sole remaining choice is filled automatically;
+// Escape keeps the original order. Online battles and recording playback stay automatic.
+
+int m1_choose_opener(tamer@ t, array<int>@ chosen, int nth)
+{
+	int fallback = get_first_alive(t.party, nth);
+	if (t !is player || t.allowed_creatures_on_field <= 1) return fallback;
+	if (recorder.playing) return fallback;
+	if (fight !is null && fight.is_online_battle()) return fallback;
+	array<int> options;
+	int alive = 0;
+	for (uint i = 0; i < t.party.length(); i++)
+	{
+		if (t.party[i] is null || t.party[i].is_dead()) continue;
+		alive++;
+		if (chosen.find(i) >= 0) continue;
+		options.insert_last(i);
+	}
+	if (alive <= t.allowed_creatures_on_field || options.length() == 0) return fallback;
+	if (options.length() == 1) return options[0];
+	// once the player escaped for this battle, keep the original order for the rest
+	if (m1_opener_escaped && chosen.length() > 0) return options[0];
+	m1_opener_escaped = false;
+	menu_reset(false);
+	for (uint i = 0; i < options.length(); i++)
+	{
+		character@ c = t.party[options[i]];
+		menu_add_item(c.display_name + ", level " + c.level + ", " + int(c.stat[0].current) + " of " + int(c.stat[0].base) + " health", "o" + i, false);
+	}
+	int pick = menu_run_extended("Choose opening Manamon " + nth + " of " + t.allowed_creatures_on_field + ".", true, 1, true, false, true);
+	if (pick <= 0)
+	{
+		m1_opener_escaped = true;
+		return options[0];
+	}
+	return options[pick - 1];
+}
+
+bool m1_opener_escaped = false;

@@ -133,5 +133,10 @@
   "why": "Menus reopen on the item chosen last time",
   "old": "\t\tv9 = menu.run_extended(p0, p1, p2, p3);\n",
   "new": "\t\tv9 = menu.run_extended(p0, p1, m1_menu_start_position(p0, p2), p3);\n\t\tm1_menu_remember(p0, v9);\n"
+ },
+ {
+  "why": "Choose the order of your opening Manamon when a battle sends out several",
+  "old": "\t\t\tv5 = get_first_alive(p0.party, v3);\n\t\t\tif (v5 < 0)\n\t\t\t{\n\t\t\t\tbreak;\n\t\t\t}\n\t\t\tv1.insert_last(p0.party[v5]);\n\t\t\tv2.insert_last(v5);\n",
+  "new": "\t\t\tv5 = m1_choose_opener(p0, v2, v3);\n\t\t\tif (v5 < 0)\n\t\t\t{\n\t\t\t\tbreak;\n\t\t\t}\n\t\t\tv1.insert_last(p0.party[v5]);\n\t\t\tv2.insert_last(v5);\n"
  }
 ]

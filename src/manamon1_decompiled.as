@@ -32710,7 +32710,7 @@ class battle
 		v3 = 1;
 		while (v3 <= p0.allowed_creatures_on_field)
 		{
-			v5 = get_first_alive(p0.party, v3);
+			v5 = m1_choose_opener(p0, v2, v3);
 			if (v5 < 0)
 			{
 				break;
