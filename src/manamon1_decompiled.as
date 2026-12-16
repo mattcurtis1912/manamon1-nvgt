@@ -2252,18 +2252,13 @@ class unknown_gift
 		string v9;
 		file@ v10;
 		this.gift_version = 10;
-		this.unique_id = input_box("Unique Identifier", "Please enter a unique identifier.");
+		this.unique_id = m1_new_gift_id();
 		@v6 = dictionary();
 		this.serialize(v6, "gft.");
 		v9 = ::serialize(v6);
 		v9 = m1_string_encrypt(v9, "Lewis\x00Object Info\x00sjrtttttttttttttttb\x00\x00\x00\r\n\n\r\n\x00\r\n\x00\x00");
 		@v10 = file();
-		if (p0 == "")
-		{
-			p0 = input_box("Gift", "Enter gift filename.");
-		}
-		v10.open(p0 + ".mgft", "wb");
-		v10.write(v9);
+		m1_write_gift_file(p0, v9);
 	}
 
 	void read_gift_from_file(string p0)
@@ -55472,6 +55467,7 @@ void make_new_gift()
 {
 	unknown_gift@ v1;
 	unknown_gift_item@ v2;
+	m1_gift_maker_intro();
 	@v1 = unknown_gift();
 	@v2 = unknown_gift_item();
 	add_manamon_to_gift(v2);
@@ -55481,6 +55477,11 @@ void make_new_gift()
 	add_criteria_to_gift(v1);
 	v1.receive_text = get_input("Enter a message to be read to the player before the gift is given.", true, 65535, false);
 	v1.gifts.insert_last(v2);
+	if (!m1_confirm_gift(v1))
+	{
+		speak("The gift was not saved.", true, true, false);
+		return;
+	}
 	v1.create_gift("");
 }
 
@@ -55572,7 +55573,6 @@ void add_manamon_to_gift(unknown_gift_item@ p0)
 	@v1 = select_party_member(your_party, true, "Please select the creature you want to add to the gift.", 1, true, null);
 	if (v1 !is null)
 	{
-		m1_alert("data", v1.original_tamer);
 		if ((v1.original_tamer != "") && (multiple_choice("Reset original tamer?", "Yes[nc]No", "question", false, true, true) == 1))
 		{
 			v1.original_tamer = "";

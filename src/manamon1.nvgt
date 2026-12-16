@@ -7,3 +7,4 @@
 #include "m1_story_events.as"
 #include "m1_online.as"
 #include "m1_coop.as"
+#include "m1_gifts.as"

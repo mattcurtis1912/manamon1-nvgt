@@ -154,17 +154,18 @@ class LocalServer:
         db.set_setting("registration_open", "1" if settings["signups"] else "0")
         srv = ManamonServer({"name": settings["name"], "motd": settings["motd"]}, db)
         try:
-            server = await websockets.serve(srv.handler, "0.0.0.0", settings["port"],
+            server = await websockets.serve(srv.handler, settings.get("host", "0.0.0.0"), settings["port"],
                                             max_size=4 * 1024 * 1024, ping_interval=20, ping_timeout=40)
         except OSError as e:
-            result["error"] = f"Port {settings['port']} could not be opened ({e.strerror or e}). Another program may be using it."
+            result["error"] = (f"The server could not listen on {settings.get('host', '0.0.0.0')} port {settings['port']} "
+                               f"({e.strerror or e}). Another program may be using the port, or the address is not one of this computer's.")
             ready.set()
             return
         self.stop_future = self.loop.create_future()
         self.running = True
         result["ok"] = True
         result["has_accounts"] = db.user_count() > 0
-        logging.getLogger("manamon1").info("Server '%s' started on port %d", settings["name"], settings["port"])
+        logging.getLogger("manamon1").info("Server '%s' started on %s port %d", settings["name"], settings.get("host", "0.0.0.0"), settings["port"])
         ready.set()
         await self.stop_future
         server.close()
@@ -318,7 +319,8 @@ class HostPage(wx.Panel):
         s.Add(wx.StaticText(self, label="Run a Manamon 1 server on this computer."), 0, wx.ALL, 6)
         self.name = labelled(self, s, "Server &name:", lambda: wx.TextCtrl(self, value=prefs.get("name", "My Manamon 1 server")))
         self.motd = labelled(self, s, "&Welcome message:", lambda: wx.TextCtrl(self, value=prefs.get("motd", "Welcome!")))
-        self.port = labelled(self, s, "&Port:", lambda: wx.SpinCtrl(self, min=1024, max=65535, initial=int(prefs.get("port", DEFAULT_PORT))))
+        self.bind = labelled(self, s, "Listen on a&ddress (0.0.0.0 means every network on this computer):", lambda: wx.TextCtrl(self, value=prefs.get("host", "0.0.0.0")))
+        self.port = labelled(self, s, "&Port:", lambda: wx.SpinCtrl(self, min=1, max=65535, initial=int(prefs.get("port", DEFAULT_PORT))))
         self.approval = wx.CheckBox(self, label="New accounts need &approval by an owner or admin")
         self.approval.SetValue(bool(prefs.get("approval", False)))
         s.Add(self.approval, 0, wx.ALL, 6)
@@ -347,7 +349,8 @@ class HostPage(wx.Panel):
 
     def settings(self):
         return {"name": self.name.GetValue().strip() or "My Manamon 1 server", "motd": self.motd.GetValue().strip(),
-                "port": self.port.GetValue(), "approval": self.approval.GetValue(), "signups": self.signups.GetValue()}
+                "host": self.bind.GetValue().strip() or "0.0.0.0", "port": self.port.GetValue(),
+                "approval": self.approval.GetValue(), "signups": self.signups.GetValue()}
 
     def on_start(self, _evt):
         st = self.settings()
@@ -361,16 +364,17 @@ class HostPage(wx.Panel):
             return
         addresses = local_addresses()
         where = (" On your home network, players use " + " or ".join(addresses) + ".") if addresses else ""
-        self.status.SetValue(f"Running on port {st['port']}.{where}")
+        on = "" if st["host"] in ("0.0.0.0", "::") else f" {st['host']}"
+        self.status.SetValue(f"Running on{on} port {st['port']}.{where}")
         speak(f"Server started on port {st['port']}.")
         self.start_btn.Disable()
         self.stop_btn.Enable()
-        for c in (self.name, self.motd, self.port, self.approval, self.signups):
+        for c in (self.name, self.motd, self.bind, self.port, self.approval, self.signups):
             c.Disable()
-        self.frame.connect_page.connect_local(st["port"], self.server.has_accounts)
+        self.frame.connect_page.connect_local(st["port"], self.server.has_accounts, st["host"])
 
     def on_stop(self, _evt):
-        if self.frame.client.connected and self.frame.connect_page.host.GetValue() in ("127.0.0.1", "localhost"):
+        if self.frame.client.connected and self.frame.connect_page.host.GetValue() in ("127.0.0.1", "localhost", self.bind.GetValue().strip()):
             self.frame.connect_page.disconnect(silent=True)
         self.server.stop()
 
@@ -379,7 +383,7 @@ class HostPage(wx.Panel):
         speak("Server stopped.")
         self.start_btn.Enable()
         self.stop_btn.Disable()
-        for c in (self.name, self.motd, self.port, self.approval, self.signups):
+        for c in (self.name, self.motd, self.bind, self.port, self.approval, self.signups):
             c.Enable()
 
     def on_firewall(self, _evt):
@@ -427,12 +431,13 @@ class ConnectPage(wx.Panel):
                                        "password": hide(self.password.GetValue()) if self.remember.GetValue() else ""}
         save_prefs(self.frame.prefs)
 
-    def connect_local(self, port, has_accounts):
+    def connect_local(self, port, has_accounts, listen="0.0.0.0"):
         """After starting a server here: sign in to it, creating the owner account the first time."""
-        self.host.SetValue("127.0.0.1")
+        address = "127.0.0.1" if listen in ("0.0.0.0", "::", "") else listen
+        self.host.SetValue(address)
         self.port.SetValue(port)
         client = self.frame.client
-        ok, err = client.connect("127.0.0.1", port)
+        ok, err = client.connect(address, port)
         if not ok:
             return
         if not has_accounts:
@@ -794,6 +799,8 @@ def main():
     app = wx.App()
     frame = MainFrame()
     frame.Show()
+    if "--start" in sys.argv:  # start hosting right away with the saved Host settings
+        wx.CallAfter(frame.host_page.on_start, None)
     app.MainLoop()
 
 

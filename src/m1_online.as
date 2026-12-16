@@ -905,25 +905,34 @@ void m1_admin_gifts()
 		}
 		if (k == "upload")
 		{
-			array<string>@ files = find_files("*.mgft");
-			if (files is null || files.length() == 0)
-			{
-				speak("There are no gift files (.mgft) in the game folder. Create one first.", true, true, false);
-				continue;
-			}
+			array<string>@ files = m1_local_gift_files();
 			menu_reset(false);
 			for (uint i = 0; i < files.length(); i++) menu_add_item(files[i], files[i], false);
-			int f = menu_run_extended("Upload which gift file?", true, 1, true, false, true);
+			menu_add_item("Browse for a gift file", "browse", false);
+			int f = menu_run_extended("Upload which gift file? " + files.length() + " found in the game's gifts folder and game folder.", true, 1, true, false, true);
 			if (f <= 0) continue;
+			string path = menu_get_item_name(f);
+			if (path == "browse") path = m1_clean_path(open_file_dialog("Manamon gift:mgft|All files:*", ""));
+			if (path == "") continue;
 			file gf;
-			if (!gf.open(files[f - 1], "rb"))
+			if (!gf.open(path, "rb"))
 			{
 				speak("That file could not be read.", true, true, false);
 				continue;
 			}
 			string data = gf.read();
 			gf.close();
-			string name = input_box("Gift name", "The name players see for this gift.", string_replace(files[f - 1], ".mgft", "", false));
+			unknown_gift check;
+			if (check.read_gift_from_memory(data) != "")
+			{
+				speak("That is not a working gift file.", true, true, false);
+				continue;
+			}
+			string base = path;
+			int slash = base.rfind("/");
+			if (base.rfind("\\") > slash) slash = base.rfind("\\");
+			if (slash >= 0) base = base.substr(slash + 1);
+			string name = input_box("Gift name", "The name players see for this gift.", string_replace(base, ".mgft", "", false));
 			if (name == "") continue;
 			json_object@ m = m1_admin("add_gift");
 			m["name"] = name;

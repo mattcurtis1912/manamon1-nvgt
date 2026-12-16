@@ -208,5 +208,30 @@
   "why": "Co-op: hearing each other and following run in the map loop",
   "old": "\tvoid play()\n\t{\n\t\twhile (this.active)\n\t\t{\n\t\t\tthis.loop();\n\t\t}\n\t}\n",
   "new": "\tvoid play()\n\t{\n\t\twhile (this.active)\n\t\t{\n\t\t\tif (m1_coop_spectate_frame())\n\t\t\t{\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tm1_coop_frame();\n\t\t\tthis.loop();\n\t\t}\n\t}\n"
+ },
+ {
+  "why": "Gifts: unique identifier generated automatically",
+  "old": "\t\tthis.unique_id = input_box(\"Unique Identifier\", \"Please enter a unique identifier.\");\n",
+  "new": "\t\tthis.unique_id = m1_new_gift_id();\n"
+ },
+ {
+  "why": "Gifts: choose where to save, and confirm it was saved",
+  "old": "\t\tif (p0 == \"\")\n\t\t{\n\t\t\tp0 = input_box(\"Gift\", \"Enter gift filename.\");\n\t\t}\n\t\tv10.open(p0 + \".mgft\", \"wb\");\n\t\tv10.write(v9);\n",
+  "new": "\t\tm1_write_gift_file(p0, v9);\n"
+ },
+ {
+  "why": "Gift maker: explain the steps first",
+  "old": "\t@v1 = unknown_gift();\n\t@v2 = unknown_gift_item();\n\tadd_manamon_to_gift(v2);\n",
+  "new": "\tm1_gift_maker_intro();\n\t@v1 = unknown_gift();\n\t@v2 = unknown_gift_item();\n\tadd_manamon_to_gift(v2);\n"
+ },
+ {
+  "why": "Gift maker: summary and save question before saving",
+  "old": "\tv1.gifts.insert_last(v2);\n\tv1.create_gift(\"\");\n",
+  "new": "\tv1.gifts.insert_last(v2);\n\tif (!m1_confirm_gift(v1))\n\t{\n\t\tspeak(\"The gift was not saved.\", true, true, false);\n\t\treturn;\n\t}\n\tv1.create_gift(\"\");\n"
+ },
+ {
+  "why": "Gift maker: no developer message box when adding a Manamon",
+  "old": "\t\tm1_alert(\"data\", v1.original_tamer);\n",
+  "new": ""
  }
 ]
