@@ -34334,6 +34334,12 @@ class dynamic_menu
 									}
 								}
 							}
+							if (m1_menu_type_ahead(this, v3))
+							{
+								play_menu_move_noise();
+								v4 = true;
+								continue;
+							}
 							v22_2 = false;
 							if (interact_keys())
 							{

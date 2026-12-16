@@ -218,3 +218,85 @@ bool m1_auto_solve_word(letter_tablet@ t)
 	root.handle_forming_word();
 	return true;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Menu type-ahead (like the Manamon 2 port): type the start of an item's name to jump to it.
+// Typing the same letter again moves to the next item starting with it; letters typed within a
+// second of each other search for the longer text. Only in menus without letter hotkeys (not the
+// Manapedia, party, item, skill or shop lists, and not menus with letter shortcuts).
+
+string m1_type_buffer = "";
+timer m1_type_timer;
+timer m1_type_seen;
+
+bool m1_menu_has_letter_hotkeys(dynamic_menu@ m, int count)
+{
+	if (menu_manapedia || menu_focus_character !is null || menu_focus_party !is null || menu_focus_item_list !is null || menu_focus_skills !is null || menu_focus_shop !is null) return true;
+	for (int i = 0; i < count; i++)
+	{
+		array<int>@ keys = m.item_list[i].key_shortcut;
+		for (uint k = 0; k < keys.length(); k++)
+		{
+			if (keys[k] >= KEY_A && keys[k] <= KEY_Z) return true;
+		}
+	}
+	return false;
+}
+
+bool m1_menu_type_ahead(dynamic_menu@ m, int count)
+{
+	// Ctrl+Up / Ctrl+Down: jump 20 items (all menus).
+	if (count > 0 && control_keys_down())
+	{
+		int jump = 0;
+		if (m1_key_pressed(KEY_UP)) jump = -20;
+		else if (m1_key_pressed(KEY_DOWN)) jump = 20;
+		if (jump != 0)
+		{
+			int target = m.menu_position + jump;
+			if (target < 1) target = 1;
+			if (target > count) target = count;
+			if (target == m.menu_position) return false;
+			m.menu_position = target;
+			return true;
+		}
+	}
+	// Text typed while no menu was polling (walking around, a previous screen) is discarded.
+	bool fresh = m1_type_seen.elapsed > 300;
+	m1_type_seen.restart();
+	string typed = get_characters();
+	if (fresh || typed == "" || count <= 0) return false;
+	if (m1_menu_has_letter_hotkeys(m, count)) return false;
+	typed = typed.lower();
+	if (m1_type_timer.elapsed > 1000) m1_type_buffer = "";
+	m1_type_timer.restart();
+	for (uint i = 0; i < typed.length(); i++)
+	{
+		string c = typed.substr(i, 1);
+		if (c == " " && m1_type_buffer == "") continue;
+		m1_type_buffer += c;
+	}
+	if (m1_type_buffer == "") return false;
+	// Repeating one letter cycles through items starting with that letter.
+	bool same_letter = true;
+	for (uint i = 1; i < m1_type_buffer.length(); i++)
+	{
+		if (m1_type_buffer.substr(i, 1) != m1_type_buffer.substr(0, 1)) same_letter = false;
+	}
+	string needle = same_letter ? m1_type_buffer.substr(0, 1) : m1_type_buffer;
+	int start = m.menu_position; // 1-based current item; search from the item after it
+	if (!same_letter) start = m.menu_position - 1;
+	for (int n = 0; n < count; n++)
+	{
+		int idx = (start + n) % count;
+		if (idx < 0) idx += count;
+		string option = m.item_list[idx].option.lower();
+		if (option.substr(0, needle.length()) == needle)
+		{
+			if (idx + 1 == m.menu_position) return false;
+			m.menu_position = idx + 1;
+			return true;
+		}
+	}
+	return false;
+}

@@ -17,8 +17,8 @@ Saves
 - [~] Backups: previous save kept as .bak on every save; no hourly backups or restore points yet
 
 Menus
-- [ ] Type letters to jump to a menu item; Alt+letter shortcuts
-- [ ] Ctrl+Up/Down jumps 20 items (option: 20/40/60/80)
+- [x] Type letters to jump to a menu item (menus without letter hotkeys); Alt+letter not needed yet
+- [x] Ctrl+Up/Down jumps 20 items
 - [ ] Focus returns to the chosen item when a menu reopens
 - [ ] Menus announce their purpose and title
 - [ ] New menu sounds (option to use the legacy sounds)
@@ -28,7 +28,7 @@ Gameplay options
 - [x] Puzzles option (M2: puzzles_enabled). Off: pushing a box/boulder puts it on its switch and runs
   the switch event; pushing a letter tablet forms the word and runs its event; path-blocking boxes move
   aside (src/m1_port.as)
-- [ ] Escape in the main battle menu does not cost a turn (option to restore)
+- [x] Escape in the main battle menu: already disabled in Manamon 1 (no turn lost)
 - [ ] Obtain perfect Manamon option (off by default)
 - [ ] Choose opening Manamon order for multi-battler battles
 - [ ] See all hidden items (Advanced menu)
@@ -38,7 +38,7 @@ Gameplay options
 - [ ] Realistic item names (optional; check whether wanted for M1)
 
 Audio and speech
-- [ ] Page Up/Down music volume; Ctrl = ambience, Shift = master
+- [x] Page Up/Down music volume, Shift = master (already in Manamon 1); Ctrl = ambience not added
 - [ ] Optional HRTF world audio, with "behind pitch decrease" option
 - [ ] Storyline text auto-scroll with NVDA/ZDSR
 - [ ] ZDSR support
