@@ -57469,16 +57469,8 @@ void options_menu()
 		}
 		if (v15 == "continuestory")
 		{
-			if (!screen_reader)
-			{
-				continuous_story = !continuous_story;
-				speak("This feature has been turned " + on_or_off(continuous_story), true, true, false);
-			}
-			else
-			{
-				speak("This feature is not available whilst using a screen reader.", true, true, true);
-				continue;
-			}
+			continuous_story = !continuous_story;
+			speak("This feature has been turned " + on_or_off(continuous_story), true, true, false);
 		}
 	}
 }
@@ -58010,10 +58002,6 @@ bool set_screen_reader(bool p0)
 		else
 		{
 			menu.set_speech_mode(v1);
-		}
-		if (screen_reader)
-		{
-			continuous_story = false;
 		}
 		return true;
 	}
@@ -82366,7 +82354,7 @@ void storyline_scroll(string p0, bool p1 = true, bool p2 = true, bool p3 = false
 						{
 							if (continuous_story)
 							{
-								v12_0 = voice.speaking();
+								v12_0 = use_screen_reader() ? m1_screen_reader_busy() : voice.speaking();
 								v12_1 = !v12_0;
 								v14_0 = false;
 								v14_1 = !v14_0;

@@ -113,5 +113,20 @@
   "why": "Obtain perfect Manamon option: newly received Manamon get perfect stats",
   "old": "void received_manamon(character@ p0)\n{\n\tupdate_seen_and_caught(p0);\n\tif (p0.unique_id != \"\")\n\t{\n\t\treturn;\n\t}\n",
   "new": "void received_manamon(character@ p0)\n{\n\tupdate_seen_and_caught(p0);\n\tif (p0.unique_id != \"\")\n\t{\n\t\treturn;\n\t}\n\tif (m1_obtain_perfect)\n\t{\n\t\tm1_make_perfect(p0);\n\t}\n"
+ },
+ {
+  "why": "Storyline auto-scroll can be turned on in screen reader mode",
+  "old": "\t\t\tif (!screen_reader)\n\t\t\t{\n\t\t\t\tcontinuous_story = !continuous_story;\n\t\t\t\tspeak(\"This feature has been turned \" + on_or_off(continuous_story), true, true, false);\n\t\t\t}\n\t\t\telse\n\t\t\t{\n\t\t\t\tspeak(\"This feature is not available whilst using a screen reader.\", true, true, true);\n\t\t\t\tcontinue;\n\t\t\t}\n",
+  "new": "\t\t\tcontinuous_story = !continuous_story;\n\t\t\tspeak(\"This feature has been turned \" + on_or_off(continuous_story), true, true, false);\n"
+ },
+ {
+  "why": "Switching to screen reader mode keeps storyline auto-scroll",
+  "old": "\t\tif (screen_reader)\n\t\t{\n\t\t\tcontinuous_story = false;\n\t\t}\n\t\treturn true;\n",
+  "new": "\t\treturn true;\n"
+ },
+ {
+  "why": "Storyline auto-scroll with a screen reader advances when the screen reader finishes the line",
+  "old": "\t\t\t\t\t\t\t\tv12_0 = voice.speaking();\n\t\t\t\t\t\t\t\tv12_1 = !v12_0;\n",
+  "new": "\t\t\t\t\t\t\t\tv12_0 = use_screen_reader() ? m1_screen_reader_busy() : voice.speaking();\n\t\t\t\t\t\t\t\tv12_1 = !v12_0;\n"
  }
 ]

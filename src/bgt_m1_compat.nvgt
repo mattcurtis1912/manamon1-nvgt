@@ -253,13 +253,30 @@ void m1_log_speech(const string&in text) {
 	m1_speech_buf.insert_last(text);
 	if (m1_speech_buf.length() >= 40 || m1_speech_flush_timer.elapsed >= 3000) m1_flush_logs();
 }
+timer m1_sr_since_speak;
 bool m1_screen_reader_speak(int reader, const string&in text) {
 	m1_log_speech(text);
+	m1_sr_since_speak.restart();
 	return screen_reader_speak(reader, text);
 }
 bool m1_screen_reader_speak_interrupt(int reader, const string&in text) {
 	m1_log_speech("(interrupt) " + text);
+	m1_sr_since_speak.restart();
 	return screen_reader_speak_interrupt(reader, text);
+}
+
+// Whether the screen reader is still speaking, for storyline auto-scroll in screen reader mode.
+// Right after a line is sent it counts as speaking (the screen reader needs a moment to start).
+// Screen readers that cannot report speech (screen_reader_is_speaking never true) keep manual
+// advancing: they always count as speaking.
+bool m1_sr_reports_speech = false;
+bool m1_screen_reader_busy() {
+	if (screen_reader_is_speaking()) {
+		m1_sr_reports_speech = true;
+		return true;
+	}
+	if (!m1_sr_reports_speech) return true;
+	return m1_sr_since_speak.elapsed < 500;
 }
 
 // BGT dictionary serialization. NVGT's deserialize() reads its own binary format only, but the
