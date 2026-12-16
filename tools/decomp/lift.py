@@ -232,7 +232,19 @@ class FuncLifter:
         self.cur.warn.append('GET offset %d not found' % off)
         return None
 
+    def protect_getobj(self, n):
+        """Before variable n is overwritten, values GETOBJ already took from it (still waiting on
+        the stack as call arguments) are saved in a temporary."""
+        for k, (e, sz) in enumerate(self.stack):
+            if isinstance(e, Slot) and e.n == n and getattr(e, 'getobj', False):
+                ot = self.slot_objtype.get(n)
+                t = self.new_temp(self.mod.objvar_type(ot) if ot is not None else None)
+                self.cur.stmts.append(Assign(t, Slot(n), handle=ot is not None))
+                self.stack[k] = (t, sz)
+
     def emit(self, st):
+        if isinstance(st, Assign) and isinstance(st.lhs, Slot) and self.stack:
+            self.protect_getobj(st.lhs.n)
         if isinstance(st, Assign) and isinstance(st.lhs, ListElem):
             if st.lhs.buf is not None:
                 v = st.rhs
@@ -652,7 +664,15 @@ class FuncLifter:
             if k is not None:
                 e, sz = self.stack[k]
                 if isinstance(e, Placeholder):
-                    e = Addr(e.slot) if op == 'GETREF' else e.slot
+                    if op == 'GETREF':
+                        e = Addr(e.slot)
+                    else:
+                        e = e.slot
+                        if isinstance(e, Slot):
+                            # GETOBJ takes the variable's value now; remember that, so a later
+                            # write to the same variable before the call does not change the argument.
+                            e = Slot(e.n)
+                            e.getobj = True
                 self.stack[k] = (e, sz)
         elif op == 'PopPtr':
             self.pop()

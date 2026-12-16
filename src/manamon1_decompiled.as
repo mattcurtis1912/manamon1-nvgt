@@ -15077,7 +15077,7 @@ class skill
 		}
 		v13 = string_replace(v13, "%displayname%", this.move.user.display_name, true);
 		v13 = string_replace(v13, "%damage%", string(v2), true);
-		this.move.user.hurt(int(v2), this.move.user, false, 1.0);
+		this.move.user.hurt(int(v2), null, false, 1.0);
 		battle_message(v13, false);
 	}
 
@@ -27278,7 +27278,7 @@ class poison : status
 			v1 = 1;
 		}
 		play_se("poison", true, 0.0f, 0, "", false);
-		this.owner.hurt(v1, this.owner, false, 1.0);
+		this.owner.hurt(v1, null, false, 1.0);
 		battle_message(this.owner.display_name + " suffered " + v1 + " damage from poison.", false);
 		return false;
 	}
@@ -27431,7 +27431,7 @@ class lethal_poison : status
 			v1 = 1;
 		}
 		play_se("poison", true, 0.0f, 0, "", false);
-		this.owner.hurt(v1, this.owner, false, 1.0);
+		this.owner.hurt(v1, null, false, 1.0);
 		this.current_damage = int(double(this.current_damage) * 1.2);
 		battle_message(this.owner.display_name + " suffered " + v1 + " damage from poison.", false);
 		return false;
@@ -27495,7 +27495,7 @@ class death_plague : status
 			v1 = 1;
 		}
 		play_se("death_plague", true, 0.0f, 0, "", false);
-		this.owner.hurt(v1, this.owner, false, 1.0);
+		this.owner.hurt(v1, null, false, 1.0);
 		battle_message(this.owner.display_name + " suffered " + v1 + " damage from its Death Plague infection.", false);
 		return false;
 	}
@@ -27558,7 +27558,7 @@ class scorch : status
 			v1 = 1;
 		}
 		play_se("scorch", true, 0.0f, 0, "", false);
-		this.owner.hurt(v1, this.owner, false, 1.0);
+		this.owner.hurt(v1, null, false, 1.0);
 		battle_message(this.owner.display_name + " suffered " + v1 + " damage from its scorched body.", false);
 		return false;
 	}
@@ -27618,7 +27618,7 @@ class trap_damage : status
 				v2 = 1;
 			}
 			play_se(this.creating_skill.internal_name + "/" + "trap", true, 0.0f, 0, "sounds/moves/", false);
-			this.owner.hurt(v2, this.owner, false, 1.0);
+			this.owner.hurt(v2, null, false, 1.0);
 			battle_message(this.owner.display_name + " suffered " + v2 + " trap damage from " + this.creating_skill.name + ".", false);
 			return false;
 		}
@@ -27982,7 +27982,7 @@ class curse : status
 			v1 = 1;
 		}
 		play_se("curse", true, 0.0f, 0, "", false);
-		this.owner.hurt(v1, this.owner, false, 1.0);
+		this.owner.hurt(v1, null, false, 1.0);
 		battle_message(this.owner.display_name + " suffered " + v1 + " damage from its curse.", false);
 		return false;
 	}
@@ -28024,7 +28024,7 @@ class night_terror_status : status
 				v4 = 1;
 			}
 			play_se("night_terror", true, 0.0f, 0, "", false);
-			this.owner.hurt(v4, this.owner, false, 1.0);
+			this.owner.hurt(v4, null, false, 1.0);
 			battle_message(this.owner.display_name + " suffered " + v4 + " damage from its night terror.", false);
 			return false;
 		}
@@ -28285,7 +28285,7 @@ class death_cry_status : status
 				return false;
 			}
 			battle_message(get_possessive(this.owner.display_name) + " time has run out!", false);
-			this.owner.hurt(int(this.owner.stat[0].base), this.owner, false, 1.0);
+			this.owner.hurt(int(this.owner.stat[0].base), null, false, 1.0);
 			battle_message("Death Cry has caused " + this.owner.display_name + " to die!", false);
 			return false;
 		}
@@ -28699,7 +28699,7 @@ class adrenaline_penalty : status
 			{
 				v2 = 1;
 			}
-			this.owner.hurt(v2, this.owner, false, 1.0);
+			this.owner.hurt(v2, null, false, 1.0);
 			battle_message(this.owner.display_name + " suffered " + v2 + " damage from acute exhaustion.", false);
 			this.percent = this.percent + 5;
 			return false;
@@ -30305,6 +30305,7 @@ class battle
 		double v55_2;
 		double v55_3;
 		array<tamer@>@ v56;
+		tamer@ v63;
 		this.transition();
 		this.battle_setup();
 		if (this.battle_type == 0)
@@ -31103,9 +31104,10 @@ class battle
 			v8_0 = 0;
 			while (v8_0 < v32_0)
 			{
-				if (this.opponent_team[v43_1].partners[v8_0].temp_partner)
+				@v63 = this.opponent_team[v43_1].partners[v8_0];
+				if (v63.temp_partner)
 				{
-					this.opponent_team[v43_1].remove_partner(this.opponent_team[v43_1]);
+					this.opponent_team[v43_1].remove_partner(v63);
 					v32_0--;
 					v8_0--;
 				}
@@ -46884,7 +46886,7 @@ class interact
 		while (v2_0 < v4_1)
 		{
 			this.impact(v1[v2_0]);
-			v1[v2_0].impact(v1[v2_0]);
+			v1[v2_0].impact(this);
 			v2_0++;
 		}
 		return true;
@@ -46905,7 +46907,7 @@ class interact
 		{
 			if (v1[v6].is_active())
 			{
-				v9 = v1[v6].can_collide(v1[v6]);
+				v9 = v1[v6].can_collide(this);
 				if (v1[v6].is_inside(p0, p1))
 				{
 					if (!v9)
@@ -49359,7 +49361,7 @@ class field_tamer : interact
 		{
 			v11[v14_0].set_tamer();
 			v11[v14_0].introduction();
-			this.the_tamer.set_partner(this.the_tamer, true);
+			this.the_tamer.set_partner(v11[v14_0].the_tamer, true);
 			v14_0++;
 		}
 		fade(v10, v10.get_volume(), -100.0, 50.0, false);
@@ -67130,7 +67132,7 @@ void register_partner(int p0, string p1, int p2 = 0, bool p3 = false)
 {
 	tamer@ v1;
 	@v1 = get_tamer(p0, p1, p2, false);
-	player.set_partner(player, true);
+	player.set_partner(v1, true);
 	if (p3)
 	{
 		return;
@@ -67145,7 +67147,7 @@ void deregister_partner(int p0, string p1, int p2 = 0, bool p3 = false)
 	@v1 = find_tamer(p0, p1, p2, player.partners);
 	if (v1 !is null)
 	{
-		player.remove_partner(player);
+		player.remove_partner(v1);
 		if (!p3)
 		{
 			play_me("partner", true, true, true);
