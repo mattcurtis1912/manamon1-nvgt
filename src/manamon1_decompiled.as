@@ -54204,7 +54204,8 @@ character@ current;
 map@ initial_map;
 // OVERRIDDEN (src/overrides.as)
 // The port keeps its own save folder so it never touches an original Manamon 1 installation.
-string save_directory = get_DIRECTORY_APPDATA() + "/Manamon 1 NVGT/";
+// Portable copies (portable.txt next to the game) keep saves in a saves folder beside the game.
+string save_directory = file_exists("portable.txt") ? cwdir() + "/saves/" : get_DIRECTORY_APPDATA() + "/Manamon 1 NVGT/";
 battle@ fight;
 array<collect@>@ menu_focus_item_list = null;
 shop@ menu_focus_shop;

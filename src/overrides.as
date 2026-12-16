@@ -49,7 +49,8 @@ void handle_beta_registration()
 
 // override: @save_directory
 // The port keeps its own save folder so it never touches an original Manamon 1 installation.
-string save_directory = get_DIRECTORY_APPDATA() + "/Manamon 1 NVGT/";
+// Portable copies (portable.txt next to the game) keep saves in a saves folder beside the game.
+string save_directory = file_exists("portable.txt") ? cwdir() + "/saves/" : get_DIRECTORY_APPDATA() + "/Manamon 1 NVGT/";
 
 // override: setup_registry
 // Settings ("registry") also live in the port's own folder.
