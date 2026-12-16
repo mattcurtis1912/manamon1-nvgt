@@ -475,9 +475,7 @@ class ConnectPage(wx.Panel):
         self.connect_btn.Enable()
         if not ok:
             self.status.SetValue("Not connected.")
-            wx.MessageBox(err + "
-
-The server may be offline, or a firewall may be blocking the port.", APP_NAME, wx.ICON_ERROR, self)
+            wx.MessageBox(err + " The server may be offline, or a firewall may be blocking the port.", APP_NAME, wx.ICON_ERROR, self)
             return
         self.login(already_connected=True)
 
