@@ -33,8 +33,8 @@ Gameplay options
 - [x] Choose opening Manamon order for multi-battler battles
 - [x] See all hidden items (F1 debug panel)
 - [x] Pocket Copter indoors: already allowed in Manamon 1 (only dungeons and Master Stadium rooms blocked)
-- [ ] Complete trade-only Manapedia entries
-- [ ] Press N on an item for its description (bag, shop)
+- [-] Complete trade-only Manapedia entries: Manamon 1 has no trade-only Manamon
+- [x] Press N on an item for its description (already in Manamon 1; keys fixed)
 - [ ] Realistic item names (optional; check whether wanted for M1)
 
 Audio and speech
@@ -44,7 +44,7 @@ Audio and speech
 - [ ] ZDSR support
 
 Advanced (F1) menu
-- [ ] Obtain Manamon, set walking speed, coin-sized copter, edit levels/abilities, manage inventory
+- [x] F1 debug panel: obtain Manamon, walking speed, levels, items, gold, warp, hidden items (no coin-sized copter)
 
 Languages
 - [ ] Spanish (and possibly Romanian) translations (only if M1 text is available)
@@ -62,10 +62,10 @@ adds accounts and rooms and relays the game's own battle/trade messages, so no p
 - [x] Client: m1_network replaces the game's network; communication center offers server or direct IP
 - [x] Client: unknown gifts from the server; admin menu (approvals, accounts, roles, settings, gifts)
 - [ ] Two-player test of a full trade and battle through a server (needs two copies of the game)
-- [ ] Decentralised: anyone hosts; in-game server list with Add server (name, host, port)
-- [ ] Roles: owner, admin, user; self sign-up with optional manual approval
-- [ ] Unknown gifts served by the server (original: vgstorm.com/manamon/gifts/current.mgft)
-- [ ] Online battles and trades
+- [x] Decentralised: anyone hosts; in-game server list with Add server (name, host, port)
+- [x] Roles: owner, admin, user; self sign-up with optional manual approval
+- [x] Unknown gifts served by the server
+- [x] Online battles and trades (through server rooms or direct IP)
 - [ ] Later: co-op help requests that reuse the story's partner system
 
 ## Known issues to watch
