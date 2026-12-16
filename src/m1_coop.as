@@ -157,23 +157,35 @@ string m1_coop_wait(const string&in want, int timeout_ms)
 
 void m1_coop_peer_left()
 {
+	if (m1_coop_following) m1_coop_stop_following(false);
+	m1_peer_sound_off();
 	if (m1_coop_is_host && m1_coop_hosting)
 	{
 		play_me("partner", true, true, true);
 		speak(m1_coop_peer + " has left you.", true, true, false);
 	}
+	if (m1_coop_helping)
+	{
+		play_me("partner", true, true, true);
+		speak(m1_coop_peer + " is no longer asking for help.", true, true, false);
+	}
 	m1_coop_hosting = false;
+	m1_coop_helping = false;
+	m1_peer_map = "";
 }
 
 // Called from the server keep-alive while the asking player walks around.
 void m1_coop_idle()
 {
-	if (!m1_coop_hosting || m1_coop_battle) return;
+	if ((!m1_coop_hosting && !m1_coop_helping) || m1_coop_battle) return;
 	if (m1_online.take("peer_left") !is null) m1_coop_peer_left();
-	if (!m1_online.connected)
+	if (!m1_online.connected && (m1_coop_hosting || m1_coop_helping))
 	{
+		if (m1_coop_following) m1_coop_stop_following(false);
+		m1_peer_sound_off();
 		m1_coop_hosting = false;
-		speak("The connection to the server was lost. You are no longer asking for help.", false, true, false);
+		m1_coop_helping = false;
+		speak("The connection to the server was lost, so the co-op session has ended.", false, true, false);
 	}
 }
 
@@ -230,8 +242,10 @@ void m1_coop_ask_for_help()
 			m1_coop_peer = string(j["name"]);
 			m1_coop_hosting = true;
 			m1_coop_is_host = true;
+			m1_peer_map = "";
+			m1_last_sent_pos = "";
 			play_me("partner", true, true, true);
-			speak(m1_coop_peer + " has joined up with you. They will fight beside you in your next tamer battles. Ask for help again at a communication center to see this, or stop.", true, true, false);
+			speak(m1_coop_peer + " has joined up with you. They will fight beside you in your tamer battles. Press F6 to hear where they are, and F7 to follow them.", true, true, false);
 			return;
 		}
 		if (backup_keys() || !m1_online.connected)
@@ -247,9 +261,13 @@ void m1_coop_ask_for_help()
 
 void m1_coop_stop_asking()
 {
+	if (m1_coop_following) m1_coop_stop_following(false);
+	m1_peer_sound_off();
 	m1_online.send(m1_msg("leave_room"));
+	bool helping = m1_coop_helping;
 	m1_coop_hosting = false;
-	speak("You are no longer asking for help.", true, true, false);
+	m1_coop_helping = false;
+	speak(helping ? "You stopped helping." : "You are no longer asking for help.", true, true, false);
 }
 
 // Hook at the start of battle::start(): a tamer battle runs as a co-op battle when a helper is
@@ -353,36 +371,11 @@ void m1_coop_help()
 		return;
 	}
 	m1_coop_is_host = false;
+	m1_coop_helping = true;
+	m1_peer_map = "";
+	m1_last_sent_pos = "";
 	play_me("partner", true, true, true);
-	speak("You are helping " + m1_coop_peer + ". You will fight beside them in their next tamer battle. Press Escape to stop helping.", true, true, false);
-	while (true)
-	{
-		string data;
-		string kind = m1_coop_take("", data);
-		if (kind == "battle")
-		{
-			m1_coop_helper_battle();
-			speak("Waiting for " + m1_coop_peer + "'s next battle. Press Escape to stop helping.", false, true, false);
-		}
-		if (m1_online.take("peer_left") !is null)
-		{
-			speak(m1_coop_peer + " is no longer asking for help.", true, true, false);
-			return;
-		}
-		if (!m1_online.connected)
-		{
-			speak("The connection to the server was lost.", true, true, false);
-			return;
-		}
-		if (backup_keys())
-		{
-			m1_online.send(m1_msg("leave_room"));
-			speak("You stopped helping.", true, true, false);
-			return;
-		}
-		m1_online_show_notices();
-		wait(10);
-	}
+	speak("You are helping " + m1_coop_peer + ". Keep playing: their tamer battles will call you to fight beside them. Press F6 to hear where they are, and F7 to follow them.", true, true, false);
 }
 
 void m1_coop_helper_battle()
@@ -452,11 +445,15 @@ void m1_coop_menu()
 	{
 		menu_add_item(m1_coop_peer + " is helping you. Stop asking for help", "stop", false);
 	}
+	else if (m1_coop_helping)
+	{
+		menu_add_item("You are helping " + m1_coop_peer + ". Stop helping", "stop", false);
+	}
 	else
 	{
 		menu_add_item("Ask for help with story battles", "ask", false);
+		menu_add_item("Help another player with their story battles", "help", false);
 	}
-	menu_add_item("Help another player with their story battles", "help", false);
 	menu_add_item("More info", "info", false);
 	int c = menu_run_extended("Co-op story battles", true, 1, true, false, true);
 	if (c <= 0) return;
@@ -466,7 +463,7 @@ void m1_coop_menu()
 	if (k == "help") m1_coop_help();
 	if (k == "info")
 	{
-		storyline_scroll("Co-op story battles let another player fight beside you, live, through a server.[/]Ask for help here, then keep playing. A helper joins from their own communication center.[/]In your tamer battles, their team joins you as a partner, and each of you chooses the moves of your own Manamon.[/]If your helper disconnects, the computer controls their Manamon until the battle ends.[/]Helpers keep the experience their Manamon earn, and the prize money stays with you.", true, true, false, null);
+		storyline_scroll("Co-op story battles let another player fight beside you, live, through a server.[/]Ask for help here, then keep playing. A helper joins from their own communication center.[/]In your tamer battles, their team joins you as a partner, and each of you chooses the moves of your own Manamon.[/]If your helper disconnects, the computer controls their Manamon until the battle ends.[/]Helpers keep the experience their Manamon earn, and the prize money stays with you.[/]While you play together, you hear each other's footsteps when you are on the same map. Press F6 to hear where the other player is.[/]Press F7 to follow them: you hear the area as they walk it, which is handy when guiding someone over voice chat. Press F7 again to stop and return to where you were.", true, true, false, null);
 	}
 }
 
@@ -502,4 +499,232 @@ void m1_refresh_target_indexes(turn@ t)
 		t.target_indexes.insert_last(get_party_member_index(side, c));
 	}
 	if (t.target_indexes.length() > 0) t.target_index = t.target_indexes[t.target_indexes.length() - 1];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Hearing each other and following (while a co-op session is open, outside battles)
+//
+// Each game sends its position (map, x, y) when it changes. On the same map you hear the other
+// player's footsteps where they walk, and a soft "person" sound where they stand. F6 says where
+// they are. F7 follows them: your game moves with them, so you hear the area as they walk it.
+// While following, your own map does nothing but listen (no walking, events or encounters), and
+// when you stop (F7 again) you return to where you were; places you passed through are not added
+// to your Pocket Copter, visited maps or return points.
+
+bool m1_coop_helping = false;     // helper side of a session
+bool m1_coop_following = false;
+string m1_peer_map = "";
+int m1_peer_x = -1;
+int m1_peer_y = -1;
+int m1_peer_slot = -1;
+string m1_last_sent_pos = "";
+timer m1_pos_timer;
+
+// follow snapshot
+string m1_follow_map;
+int m1_follow_x, m1_follow_y, m1_follow_facing;
+array<datapoint> m1_follow_fly_points;
+array<bool> m1_follow_visited;
+datapoint m1_follow_death_point;
+datapoint m1_follow_no_dungeon;
+
+bool m1_coop_session()
+{
+	return (m1_coop_hosting || m1_coop_helping) && m1_online.connected;
+}
+
+void m1_peer_sound_off()
+{
+	if (m1_peer_slot >= 0) pool.destroy_sound(m1_peer_slot);
+	m1_peer_slot = -1;
+}
+
+void m1_peer_sound_update()
+{
+	if (current_map is null || m1_peer_map != current_map.internal_name || m1_coop_following)
+	{
+		m1_peer_sound_off();
+		return;
+	}
+	if (m1_peer_slot >= 0 && pool.sound_is_playing(m1_peer_slot))
+	{
+		pool.update_sound_2d(m1_peer_slot, m1_peer_x, m1_peer_y);
+		return;
+	}
+	m1_peer_slot = pool.play_extended_2d("sounds/interacts/person.wav", xpos, ypos, m1_peer_x, m1_peer_y, 0, 0, 0, 0, true, 0.0, 0.0f, -6.0f, 1.12e+02f, false);
+}
+
+void m1_coop_send_position()
+{
+	if (current_map is null || m1_coop_following) return;
+	string pos = current_map.internal_name + "|" + xpos + "|" + ypos;
+	if (pos == m1_last_sent_pos || m1_pos_timer.elapsed < 100) return;
+	m1_last_sent_pos = pos;
+	m1_pos_timer.restart();
+	m1_coop_send("pos", pos);
+}
+
+void m1_coop_on_position(const string&in data)
+{
+	array<string>@ parts = string_split(data, "|", true);
+	if (parts.length() != 3) return;
+	string mp = parts[0];
+	int x = int(string_to_number(parts[1]));
+	int y = int(string_to_number(parts[2]));
+	bool moved = mp == m1_peer_map && (x != m1_peer_x || y != m1_peer_y);
+	m1_peer_map = mp;
+	m1_peer_x = x;
+	m1_peer_y = y;
+	if (m1_coop_following)
+	{
+		m1_follow_move_to_peer();
+		return;
+	}
+	if (current_map !is null && mp == current_map.internal_name && moved)
+	{
+		play_footstep(x, y, false);
+	}
+	m1_peer_sound_update();
+}
+
+string m1_direction_text(int dx, int dy)
+{
+	array<string> bits;
+	if (dy > 0) bits.insert_last(dy + " north");
+	if (dy < 0) bits.insert_last((-dy) + " south");
+	if (dx > 0) bits.insert_last(dx + " east");
+	if (dx < 0) bits.insert_last((-dx) + " west");
+	if (bits.length() == 0) return "right where you are";
+	return join(bits, " and ") + " of you";
+}
+
+void m1_coop_where_is_peer()
+{
+	if (m1_peer_map == "")
+	{
+		speak("No position from " + m1_coop_peer + " yet.", true, true, false);
+		return;
+	}
+	map@ m = map_from_name(m1_peer_map);
+	string place = m is null ? m1_peer_map : m.name;
+	if (m1_coop_following)
+	{
+		speak("Following " + m1_coop_peer + " in " + place + ". Press F7 to stop.", true, true, false);
+		return;
+	}
+	if (current_map !is null && m1_peer_map == current_map.internal_name)
+	{
+		speak(m1_coop_peer + " is " + m1_direction_text(m1_peer_x - xpos, m1_peer_y - ypos) + ".", true, true, false);
+		return;
+	}
+	speak(m1_coop_peer + " is in " + place + ".", true, true, false);
+}
+
+void m1_follow_move_to_peer()
+{
+	if (m1_peer_map == "" || current_map is null) return;
+	if (m1_peer_map != current_map.internal_name)
+	{
+		map@ m = map_from_name(m1_peer_map);
+		if (m is null) return;
+		current_map.exit_map();
+		m.enter_map(m1_peer_x, m1_peer_y);
+		update();
+		speak(m.name, false, true, true);
+		return;
+	}
+	if (xpos == m1_peer_x && ypos == m1_peer_y) return;
+	move_player(m1_peer_x, m1_peer_y);
+	play_footstep(xpos, ypos, true);
+	update();
+}
+
+void m1_coop_start_following()
+{
+	if (m1_peer_map == "")
+	{
+		speak("No position from " + m1_coop_peer + " yet. They need to move first.", true, true, false);
+		return;
+	}
+	m1_follow_map = current_map.internal_name;
+	m1_follow_x = xpos;
+	m1_follow_y = ypos;
+	m1_follow_facing = facing;
+	m1_follow_fly_points = fly_points;
+	m1_follow_visited.resize(world.length());
+	for (uint i = 0; i < world.length(); i++) m1_follow_visited[i] = world[i].visited;
+	m1_follow_death_point = death_point;
+	m1_follow_no_dungeon = no_dungeon;
+	m1_coop_following = true;
+	m1_peer_sound_off();
+	speak("Following " + m1_coop_peer + ". You hear what they hear as they walk. Press F7 to stop and return.", true, true, false);
+	m1_follow_move_to_peer();
+}
+
+void m1_coop_stop_following(bool announce = true)
+{
+	if (!m1_coop_following) return;
+	m1_coop_following = false;
+	map@ home = map_from_name(m1_follow_map);
+	if (home !is null)
+	{
+		if (current_map !is home)
+		{
+			current_map.exit_map();
+			home.enter_map(m1_follow_x, m1_follow_y);
+		}
+		else
+		{
+			move_player(m1_follow_x, m1_follow_y);
+		}
+	}
+	facing = m1_follow_facing;
+	fly_points = m1_follow_fly_points;
+	for (uint i = 0; i < world.length() && i < m1_follow_visited.length(); i++) world[i].visited = m1_follow_visited[i];
+	death_point = m1_follow_death_point;
+	no_dungeon = m1_follow_no_dungeon;
+	update();
+	m1_last_sent_pos = "";
+	if (announce) speak("You stopped following and are back where you were.", true, true, false);
+}
+
+// Called every frame of the map loop.
+void m1_coop_frame()
+{
+	if (!m1_coop_session())
+	{
+		if (m1_coop_following) m1_coop_stop_following(false);
+		m1_peer_sound_off();
+		return;
+	}
+	string data;
+	while (true)
+	{
+		string kind = m1_coop_take("", data);
+		if (kind == "") break;
+		if (kind == "pos") m1_coop_on_position(data);
+		else if (kind == "battle" && m1_coop_helping)
+		{
+			m1_peer_sound_off();
+			m1_coop_helper_battle();
+			m1_peer_sound_update();
+		}
+	}
+	if (m1_key_pressed(KEY_F6)) m1_coop_where_is_peer();
+	if (m1_key_pressed(KEY_F7))
+	{
+		if (m1_coop_following) m1_coop_stop_following();
+		else m1_coop_start_following();
+	}
+	m1_coop_send_position();
+	if (!m1_coop_following && m1_peer_slot >= 0 && !pool.sound_is_playing(m1_peer_slot)) m1_peer_sound_update();
+}
+
+// While following, the map does nothing but listen. Returns true when it handled the frame.
+bool m1_coop_spectate_frame()
+{
+	if (!m1_coop_following) return false;
+	m1_coop_frame();
+	waiting(true, true);
+	return true;
 }

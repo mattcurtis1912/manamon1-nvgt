@@ -67,7 +67,7 @@ adds accounts and rooms and relays the game's own battle/trade messages, so no p
 - [x] Unknown gifts served by the server
 - [x] Online battles and trades (through server rooms or direct IP)
 - [x] Live co-op story battles (src/m1_coop.as): helper joins as partner, lockstep battle, AI and exp off the shared random sequence, computer takes over on disconnect; verified with two headless games
-- [ ] Watch / follow mode: hear where the other player is and follow them through an area
+- [x] Co-op: hear each other on the same map (footsteps, position sound, F6 where), F7 follow (listen-only, returns you and undoes visited/fly points)
 
 ## Known issues to watch
 - Sound effects going silent in long sessions (one file at a time: bagmove, end, save, get_item,

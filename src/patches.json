@@ -203,5 +203,10 @@
   "why": "Co-op: tamer battles run as co-op battles when a helper is with you",
   "old": "\t\tthis.transition();\n\t\tthis.battle_setup();\n",
   "new": "\t\tif (m1_coop_intercept(this))\n\t\t{\n\t\t\treturn;\n\t\t}\n\t\tthis.transition();\n\t\tthis.battle_setup();\n"
+ },
+ {
+  "why": "Co-op: hearing each other and following run in the map loop",
+  "old": "\tvoid play()\n\t{\n\t\twhile (this.active)\n\t\t{\n\t\t\tthis.loop();\n\t\t}\n\t}\n",
+  "new": "\tvoid play()\n\t{\n\t\twhile (this.active)\n\t\t{\n\t\t\tif (m1_coop_spectate_frame())\n\t\t\t{\n\t\t\t\tcontinue;\n\t\t\t}\n\t\t\tm1_coop_frame();\n\t\t\tthis.loop();\n\t\t}\n\t}\n"
  }
 ]

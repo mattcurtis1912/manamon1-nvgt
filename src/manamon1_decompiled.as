@@ -45138,6 +45138,11 @@ class map
 	{
 		while (this.active)
 		{
+			if (m1_coop_spectate_frame())
+			{
+				continue;
+			}
+			m1_coop_frame();
 			this.loop();
 		}
 	}
