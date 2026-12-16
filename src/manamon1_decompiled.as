@@ -54900,6 +54900,7 @@ void debug_panel_menu()
 	menu_add_item("Warp to a map from a list", "", false);
 	menu_add_item("Save game now", "", false);
 	menu_add_item("Speak position", "", false);
+	menu_add_item("Show hidden items on this map", "", false);
 	v6 = menu_run_extended("Debug panel", true, 1, true, false, true);
 	if (v6 == 1)
 	{
@@ -55009,6 +55010,10 @@ void debug_panel_menu()
 	if (v6 == 13)
 	{
 		speak(current_map.name + ", x " + xpos + ", y " + ypos, true, true, false);
+	}
+	if (v6 == 14)
+	{
+		m1_hidden_items_menu();
 	}
 }
 

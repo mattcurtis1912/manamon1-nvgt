@@ -362,3 +362,68 @@ void m1_menu_remember(const string&in title, int result)
 	if (result <= int(menu.item_list.length()) && menu.item_list[result - 1].option == "Cancel") return;
 	m1_menu_memory.set(title, int64(result));
 }
+
+// ---------------------------------------------------------------------------------------------
+// Debug panel: hidden items on the current map (like "See all hidden items" in the Manamon 2
+// port's advanced menu). Items lying on the map can be walked to directly.
+
+string m1_treasure_name(collect@ item, int gold)
+{
+	if (item !is null) return item.get_name();
+	if (gold > 0) return gold + " gold";
+	return "";
+}
+
+void m1_hidden_items_menu()
+{
+	if (current_map is null) return;
+	array<string> texts;
+	array<int> xs;
+	array<int> ys;
+	array<bool> walkable;
+	for (uint i = 0; i < current_map.interacts.length(); i++)
+	{
+		interact@ o = current_map.interacts[i];
+		if (o is null || !o.is_active()) continue;
+		if (o.type == 20 && o.hidden)
+		{
+			chest@ c = cast<chest>(o);
+			string name = m1_treasure_name(c.treasure, c.gold);
+			if (name == "") continue;
+			texts.insert_last(name + ", lying hidden at x " + o.x + ", y " + o.y);
+			xs.insert_last(o.x);
+			ys.insert_last(o.y);
+			walkable.insert_last(true);
+			continue;
+		}
+		int mode = int(o.mode);
+		if (mode < 0 || mode >= int(o.hidden_items.length()) || o.hidden_items[mode] is null) continue;
+		hidden_object@ h = o.hidden_items[mode];
+		for (uint k = 0; k < h.items.length(); k++)
+		{
+			string name = m1_treasure_name(h.items[k].item, h.items[k].gold);
+			if (name == "") continue;
+			string where = o.sound_file != "" ? o.sound_file : "an object";
+			texts.insert_last(name + ", found by examining " + string_replace(where, "_", " ", true) + " at x " + o.x + ", y " + o.y);
+			xs.insert_last(o.x);
+			ys.insert_last(o.y);
+			walkable.insert_last(false);
+		}
+	}
+	if (texts.length() == 0)
+	{
+		speak("There are no hidden items left on " + current_map.name + ".", true, true, false);
+		return;
+	}
+	menu_reset(false);
+	for (uint i = 0; i < texts.length(); i++) menu_add_item(texts[i], "h" + i, false);
+	int c = menu_run_extended("Hidden items on " + current_map.name + ": " + texts.length() + ". Choose one lying on the map to go to it.", true, 1, true, false, true);
+	if (c <= 0) return;
+	if (!walkable[c - 1])
+	{
+		speak("Walk up to the object at x " + xs[c - 1] + ", y " + ys[c - 1] + " and examine it.", true, true, false);
+		return;
+	}
+	teleport(xs[c - 1], ys[c - 1], current_map, "", true, 0, null);
+	speak("You are standing on it. Press Enter to pick it up.", true, true, false);
+}
