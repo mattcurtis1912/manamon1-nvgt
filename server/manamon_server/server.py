@@ -13,6 +13,7 @@ import logging
 import os
 import re
 import secrets
+import ssl
 import time
 from dataclasses import dataclass, field
 
@@ -25,6 +26,11 @@ from .db import ADMIN, BANNED, OWNER, ROLE_BY_NAME, ROLE_NAMES, USER, Database
 PROTOCOL_VERSION = 1
 log = logging.getLogger("manamon1")
 USERNAME_RE = re.compile(r"^[A-Za-z0-9 _.-]{3,24}$")
+MIN_PASSWORD = 10
+FAIL_WINDOW = 600          # seconds
+IP_FAIL_LIMIT = 5          # wrong passwords from one address within the window -> locked out
+USER_FAIL_LIMIT = 10       # wrong passwords for one account within the window -> locked out
+SIGNUPS_PER_IP_HOUR = 3
 
 
 @dataclass(eq=False)
@@ -79,6 +85,10 @@ class ManamonServer:
         log.addHandler(self.recent_log)
         log.setLevel(logging.INFO)
         self.hasher = PasswordHasher()
+        self.dummy_hash = self.hasher.hash(secrets.token_hex(16))  # equal timing for unknown names
+        self.fail_ip = collections.defaultdict(list)
+        self.fail_user = collections.defaultdict(list)
+        self.signups_ip = collections.defaultdict(list)
         self.clients: set[Client] = set()
         self.rooms: dict[str, Room] = {}
 
@@ -173,13 +183,20 @@ class ManamonServer:
             await c.send({"type": "register_result", "ok": False,
                           "message": "Names must be 3 to 24 letters, numbers, spaces, dots, dashes or underscores."})
             return
-        if len(password) < 6 or len(password) > 128:
-            await c.send({"type": "register_result", "ok": False, "message": "Passwords must be 6 to 128 characters."})
+        if len(password) < MIN_PASSWORD or len(password) > 128:
+            await c.send({"type": "register_result", "ok": False, "message": f"Passwords must be {MIN_PASSWORD} to 128 characters."})
+            return
+        now = time.time()
+        recent = [t for t in self.signups_ip[c.address] if now - t < 3600]
+        self.signups_ip[c.address] = recent
+        if len(recent) >= SIGNUPS_PER_IP_HOUR and self.db.user_count() > 0:
+            await c.send({"type": "register_result", "ok": False, "message": "Too many new accounts from your address. Please try again later."})
             return
         if self.db.get_user(username):
             await c.send({"type": "register_result", "ok": False, "message": "That name is already taken."})
             return
         first = self.db.user_count() == 0
+        self.signups_ip[c.address].append(time.time())
         role = OWNER if first else USER
         approved = first or self.auto_approve()
         self.db.create_user(username, self.hasher.hash(password), role, approved)
@@ -201,16 +218,28 @@ class ManamonServer:
         c.last_login_attempt = now
         username = str(msg.get("username", "")).strip()
         password = str(msg.get("password", ""))
+        key = username.lower()
+        self.fail_ip[c.address] = [t for t in self.fail_ip[c.address] if now - t < FAIL_WINDOW]
+        self.fail_user[key] = [t for t in self.fail_user[key] if now - t < FAIL_WINDOW]
+        if len(self.fail_ip[c.address]) >= IP_FAIL_LIMIT or len(self.fail_user[key]) >= USER_FAIL_LIMIT:
+            await c.send({"type": "login_result", "ok": False,
+                          "message": "Too many wrong passwords. Please wait 10 minutes and try again."})
+            return
         user = self.db.get_user(username)
         ok = False
-        if user:
-            try:
-                ok = self.hasher.verify(user.password_hash, password)
-            except (VerifyMismatchError, InvalidHashError):
-                ok = False
+        try:
+            ok = self.hasher.verify(user.password_hash if user else self.dummy_hash, password) and user is not None
+        except (VerifyMismatchError, InvalidHashError):
+            ok = False
         if not ok:
+            self.fail_ip[c.address].append(now)
+            self.fail_user[key].append(now)
+            if len(self.fail_user[key]) == USER_FAIL_LIMIT:
+                log.warning("account %s locked for 10 minutes after repeated wrong passwords", username)
             await c.send({"type": "login_result", "ok": False, "message": "Wrong name or password."})
             return
+        self.fail_ip.pop(c.address, None)
+        self.fail_user.pop(key, None)
         if user.role == BANNED:
             await c.send({"type": "login_result", "ok": False, "message": "This account is banned from this server."})
             return
@@ -238,8 +267,8 @@ class ManamonServer:
         except (VerifyMismatchError, InvalidHashError):
             await c.send({"type": "result", "ok": False, "message": "Your current password is wrong."})
             return
-        if len(new) < 6 or len(new) > 128:
-            await c.send({"type": "result", "ok": False, "message": "Passwords must be 6 to 128 characters."})
+        if len(new) < MIN_PASSWORD or len(new) > 128:
+            await c.send({"type": "result", "ok": False, "message": f"Passwords must be {MIN_PASSWORD} to 128 characters."})
             return
         self.db.set_password(c.username, self.hasher.hash(new))
         await c.send({"type": "result", "ok": True, "message": "Password changed."})
@@ -364,8 +393,8 @@ class ManamonServer:
                 await reply(True, f"{user.username} was disconnected.")
             elif action == "reset_password":
                 new = str(msg.get("password", ""))
-                if len(new) < 6:
-                    await reply(False, "Passwords must be at least 6 characters.")
+                if len(new) < MIN_PASSWORD:
+                    await reply(False, f"Passwords must be at least {MIN_PASSWORD} characters.")
                     return
                 self.db.set_password(target, self.hasher.hash(new))
                 await reply(True, f"{user.username}'s password was changed.")
@@ -471,10 +500,23 @@ class ManamonServer:
                 await other.ws.close()
 
 
+def tls_context(config: dict):
+    """TLS (wss://) when the config names a certificate and key (ssl_cert, ssl_key)."""
+    cert, key = config.get("ssl_cert"), config.get("ssl_key")
+    if not cert or not key:
+        return None
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    ctx.load_cert_chain(cert, key)
+    return ctx
+
+
 async def run(config: dict, db: Database) -> None:
     srv = ManamonServer(config, db)
     host = config.get("bind_ip", "0.0.0.0")
     port = int(config.get("port", 8765))
-    async with websockets.serve(srv.handler, host, port, max_size=4 * 1024 * 1024, ping_interval=20, ping_timeout=40):
-        log.info("Manamon 1 server '%s' listening on %s:%d", config.get("name", ""), host, port)
+    async with websockets.serve(srv.handler, host, port, max_size=4 * 1024 * 1024, ping_interval=20, ping_timeout=40,
+                                ssl=tls_context(config)):
+        log.info("Manamon 1 server '%s' listening on %s:%d (%s)", config.get("name", ""), host, port,
+                 "encrypted, TLS" if config.get("ssl_cert") else "NOT encrypted")
         await asyncio.Future()

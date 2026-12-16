@@ -301,3 +301,184 @@ EXPORT int m1sapi_shutdown() {
 	g_ready = false;
 	return g_exited ? 1 : 0;
 }
+
+// ---------------------------------------------------------------------------------------------
+// Windows Credential Manager (protected by DPAPI for the signed-in Windows user).
+// The game keeps remembered server passwords here instead of in its settings files.
+#include <wincred.h>
+#pragma comment(lib, "advapi32.lib")
+
+static std::string g_cred;  // last secret read; wiped by m1cred_clear
+
+EXPORT int m1cred_write(const char* target, const char* user, const char* secret) {
+	std::wstring t = utf8_to_wide(target), u = utf8_to_wide(user);
+	size_t len = secret ? strlen(secret) : 0;
+	if (t.empty() || len > CRED_MAX_CREDENTIAL_BLOB_SIZE) return 0;
+	CREDENTIALW c = {};
+	c.Type = CRED_TYPE_GENERIC;
+	c.TargetName = &t[0];
+	c.UserName = u.empty() ? nullptr : &u[0];
+	c.CredentialBlobSize = (DWORD)len;
+	c.CredentialBlob = (LPBYTE)secret;
+	c.Persist = CRED_PERSIST_LOCAL_MACHINE;
+	return CredWriteW(&c, 0) ? 1 : 0;
+}
+
+// Reads a secret into a private buffer; returns its length in bytes, or -1 when there is none.
+EXPORT int m1cred_read(const char* target) {
+	SecureZeroMemory(g_cred.data(), g_cred.size());
+	g_cred.clear();
+	std::wstring t = utf8_to_wide(target);
+	PCREDENTIALW c = nullptr;
+	if (t.empty() || !CredReadW(t.c_str(), CRED_TYPE_GENERIC, 0, &c)) return -1;
+	g_cred.assign((const char*)c->CredentialBlob, c->CredentialBlobSize);
+	SecureZeroMemory(c->CredentialBlob, c->CredentialBlobSize);
+	CredFree(c);
+	return (int)g_cred.size();
+}
+
+// Address of the buffer filled by m1cred_read (read it, then call m1cred_clear).
+EXPORT const char* m1cred_buffer() {
+	return g_cred.c_str();
+}
+
+EXPORT int m1cred_clear() {
+	SecureZeroMemory(g_cred.data(), g_cred.size());
+	g_cred.clear();
+	return 1;
+}
+
+EXPORT int m1cred_delete(const char* target) {
+	std::wstring t = utf8_to_wide(target);
+	if (t.empty()) return 0;
+	return CredDeleteW(t.c_str(), CRED_TYPE_GENERIC, 0) ? 1 : (GetLastError() == ERROR_NOT_FOUND ? 1 : 0);
+}
+
+// ---------------------------------------------------------------------------------------------
+// WebSocket connections through WinHTTP, so encrypted connections (wss://) verify the server's
+// certificate against the Windows certificate store. (NVGT's own https client accepts any
+// certificate, which would let an impostor server read passwords.)
+#include <winhttp.h>
+#include <map>
+#pragma comment(lib, "winhttp.lib")
+
+namespace {
+struct WsConn {
+	HINTERNET session = nullptr, connect = nullptr, ws = nullptr;
+	std::thread reader;
+	std::mutex m;
+	std::deque<std::string> inbox;
+	std::atomic<bool> closed{false};
+};
+std::mutex g_ws_mutex;
+std::map<int, WsConn*> g_ws;
+int g_ws_next = 1;
+std::string g_ws_msg;
+DWORD g_ws_error = 0;
+
+WsConn* ws_get(int h) {
+	std::lock_guard<std::mutex> lock(g_ws_mutex);
+	auto it = g_ws.find(h);
+	return it == g_ws.end() ? nullptr : it->second;
+}
+
+void ws_reader(WsConn* c) {
+	std::vector<char> buf(65536);
+	std::string message;
+	for (;;) {
+		DWORD read = 0;
+		WINHTTP_WEB_SOCKET_BUFFER_TYPE type;
+		DWORD r = WinHttpWebSocketReceive(c->ws, buf.data(), (DWORD)buf.size(), &read, &type);
+		if (r != NO_ERROR || type == WINHTTP_WEB_SOCKET_CLOSE_BUFFER_TYPE) break;
+		message.append(buf.data(), read);
+		if (type == WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE || type == WINHTTP_WEB_SOCKET_BINARY_MESSAGE_BUFFER_TYPE) {
+			std::lock_guard<std::mutex> lock(c->m);
+			c->inbox.push_back(std::move(message));
+			message.clear();
+		}
+	}
+	c->closed = true;
+}
+
+void ws_free(WsConn* c) {
+	if (c->ws) WinHttpWebSocketClose(c->ws, WINHTTP_WEB_SOCKET_SUCCESS_CLOSE_STATUS, nullptr, 0);
+	if (c->ws) WinHttpCloseHandle(c->ws);
+	if (c->reader.joinable()) c->reader.join();
+	if (c->connect) WinHttpCloseHandle(c->connect);
+	if (c->session) WinHttpCloseHandle(c->session);
+	delete c;
+}
+}  // namespace
+
+// Connects; returns a handle (> 0) or -1 cannot connect, -2 certificate not trusted,
+// -3 not a WebSocket server. m1ws_last_error gives the Windows error code.
+EXPORT int m1ws_connect(const char* host, int port, int secure, int timeout_ms) {
+	g_ws_error = 0;
+	WsConn* c = new WsConn();
+	std::wstring whost = utf8_to_wide(host);
+	c->session = WinHttpOpen(L"Manamon 1 NVGT", WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+	if (!c->session) { g_ws_error = GetLastError(); ws_free(c); return -1; }
+	WinHttpSetTimeouts(c->session, timeout_ms, timeout_ms, timeout_ms, timeout_ms);
+	c->connect = WinHttpConnect(c->session, whost.c_str(), (INTERNET_PORT)port, 0);
+	if (!c->connect) { g_ws_error = GetLastError(); ws_free(c); return -1; }
+	HINTERNET req = WinHttpOpenRequest(c->connect, L"GET", L"/", nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, secure ? WINHTTP_FLAG_SECURE : 0);
+	if (!req) { g_ws_error = GetLastError(); ws_free(c); return -1; }
+	WinHttpSetOption(req, WINHTTP_OPTION_UPGRADE_TO_WEB_SOCKET, nullptr, 0);
+	if (!WinHttpSendRequest(req, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) || !WinHttpReceiveResponse(req, nullptr)) {
+		g_ws_error = GetLastError();
+		WinHttpCloseHandle(req);
+		ws_free(c);
+		return g_ws_error == ERROR_WINHTTP_SECURE_FAILURE ? -2 : -1;
+	}
+	DWORD status = 0, size = sizeof(status);
+	WinHttpQueryHeaders(req, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &status, &size, WINHTTP_NO_HEADER_INDEX);
+	if (status != 101) { WinHttpCloseHandle(req); ws_free(c); return -3; }
+	c->ws = WinHttpWebSocketCompleteUpgrade(req, 0);
+	WinHttpCloseHandle(req);
+	if (!c->ws) { g_ws_error = GetLastError(); ws_free(c); return -3; }
+	c->reader = std::thread(ws_reader, c);
+	std::lock_guard<std::mutex> lock(g_ws_mutex);
+	int h = g_ws_next++;
+	g_ws[h] = c;
+	return h;
+}
+
+EXPORT int m1ws_last_error() {
+	return (int)g_ws_error;
+}
+
+EXPORT int m1ws_send(int h, const char* utf8) {
+	WsConn* c = ws_get(h);
+	if (!c || c->closed || !utf8) return 0;
+	DWORD len = (DWORD)strlen(utf8);
+	return WinHttpWebSocketSend(c->ws, WINHTTP_WEB_SOCKET_UTF8_MESSAGE_BUFFER_TYPE, (PVOID)utf8, len) == NO_ERROR ? 1 : 0;
+}
+
+// Takes the next received message into a buffer: returns its length, -1 when none is waiting,
+// -2 when the connection is closed and nothing is left. Read it with m1ws_message.
+EXPORT int m1ws_next(int h) {
+	WsConn* c = ws_get(h);
+	if (!c) return -2;
+	std::lock_guard<std::mutex> lock(c->m);
+	if (c->inbox.empty()) return c->closed ? -2 : -1;
+	g_ws_msg = std::move(c->inbox.front());
+	c->inbox.pop_front();
+	return (int)g_ws_msg.size();
+}
+
+EXPORT const char* m1ws_message() {
+	return g_ws_msg.c_str();
+}
+
+EXPORT int m1ws_close(int h) {
+	WsConn* c = nullptr;
+	{
+		std::lock_guard<std::mutex> lock(g_ws_mutex);
+		auto it = g_ws.find(h);
+		if (it == g_ws.end()) return 0;
+		c = it->second;
+		g_ws.erase(it);
+	}
+	ws_free(c);
+	return 1;
+}

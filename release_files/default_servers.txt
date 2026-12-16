@@ -1,2 +1,2 @@
-# Servers shown to new players in File menu > Online servers (name|address|port).
-Matt Curtis Productions official server|manamon.mattcurtisproductions.me|9589
+# Servers shown to new players in File menu > Online servers (name|address|port|tls; "tls" = always encrypted).
+Matt Curtis Productions official server|manamon.mattcurtisproductions.me|9589|tls

@@ -54,6 +54,12 @@ File menu > Online servers. The official server is already in the list:
 Choose it, then Create an account (or Sign in). Anyone can run a server and add it with Add a
 server (name, address, port).
 
+Security: connections are encrypted and the server's certificate is checked, so a fake server is
+refused before your password is sent. If a server does not use encryption, the game warns you
+and asks first. Passwords must be at least 10 characters. If you choose to remember a password,
+it is kept in Windows Credential Manager (protected by your Windows account), not in the game's
+files.
+
 At a hotel's online communication center:
 - Online trading and Online battles: choose Through a server (no IP addresses or port forwarding
   needed) or Direct connection by IP address (the original way).

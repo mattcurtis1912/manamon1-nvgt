@@ -15,6 +15,7 @@ import json
 import logging
 import os
 import socket
+import ssl
 import sys
 import threading
 
@@ -69,15 +70,158 @@ def save_prefs(prefs):
         json.dump(prefs, f, indent=1)
 
 
-def hide(text):
-    return base64.b64encode(text.encode("utf-8")).decode("ascii") if text else ""
+# ---------------------------------------------------------------------------------------------
+# Secrets (the control key and remembered passwords) live in Windows Credential Manager, which
+# protects them with DPAPI for the signed-in Windows user. They are never written to manager.json.
+from ctypes import wintypes  # noqa: E402
+
+CRED_TYPE_GENERIC = 1
+CRED_PERSIST_LOCAL_MACHINE = 2
 
 
-def unhide(text):
-    try:
-        return base64.b64decode(text.encode("ascii")).decode("utf-8") if text else ""
-    except Exception:
+class _CREDENTIAL(ctypes.Structure):
+    _fields_ = [("Flags", wintypes.DWORD), ("Type", wintypes.DWORD), ("TargetName", wintypes.LPWSTR),
+                ("Comment", wintypes.LPWSTR), ("LastWritten", wintypes.FILETIME),
+                ("CredentialBlobSize", wintypes.DWORD), ("CredentialBlob", ctypes.POINTER(ctypes.c_ubyte)),
+                ("Persist", wintypes.DWORD), ("AttributeCount", wintypes.DWORD), ("Attributes", ctypes.c_void_p),
+                ("TargetAlias", wintypes.LPWSTR), ("UserName", wintypes.LPWSTR)]
+
+
+try:
+    _advapi = ctypes.WinDLL("advapi32", use_last_error=True)
+    _advapi.CredWriteW.argtypes = [ctypes.POINTER(_CREDENTIAL), wintypes.DWORD]
+    _advapi.CredReadW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.POINTER(ctypes.POINTER(_CREDENTIAL))]
+    _advapi.CredDeleteW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD]
+    _advapi.CredFree.argtypes = [ctypes.c_void_p]
+except (OSError, AttributeError):
+    _advapi = None
+
+SECRET_CONTROL_KEY = APP_NAME + "/control key"
+SECRET_ADMIN_PASSWORD = APP_NAME + "/admin password"
+
+
+def secret_set(target, value, user=""):
+    """Stores a secret in Credential Manager (an empty value removes it)."""
+    if _advapi is None:
+        return False
+    if not value:
+        _advapi.CredDeleteW(target, CRED_TYPE_GENERIC, 0)
+        return True
+    blob = value.encode("utf-8")
+    buf = (ctypes.c_ubyte * len(blob)).from_buffer_copy(blob)
+    c = _CREDENTIAL()
+    c.Type = CRED_TYPE_GENERIC
+    c.TargetName = target
+    c.UserName = user or None
+    c.CredentialBlobSize = len(blob)
+    c.CredentialBlob = ctypes.cast(buf, ctypes.POINTER(ctypes.c_ubyte))
+    c.Persist = CRED_PERSIST_LOCAL_MACHINE
+    ok = bool(_advapi.CredWriteW(ctypes.byref(c), 0))
+    ctypes.memset(buf, 0, len(blob))
+    return ok
+
+
+def secret_get(target):
+    if _advapi is None:
         return ""
+    p = ctypes.POINTER(_CREDENTIAL)()
+    if not _advapi.CredReadW(target, CRED_TYPE_GENERIC, 0, ctypes.byref(p)):
+        return ""
+    try:
+        c = p.contents
+        return ctypes.string_at(c.CredentialBlob, c.CredentialBlobSize).decode("utf-8", "replace")
+    finally:
+        _advapi.CredFree(p)
+
+
+def migrate_old_secrets(prefs):
+    """Older versions kept the control key and password base64-encoded in manager.json:
+    move them into Credential Manager and remove them from the file."""
+    changed = False
+    for section, field, target in (("remote", "key", SECRET_CONTROL_KEY), ("connect", "password", SECRET_ADMIN_PASSWORD)):
+        old = prefs.get(section, {}).get(field)
+        if old:
+            try:
+                secret_set(target, base64.b64decode(old.encode("ascii")).decode("utf-8"))
+            except Exception:
+                pass
+            prefs[section].pop(field, None)
+            if section == "connect":
+                prefs[section]["remember"] = True
+            changed = True
+    if changed:
+        save_prefs(prefs)
+
+
+# ---------------------------------------------------------------------------------------------
+# Connections: encrypted (wss://) first, with the certificate checked against Windows' trusted
+# certificates. A server that has been encrypted once is never used unencrypted again (so nobody
+# can strip the encryption), and an unencrypted server is only used after the person agrees.
+SECURITY_PREFS = {}
+LOOPBACK = ("127.0.0.1", "localhost", "::1")
+
+
+class NotEncrypted(Exception):
+    pass
+
+
+def _server_id(host, port):
+    return f"{host.lower()}:{port}"
+
+
+async def open_ws(host, port, max_size):
+    """Returns an open websocket. Raises ssl.SSLCertVerificationError for an untrusted certificate,
+    NotEncrypted when the server only offers an unencrypted connection the person has not allowed."""
+    sid = _server_id(host, port)
+    try:
+        ws = await asyncio.wait_for(websockets.connect(f"wss://{host}:{port}", ssl=ssl.create_default_context(),
+                                                       max_size=max_size), 8)
+        tls = SECURITY_PREFS.setdefault("encrypted_servers", [])
+        if sid not in tls:
+            tls.append(sid)
+            plain = SECURITY_PREFS.get("unencrypted_ok", [])
+            if sid in plain:
+                plain.remove(sid)
+            save_prefs(SECURITY_PREFS)
+        return ws
+    except ssl.SSLCertVerificationError:
+        raise
+    except Exception as first:
+        encrypted_error = first
+    if sid in SECURITY_PREFS.get("encrypted_servers", []):
+        raise NotEncrypted(f"{host} normally uses encryption, but this time it did not. Someone may be trying to "
+                           f"intercept the connection, so nothing was sent. ({encrypted_error})")
+    # nothing secret is sent while connecting, so it is safe to check for an unencrypted server
+    ws = await asyncio.wait_for(websockets.connect(f"ws://{host}:{port}", max_size=max_size), 8)
+    if host.lower() in LOOPBACK or sid in SECURITY_PREFS.get("unencrypted_ok", []):
+        return ws
+    await ws.close()
+    raise NotEncrypted("unencrypted")
+
+
+def allow_unencrypted(host, port):
+    lst = SECURITY_PREFS.setdefault("unencrypted_ok", [])
+    if _server_id(host, port) not in lst:
+        lst.append(_server_id(host, port))
+        save_prefs(SECURITY_PREFS)
+
+
+def connect_error_text(e, host, port, what="the server"):
+    if isinstance(e, ssl.SSLCertVerificationError):
+        return (f"Stopped: the security certificate of {host} is not trusted, so this may not be the real server. "
+                f"Nothing secret was sent. ({e.verify_message})")
+    if isinstance(e, NotEncrypted):
+        return str(e)
+    return f"Could not reach {what} at {host} port {port}: {e}"
+
+
+def ask_unencrypted(parent, host, port):
+    """Asks before using a server that does not offer encryption; remembers a yes."""
+    if confirm(parent, f"{host} port {port} does not use encryption. Passwords, the control key and everything "
+                       f"else sent to it could be read by others on the network. Connect anyway?"):
+        allow_unencrypted(host, port)
+        return True
+    return False
 
 
 def local_addresses():
@@ -218,6 +362,8 @@ class LocalServer:
 # Admin connection to a server (local or remote)
 
 class AdminClient:
+    last_unencrypted = False
+
     def __init__(self, on_notice, on_lost):
         self.on_notice = on_notice
         self.on_lost = on_lost
@@ -241,11 +387,13 @@ class AdminClient:
 
     async def _connect(self, host, port):
         await self._close()
+        self.last_unencrypted = False
         try:
-            self.ws = await asyncio.wait_for(websockets.connect(f"ws://{host}:{port}", max_size=4 * 1024 * 1024), 8)
+            self.ws = await open_ws(host, port, 4 * 1024 * 1024)
         except Exception as e:
             self.ws = None
-            return False, f"Could not connect to {host} port {port}: {e}"
+            self.last_unencrypted = isinstance(e, NotEncrypted) and str(e) == "unencrypted"
+            return False, connect_error_text(e, host, port)
         fut = self.loop.create_future()
         self.waiting.append(("welcome", fut))
         self.loop.create_task(self._reader(self.ws))
@@ -315,6 +463,8 @@ class AdminClient:
 
 class ControlClient:
     """Connection to the control service on a remote server (start, stop, settings, log)."""
+    last_unencrypted = False
+
 
     def __init__(self, on_lost):
         self.on_lost = on_lost
@@ -335,10 +485,12 @@ class ControlClient:
 
     async def _connect(self, host, port, key):
         await self._close()
+        self.last_unencrypted = False
         try:
-            ws = await asyncio.wait_for(websockets.connect(f"ws://{host}:{port}", max_size=1024 * 1024), 8)
+            ws = await open_ws(host, port, 1024 * 1024)
         except Exception as e:
-            return False, f"Could not reach the control service at {host} port {port}: {e}"
+            self.last_unencrypted = isinstance(e, NotEncrypted) and str(e) == "unencrypted"
+            return False, connect_error_text(e, host, port, "the control service")
         try:
             hello = json.loads(await asyncio.wait_for(ws.recv(), 8))
             if hello.get("type") != "control_hello":
@@ -442,7 +594,7 @@ class HostPage(wx.Panel):
         self.remote_box = wx.BoxSizer(wx.VERTICAL)
         self.r_host = labelled(self, self.remote_box, "Remote server a&ddress:", lambda: wx.TextCtrl(self, value=remote.get("host", "")))
         self.r_port = labelled(self, self.remote_box, "Control p&ort:", lambda: wx.SpinCtrl(self, min=1, max=65535, initial=int(remote.get("port", 9590))))
-        self.r_key = labelled(self, self.remote_box, "Control &key (shown at the end of the server setup):", lambda: wx.TextCtrl(self, value=unhide(remote.get("key", "")), style=wx.TE_PASSWORD))
+        self.r_key = labelled(self, self.remote_box, "Control &key (shown at the end of the server setup):", lambda: wx.TextCtrl(self, value=secret_get(SECRET_CONTROL_KEY), style=wx.TE_PASSWORD))
         self.r_connect = wx.Button(self, label="Connect to the &remote server")
         self.remote_box.Add(self.r_connect, 0, wx.ALL, 6)
         s.Add(self.remote_box, 0, wx.EXPAND)
@@ -588,11 +740,18 @@ class HostPage(wx.Panel):
 
     def after_remote_connect(self, ok, msg, host, port, key):
         self.r_connect.Enable()
+        if not ok and self.control.last_unencrypted:
+            if ask_unencrypted(self, host, port):
+                self.on_remote_connect(None)
+            else:
+                self.status.SetValue("Not connected to the remote server.")
+            return
         if not ok:
             self.status.SetValue("Not connected to the remote server.")
             wx.MessageBox(msg, APP_NAME, wx.ICON_ERROR, self)
             return
-        self.frame.prefs["remote"] = {"host": host, "port": port, "key": hide(key)}
+        self.frame.prefs["remote"] = {"host": host, "port": port}
+        secret_set(SECRET_CONTROL_KEY, key)
         save_prefs(self.frame.prefs)
         r = self.control.request("get_settings")
         if r and r.get("ok"):
@@ -734,9 +893,9 @@ class ConnectPage(wx.Panel):
         self.host = labelled(self, s, "Server &address:", lambda: wx.TextCtrl(self, value=prefs.get("host", "")))
         self.port = labelled(self, s, "&Port:", lambda: wx.SpinCtrl(self, min=1, max=65535, initial=int(prefs.get("port", DEFAULT_PORT))))
         self.user = labelled(self, s, "Account &name:", lambda: wx.TextCtrl(self, value=prefs.get("username", "")))
-        self.password = labelled(self, s, "Pass&word:", lambda: wx.TextCtrl(self, value=unhide(prefs.get("password", "")), style=wx.TE_PASSWORD))
-        self.remember = wx.CheckBox(self, label="&Remember the password on this computer")
-        self.remember.SetValue(bool(prefs.get("password")))
+        self.password = labelled(self, s, "Pass&word:", lambda: wx.TextCtrl(self, value=secret_get(SECRET_ADMIN_PASSWORD) if prefs.get("remember") else "", style=wx.TE_PASSWORD))
+        self.remember = wx.CheckBox(self, label="&Remember the password on this computer (kept in Windows Credential Manager)")
+        self.remember.SetValue(bool(prefs.get("remember")))
         s.Add(self.remember, 0, wx.ALL, 6)
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.connect_btn = wx.Button(self, label="&Connect")
@@ -756,7 +915,9 @@ class ConnectPage(wx.Panel):
     def remember_prefs(self):
         self.frame.prefs["connect"] = {"host": self.host.GetValue().strip(), "port": self.port.GetValue(),
                                        "username": self.user.GetValue().strip(),
-                                       "password": hide(self.password.GetValue()) if self.remember.GetValue() else ""}
+                                       "remember": self.remember.GetValue()}
+        secret_set(SECRET_ADMIN_PASSWORD, self.password.GetValue() if self.remember.GetValue() else "",
+                   self.user.GetValue().strip())
         save_prefs(self.frame.prefs)
 
     def connect_local(self, port, has_accounts, listen="0.0.0.0"):
@@ -801,6 +962,12 @@ class ConnectPage(wx.Panel):
 
     def _after_connect(self, ok, err):
         self.connect_btn.Enable()
+        if not ok and self.frame.client.last_unencrypted:
+            if ask_unencrypted(self, self.host.GetValue().strip(), self.port.GetValue()):
+                self.connect()
+            else:
+                self.status.SetValue("Not connected.")
+            return
         if not ok:
             self.status.SetValue("Not connected.")
             wx.MessageBox(err + " The server may be offline, or a firewall may be blocking the port.", APP_NAME, wx.ICON_ERROR, self)
@@ -841,13 +1008,16 @@ class ConnectPage(wx.Panel):
                 wx.MessageBox("Type the server's address first.", APP_NAME, wx.ICON_INFORMATION, self)
                 return
             ok, err = client.connect(host, self.port.GetValue())
+            if not ok and client.last_unencrypted and ask_unencrypted(self, host, self.port.GetValue()):
+                ok, err = client.connect(host, self.port.GetValue())
             if not ok:
-                wx.MessageBox(err, APP_NAME, wx.ICON_ERROR, self)
+                if not client.last_unencrypted:
+                    wx.MessageBox(err, APP_NAME, wx.ICON_ERROR, self)
                 return
         name = ask_text(self, "Create account", "Account name (3 to 24 letters, numbers, spaces, dots, dashes or underscores):", self.user.GetValue())
         if not name:
             return
-        pw = ask_text(self, "Create account", "Password (at least 6 characters):", password=True)
+        pw = ask_text(self, "Create account", "Password (at least 10 characters):", password=True)
         if not pw:
             return
         r = client.request({"type": "register", "username": name, "password": pw}, "register_result")
@@ -928,7 +1098,7 @@ class AccountsPage(wx.Panel):
         if action == "deny" and not confirm(self, f"Remove {name}'s sign-up?"):
             return
         if action == "reset_password":
-            pw = ask_text(self, "New password", f"The new password for {name} (at least 6 characters):", password=True)
+            pw = ask_text(self, "New password", f"The new password for {name} (at least 10 characters):", password=True)
             if not pw:
                 return
             fields["password"] = pw
@@ -1173,6 +1343,9 @@ class MainFrame(wx.Frame):
     def __init__(self):
         super().__init__(None, title=APP_NAME, size=(720, 640))
         self.prefs = load_prefs()
+        global SECURITY_PREFS
+        SECURITY_PREFS = self.prefs
+        migrate_old_secrets(self.prefs)
         self.client = AdminClient(self.on_notice, self.on_lost)
         panel = wx.Panel(self)
         self.notebook = wx.Notebook(panel)

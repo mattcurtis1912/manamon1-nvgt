@@ -53,18 +53,18 @@ async def main():
 
     owner, welcome = await connect(port)
     check(welcome["server"] == "Test", "welcome names the server")
-    r = await owner.ask("register_result", type="register", username="Owner", password="secret1")
+    r = await owner.ask("register_result", type="register", username="Owner", password="secret1-long")
     check(r["ok"] and "owner" in r["message"], "first account becomes owner")
-    r = await owner.ask("login_result", type="login", username="owner", password="secret1")
+    r = await owner.ask("login_result", type="login", username="owner", password="secret1-long")
     check(r["ok"] and r["role"] == "owner", "owner logs in (name not case sensitive)")
 
     alice, _ = await connect(port)
-    r = await alice.ask("register_result", type="register", username="Alice", password="secret2")
+    r = await alice.ask("register_result", type="register", username="Alice", password="secret2-long")
     check(r["ok"] and not r["approved"], "second account needs approval")
     n = await owner.recv("notice")
     check("Alice" in n["message"], "owner is told about the sign-up")
     await asyncio.sleep(1.05)
-    r = await alice.ask("login_result", type="login", username="Alice", password="secret2")
+    r = await alice.ask("login_result", type="login", username="Alice", password="secret2-long")
     check(not r["ok"] and "approval" in r["message"], "pending account cannot log in")
     r = await owner.ask("result", type="admin", action="pending")
     check(r["users"] == ["Alice"], "owner sees pending list")
@@ -74,7 +74,7 @@ async def main():
     r = await alice.ask("login_result", type="login", username="Alice", password="wrong")
     check(not r["ok"], "wrong password refused")
     await asyncio.sleep(1.05)
-    r = await alice.ask("login_result", type="login", username="Alice", password="secret2")
+    r = await alice.ask("login_result", type="login", username="Alice", password="secret2-long")
     check(r["ok"] and r["role"] == "user", "approved user logs in")
     r = await alice.ask("result", type="admin", action="pending")
     check(not r["ok"], "users cannot use admin actions")
@@ -120,8 +120,21 @@ async def main():
     k = await alice.recv("kicked")
     check("banned" in k["message"], "banned user is disconnected")
     alice2, _ = await connect(port)
-    r = await alice2.ask("login_result", type="login", username="Alice", password="secret2")
+    r = await alice2.ask("login_result", type="login", username="Alice", password="secret2-long")
     check(not r["ok"] and "banned" in r["message"], "banned user cannot log in")
+
+    # short passwords are refused for new accounts
+    short, _ = await connect(port)
+    r = await short.ask("register_result", type="register", username="Shorty", password="abc12")
+    check(not r["ok"] and "10" in r["message"], "passwords under 10 characters are refused")
+
+    # lockout after repeated wrong passwords from one address
+    guesser, _ = await connect(port)
+    for i in range(5):
+        r = await guesser.ask("login_result", type="login", username="Owner", password=f"wrong-{i}-xxxx")
+        await asyncio.sleep(1.05)
+    r = await guesser.ask("login_result", type="login", username="Owner", password="secret1-long")
+    check(not r["ok"] and "Too many" in r["message"], "address locked out after 5 wrong passwords (even the right one is refused)")
 
     server.close()
     print("ALL PASSED" if ok else "SOME FAILED")

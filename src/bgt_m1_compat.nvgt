@@ -150,10 +150,18 @@ void m1_trace_flush() {
 // falls back to the screen reader so the game is never silent.
 library m1_sapi_lib;
 int m1_sapi_state = 0; // 0 = not tried, 1 = working, -1 = unavailable
+bool m1_native_loaded = false;
+// Loads m1sapi.dll (speech and Credential Manager helpers) without starting speech.
+bool m1_native() {
+	if (m1_native_loaded) return true;
+	if (!m1_sapi_lib.load(cwdir() + "/m1sapi.dll")) return false;
+	m1_native_loaded = true;
+	return true;
+}
 bool m1_sapi_ok() {
 	if (m1_sapi_state != 0) return m1_sapi_state > 0;
 	m1_sapi_state = -1;
-	if (!m1_sapi_lib.load(cwdir() + "/m1sapi.dll")) return false;
+	if (!m1_native()) return false;
 	if (m1_sapi_int(m1_sapi_lib.call("int m1sapi_init()")) != 1) return false;
 	m1_sapi_state = 1;
 	return true;
@@ -449,4 +457,26 @@ void m1_alert(const string&in title, const string&in text) {
 		return;
 	}
 	alert(title, text);
+}
+
+// Windows Credential Manager (DPAPI-protected, per Windows user) through m1sapi.dll.
+// Remembered server passwords live here, never in the game's files.
+bool m1_cred_write(const string&in target, const string&in user, const string&in secret) {
+	if (!m1_native()) return false;
+	return m1_sapi_int(m1_sapi_lib.call("int m1cred_write(ptr, ptr, ptr)", target, user, secret)) == 1;
+}
+string m1_cred_read(const string&in target) {
+	if (!m1_native()) return "";
+	int len = m1_sapi_int(m1_sapi_lib.call("int m1cred_read(ptr)", target));
+	if (len <= 0) return "";
+	dictionary@ r = m1_sapi_lib.call("uint64 m1cred_buffer()");
+	uint64 address = 0;
+	if (r !is null) r.get("0", address);
+	string secret = address == 0 ? "" : string_create_from_pointer(address, len);
+	m1_sapi_lib.call("int m1cred_clear()");
+	return secret;
+}
+bool m1_cred_delete(const string&in target) {
+	if (!m1_native()) return false;
+	return m1_sapi_int(m1_sapi_lib.call("int m1cred_delete(ptr)", target)) == 1;
 }

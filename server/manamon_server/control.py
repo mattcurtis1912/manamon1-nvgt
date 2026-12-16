@@ -285,9 +285,13 @@ async def main_async(config_path):
             asyncio.get_running_loop().add_signal_handler(sig, lambda: done.done() or done.set_result(True))
     except (NotImplementedError, AttributeError, ValueError):
         pass  # Windows: no signal handlers in asyncio
+    from .server import tls_context
+    tls = tls_context({"ssl_cert": control.get("ssl_cert") or cfg.get("server", {}).get("ssl_cert"),
+                       "ssl_key": control.get("ssl_key") or cfg.get("server", {}).get("ssl_key")})
     try:
-        async with websockets.serve(service.handler, bind, port, max_size=1024 * 1024):
-            log.info("control service listening on %s:%d (server %s)", bind, port, "running" if sup.running else "stopped")
+        async with websockets.serve(service.handler, bind, port, max_size=1024 * 1024, ssl=tls):
+            log.info("control service listening on %s:%d (%s, server %s)", bind, port,
+                     "encrypted, TLS" if tls else "NOT encrypted", "running" if sup.running else "stopped")
             await done
     finally:
         sup.stopping = True

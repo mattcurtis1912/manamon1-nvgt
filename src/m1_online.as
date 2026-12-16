@@ -10,7 +10,8 @@
 // send_reliable/request into room messages on the server connection.
 
 // ---------------------------------------------------------------------------------------------
-// Server list (saved in the save folder; remembered passwords are encrypted)
+// Server list (saved in the save folder). Remembered passwords are kept in Windows Credential
+// Manager (protected by DPAPI for the Windows user), never in the game's files.
 
 class m1_server_entry
 {
@@ -19,6 +20,9 @@ class m1_server_entry
 	int port = 8765;
 	string username;
 	string password;
+	// 1 = this server has used encryption: never connect to it unencrypted (stops downgrade
+	// attacks); 0 = not known yet; -1 = the player agreed to use this unencrypted server
+	int secure = 0;
 }
 
 array<m1_server_entry@> m1_servers;
@@ -29,7 +33,8 @@ string m1_server_list_file()
 	return save_directory + "servers.dat";
 }
 
-// Servers listed for new players (name|host|port per line in default_servers.txt next to the game).
+// Servers listed for new players (name|host|port|tls per line in default_servers.txt next to the
+// game; "tls" means the server must always be encrypted).
 void m1_load_default_servers()
 {
 	file f;
@@ -46,6 +51,7 @@ void m1_load_default_servers()
 		e.name = parts[0].trim_whitespace();
 		e.host = parts[1].trim_whitespace();
 		e.port = parts.length() > 2 ? int(string_to_number(parts[2])) : 8765;
+		if (parts.length() > 3 && parts[3].trim_whitespace().lower() == "tls") e.secure = 1;
 		if (e.name != "" && e.host != "" && e.port > 0) m1_servers.insert_last(e);
 	}
 }
@@ -65,6 +71,7 @@ void m1_load_servers()
 	if (d is null) return;
 	int64 count = 0;
 	d.get("count", count);
+	bool migrate = false;
 	for (int i = 0; i < count; i++)
 	{
 		m1_server_entry e;
@@ -73,12 +80,30 @@ void m1_load_servers()
 		d.get("host" + i, e.host);
 		d.get("port" + i, port);
 		e.port = int(port);
+		int64 secure = 0;
+		d.get("secure" + i, secure);
+		e.secure = int(secure);
 		d.get("username" + i, e.username);
-		string pw;
-		d.get("password" + i, pw);
-		if (pw != "") e.password = string_aes_decrypt(string_base64_decode(pw), M1_SERVER_LIST_KEY);
+		// older versions stored the password (AES with a built-in key) in this file: move it to
+		// Credential Manager and rewrite the file without it
+		string old_pw;
+		d.get("password" + i, old_pw);
+		if (old_pw != "")
+		{
+			string pw = string_aes_decrypt(string_base64_decode(old_pw), M1_SERVER_LIST_KEY);
+			if (pw != "" && e.username != "") m1_cred_write(m1_server_cred_target(e), e.username, pw);
+			migrate = true;
+		}
+		if (e.username != "") e.password = m1_cred_read(m1_server_cred_target(e));
 		m1_servers.insert_last(e);
 	}
+	if (migrate) m1_save_servers();
+}
+
+// Credential Manager entry for a server account.
+string m1_server_cred_target(m1_server_entry@ e)
+{
+	return "Manamon 1 NVGT/" + e.host.lower() + ":" + e.port + "/" + e.username.lower();
 }
 
 void m1_save_servers()
@@ -90,8 +115,13 @@ void m1_save_servers()
 		d.set("name" + i, m1_servers[i].name);
 		d.set("host" + i, m1_servers[i].host);
 		d.set("port" + i, int64(m1_servers[i].port));
+		d.set("secure" + i, int64(m1_servers[i].secure));
 		d.set("username" + i, m1_servers[i].username);
-		d.set("password" + i, m1_servers[i].password == "" ? "" : string_base64_encode(string_aes_encrypt(m1_servers[i].password, M1_SERVER_LIST_KEY)));
+		if (m1_servers[i].username != "")
+		{
+			if (m1_servers[i].password != "") m1_cred_write(m1_server_cred_target(m1_servers[i]), m1_servers[i].username, m1_servers[i].password);
+			else m1_cred_delete(m1_server_cred_target(m1_servers[i]));
+		}
 	}
 	file f;
 	if (f.open(m1_server_list_file(), "wb"))
@@ -163,11 +193,14 @@ string m1_online_probe_text(int r, const string&in host, int port)
 	return "";
 }
 
+// The connection itself goes through m1sapi.dll (Windows WinHTTP): encrypted connections (wss://)
+// check the server's certificate against Windows' trusted certificates, so an impostor server
+// cannot read passwords. NVGT's built-in https client does not check certificates.
 class m1_online_session
 {
-	web_socket@ ws;
-	http_client@ client;
+	int handle = 0;
 	bool connected = false;
+	bool encrypted = false;
 	bool logged_in = false;
 	string server_name;
 	string username;
@@ -175,108 +208,81 @@ class m1_online_session
 	array<json_object@> inbox;
 	timer keepalive;
 
-	bool connect(const string&in host, int port)
+	// Returns 1 connected, -1 cannot connect (or not encrypted when secure), -2 the server's
+	// certificate is not trusted, -3 not a Manamon server, -4 m1sapi.dll is missing.
+	int connect(const string&in host, int port, bool secure)
 	{
 		close();
-		try
+		if (!m1_native()) return -4;
+		int h = m1_sapi_int(m1_sapi_lib.call("int m1ws_connect(ptr, int, int, int)", host, port, secure ? 1 : 0, 8000));
+		if (h <= 0)
 		{
-			@client = http_client(host, port);
-			http_request req(HTTP_GET, "/", HTTP_1_1);
-			http_response resp;
-			@ws = web_socket(client, req, resp);
-			ws.set_blocking(false);
-			connected = true;
-			keepalive.restart();
-			return true;
+			m1_debug("online connect failed (" + (secure ? "encrypted" : "unencrypted") + "): " + h + ", Windows error " + m1_sapi_int(m1_sapi_lib.call("int m1ws_last_error()")));
+			return h;
 		}
-		catch
-		{
-			m1_debug("online connect failed: " + get_exception_info());
-			@ws = null;
-			connected = false;
-			return false;
-		}
+		handle = h;
+		connected = true;
+		encrypted = secure;
+		keepalive.restart();
+		return 1;
 	}
 
 	void close()
 	{
-		if (ws !is null)
-		{
-			try { ws.shutdown(WS_NORMAL_CLOSE); } catch {}
-		}
-		@ws = null;
-		@client = null;
+		if (handle > 0) m1_sapi_lib.call("int m1ws_close(int)", handle);
+		handle = 0;
 		connected = false;
+		encrypted = false;
 		logged_in = false;
 		inbox.resize(0);
 	}
 
 	bool send(json_object@ msg)
 	{
-		if (!connected || ws is null) return false;
-		try
-		{
-			ws.send_frame(msg.stringify());
-			return true;
-		}
-		catch
-		{
-			lost();
-			return false;
-		}
+		if (!connected || handle <= 0) return false;
+		if (m1_sapi_int(m1_sapi_lib.call("int m1ws_send(int, ptr)", handle, msg.stringify())) == 1) return true;
+		lost();
+		return false;
 	}
 
 	void lost()
 	{
 		if (connected) m1_debug("online connection lost");
+		if (handle > 0) m1_sapi_lib.call("int m1ws_close(int)", handle);
+		handle = 0;
 		connected = false;
 		logged_in = false;
-		@ws = null;
 	}
 
 	// Reads everything that has arrived into the inbox. Never blocks.
 	void pump()
 	{
-		if (!connected || ws is null) return;
-		try
+		if (!connected || handle <= 0) return;
+		while (true)
 		{
-			while (ws.poll(timespan(0), SOCKET_SELECT_READ))
+			int n = m1_sapi_int(m1_sapi_lib.call("int m1ws_next(int)", handle));
+			if (n == -1) break;
+			if (n == -2)
 			{
-				if (ws.available <= 0)
-				{
-					// readable with nothing to read: the server closed the connection
-					lost();
-					return;
-				}
-				int flags = 0;
-				string text = ws.receive_frame(flags);
-				int op = flags & WS_FRAME_OP_BITMASK;
-				if (op == WS_FRAME_OP_CLOSE)
-				{
-					lost();
-					return;
-				}
-				if (op == WS_FRAME_OP_PING)
-				{
-					ws.send_frame(text, WS_FRAME_FLAG_FIN | WS_FRAME_OP_PONG);
-					continue;
-				}
-				if (op != WS_FRAME_OP_TEXT || text == "") continue;
-				var@ v = parse_json(text);
-				json_object@ o = v;
-				if (o !is null) inbox.insert_last(o);
+				lost();
+				return;
 			}
-			if (keepalive.elapsed > 20000)
-			{
-				keepalive.restart();
-				json_object ping;
-				ping["type"] = "ping";
-				send(ping);
-			}
+			if (n <= 0) continue;
+			dictionary@ r = m1_sapi_lib.call("uint64 m1ws_message()");
+			uint64 address = 0;
+			if (r !is null) r.get("0", address);
+			if (address == 0) continue;
+			string text = string_create_from_pointer(address, n);
+			var@ v = parse_json(text);
+			json_object@ o = v;
+			if (o !is null) inbox.insert_last(o);
 		}
-		catch
+		if (keepalive.elapsed > 20000)
 		{
-			lost();
+			keepalive.restart();
+			json_object ping;
+			ping["type"] = "ping";
+			send(ping);
 		}
 	}
 
@@ -386,7 +392,42 @@ bool m1_online_sign_in(m1_server_entry@ e, bool create_account = false)
 		speak(m1_online_probe_text(reach, e.host, e.port), true, true, false);
 		return false;
 	}
-	if (!m1_online.connect(e.host, e.port))
+	int c = m1_online.connect(e.host, e.port, true);
+	if (c == -2)
+	{
+		speak("Stopped: the security certificate of " + e.host + " is not trusted, so this may not be the real server. Your password was not sent.", true, true, false);
+		return false;
+	}
+	if (c == -1 && e.secure == 1)
+	{
+		speak("Stopped: " + e.name + " normally uses encryption, but this time it did not. Someone may be trying to read your password, so nothing was sent. Try again later.", true, true, false);
+		return false;
+	}
+	if (c == -1)
+	{
+		// the server does not offer encryption (for example one hosted on a home computer)
+		if (e.secure != -1)
+		{
+			if (!m1_yes_no(e.name + " does not use encryption. Your password and everything you send could be read by others on the network. Connect anyway?")) return false;
+		}
+		c = m1_online.connect(e.host, e.port, false);
+		if (c == 1 && e.secure != -1)
+		{
+			e.secure = -1;
+			m1_save_servers();
+		}
+	}
+	else if (c == 1 && e.secure != 1)
+	{
+		e.secure = 1;
+		m1_save_servers();
+	}
+	if (c == -4)
+	{
+		speak("The file m1sapi.dll is missing from the game folder, so online play cannot start.", true, true, false);
+		return false;
+	}
+	if (c != 1)
 	{
 		speak("Could not connect to " + e.name + " at " + e.host + ", port " + e.port + ".", true, true, false);
 		return false;
@@ -422,7 +463,7 @@ bool m1_online_sign_in(m1_server_entry@ e, bool create_account = false)
 			create_account = false;
 			string name = input_box(choice == "register" ? "Create an account" : "Account name", choice == "register" ? "Choose an account name for " + e.name + " (3 to 24 letters, numbers, spaces, dots, dashes or underscores)." : "Your account name on " + e.name + ".", choice == "register" ? "" : e.username);
 			if (name == "") continue;
-			string pw = input_box("Password", choice == "register" ? "Choose a password (at least 6 characters)." : "Your password.");
+			string pw = input_box("Password", choice == "register" ? "Choose a password (at least 10 characters)." : "Your password.");
 			if (pw == "") continue;
 			if (choice == "register")
 			{
@@ -607,7 +648,7 @@ void m1_server_menu(int index)
 		{
 			string old = input_box("Change password", "Your current password.");
 			if (old == "") continue;
-			string nw = input_box("Change password", "Your new password (at least 6 characters).");
+			string nw = input_box("Change password", "Your new password (at least 10 characters).");
 			if (nw == "") continue;
 			json_object@ m = m1_msg("change_password");
 			m["old"] = old;
@@ -630,6 +671,8 @@ void m1_server_menu(int index)
 			string port = input_box("Edit server", "Port.", "" + e.port);
 			int p = int(string_to_number(port));
 			if (p <= 0 || p > 65535) p = e.port;
+			if (e.username != "") m1_cred_delete(m1_server_cred_target(e));
+			if (host.lower() != e.host.lower() || p != e.port) e.secure = 0;
 			e.name = name;
 			e.host = host;
 			e.port = p;
@@ -647,6 +690,7 @@ void m1_server_menu(int index)
 			if (m1_yes_no("Remove " + e.name + " from your list?"))
 			{
 				if (here) m1_online.close();
+				if (e.username != "") m1_cred_delete(m1_server_cred_target(e));
 				m1_servers.remove_at(index);
 				m1_save_servers();
 				return;

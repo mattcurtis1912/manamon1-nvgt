@@ -46,6 +46,24 @@ Your original Manamon 1 saves are never touched; File menu > Import a Manamon 1 
 The official server is listed in the game by default:
 `manamon.mattcurtisproductions.me`, port `9589`.
 
+## Security
+
+- **Encryption in transit:** the game, the Server Manager and the control service talk over TLS
+  (`wss://`). Certificates are checked against Windows' trusted certificates, so an impostor
+  server is refused before anything secret is sent. A server that has been encrypted once is never
+  used unencrypted again (no downgrade). Servers without encryption (for example one hosted on a
+  home computer) are only used after a clear warning.
+- **Passwords on the server:** hashed with Argon2id (argon2-cffi defaults: 64 MiB, 3 passes,
+  4 lanes, random salt). Passwords must be 10 to 128 characters.
+- **Guessing protection:** 5 wrong passwords from one address, or 10 for one account, lock logins
+  for 10 minutes; at most 3 new accounts per address per hour; the control key allows 5 failures a
+  minute per address and is compared in constant time.
+- **On your computer:** remembered passwords and the control key are kept in Windows Credential
+  Manager (protected by DPAPI for your Windows account), never in the game's or manager's files.
+  Older settings files are converted automatically.
+- **VPS:** `deploy/setup_manamon_tls.sh` gets a free Let's Encrypt certificate that renews by
+  itself and turns on TLS for the server and its control service.
+
 ## Repository layout
 
 | Folder | What it is |
@@ -54,8 +72,8 @@ The official server is listed in the game by default:
 | `src` | The port: generated game source plus the port's own modules (`m1_*.as`, `overrides.as`, `patches.json`) |
 | `server` | The community server (Python), adapted from PlayPalace |
 | `manager` | The Manamon Server Manager (wxPython) |
-| `deploy` | VPS setup script for the server and its control service |
-| `native/m1sapi` | Small SAPI 5 helper DLL used for speech |
+| `deploy` | VPS setup scripts for the server, its control service and TLS |
+| `native/m1sapi` | Small helper DLL: SAPI 5 speech, Windows Credential Manager, verified encrypted connections (WinHTTP) |
 | `tools/make_release.py` | Builds the portable zip and the installer |
 
 The converted game data (sounds, maps, tamer data) is not stored in this repository; it is

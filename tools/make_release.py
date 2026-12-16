@@ -21,7 +21,8 @@ GAME = ROOT / "game"
 ISCC = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Inno Setup 6" / "ISCC.exe"
 GAME_FOLDERS = ["sounds", "rooms", "data"]
 GAME_FILES = ["m1sapi.dll"]
-FORBIDDEN = (".log", ".db", "control_token", "servers.dat", "manager.json", "debug_tools.on", ".nvgt")
+FORBIDDEN = (".log", ".db", "control_token", "servers.dat", "manager.json", "debug_tools.on", ".nvgt",
+             ".pem", ".key", ".crt")
 
 
 def main():
@@ -50,6 +51,7 @@ def main():
     subprocess.run([sys.executable, str(ROOT / "deploy" / "make_server_package.py")], check=True, capture_output=True)
     shutil.copy2(ROOT / "deploy" / "manamon1-server.tar.gz", server / "VPS setup" / "manamon1-server.tar.gz")
     shutil.copy2(ROOT / "deploy" / "setup_manamon_server.sh", server / "VPS setup" / "setup_manamon_server.sh")
+    shutil.copy2(ROOT / "deploy" / "setup_manamon_tls.sh", server / "VPS setup" / "setup_manamon_tls.sh")
     shutil.copy2(ROOT / "release_files" / "VPS_README.txt", server / "VPS setup" / "README.txt")
 
     print("checking for anything personal")
