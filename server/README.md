@@ -48,6 +48,15 @@ the two players in a room (`relay`), so nobody needs to forward ports or share a
 
 Server messages that can arrive at any time: `notice` {message}, `kicked` {message}, `error` {message}.
 
+## Control service (remote management)
+
+On a VPS, `deploy/setup_manamon_server.sh` runs `python -m manamon_server.control` as the systemd
+service. It starts the game server and lets the Manamon Server Manager start, stop, restart and
+configure it with the control key (file `control_token`, printed at the end of the setup). It
+listens on the `[control]` port (default 9590), remembers whether the server should run (also after
+a reboot) and restarts the server if it exits unexpectedly. Messages: control_hello, auth {token},
+status, start, stop, restart, log, get_settings, set_settings {name, motd, port, approval, signups}.
+
 ## Tests
 
     .venv\Scripts\python tests\test_server.py

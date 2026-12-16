@@ -33,6 +33,9 @@ def main() -> None:
             config.update(tomllib.load(f).get("server", {}))
     if args.port:
         config["port"] = args.port
+    # run as its own process (for example a systemd service with Restart=always): an owner may
+    # restart it from the game or the Manamon Server Manager
+    config.setdefault("allow_restart", True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     db = Database(config["database"])
     try:

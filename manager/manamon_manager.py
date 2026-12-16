@@ -20,6 +20,7 @@ import threading
 
 import websockets
 import wx
+import wx.adv
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if not getattr(sys, "frozen", False):
@@ -89,6 +90,42 @@ def local_addresses():
     except OSError:
         pass
     return found
+
+
+# ------------------------------------------------------------------------------------------------
+# Starting with Windows (the current user's Run key; no administrator rights needed)
+
+RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
+RUN_NAME = APP_NAME
+
+
+def manager_command():
+    if getattr(sys, "frozen", False):
+        return f'"{sys.executable}" --start --tray'
+    pythonw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+    return f'"{pythonw}" "{os.path.abspath(__file__)}" --start --tray'
+
+
+def run_at_logon_enabled():
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY) as k:
+            winreg.QueryValueEx(k, RUN_NAME)
+            return True
+    except OSError:
+        return False
+
+
+def set_run_at_logon(on):
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY, 0, winreg.KEY_SET_VALUE) as k:
+        if on:
+            winreg.SetValueEx(k, RUN_NAME, 0, winreg.REG_SZ, manager_command())
+        else:
+            try:
+                winreg.DeleteValue(k, RUN_NAME)
+            except FileNotFoundError:
+                pass
 
 
 # ------------------------------------------------------------------------------------------------
@@ -276,6 +313,82 @@ class AdminClient:
                 pass
 
 
+class ControlClient:
+    """Connection to the control service on a remote server (start, stop, settings, log)."""
+
+    def __init__(self, on_lost):
+        self.on_lost = on_lost
+        self.loop = asyncio.new_event_loop()
+        threading.Thread(target=self.loop.run_forever, daemon=True).start()
+        self.ws = None
+        self.lock = threading.Lock()
+
+    @property
+    def connected(self):
+        return self.ws is not None
+
+    def connect(self, host, port, key):
+        try:
+            return asyncio.run_coroutine_threadsafe(self._connect(host, port, key), self.loop).result(20)
+        except Exception as e:
+            return False, str(e)
+
+    async def _connect(self, host, port, key):
+        await self._close()
+        try:
+            ws = await asyncio.wait_for(websockets.connect(f"ws://{host}:{port}", max_size=1024 * 1024), 8)
+        except Exception as e:
+            return False, f"Could not reach the control service at {host} port {port}: {e}"
+        try:
+            hello = json.loads(await asyncio.wait_for(ws.recv(), 8))
+            if hello.get("type") != "control_hello":
+                await ws.close()
+                return False, "That port is not a Manamon control service."
+            await ws.send(json.dumps({"type": "auth", "token": key}))
+            r = json.loads(await asyncio.wait_for(ws.recv(), 8))
+        except Exception as e:
+            await ws.close()
+            return False, f"The control service did not answer: {e}"
+        if not r.get("ok"):
+            await ws.close()
+            return False, r.get("message", "The control key was refused.")
+        self.ws = ws
+        return True, r.get("message", "")
+
+    def request(self, kind, **fields):
+        if not self.connected:
+            return None
+        with self.lock:
+            try:
+                return asyncio.run_coroutine_threadsafe(self._request(kind, fields), self.loop).result(30)
+            except Exception:
+                ws, self.ws = self.ws, None
+                if ws is not None:
+                    wx.CallAfter(self.on_lost)
+                return None
+
+    async def _request(self, kind, fields):
+        await self.ws.send(json.dumps({"type": kind, **fields}))
+        while True:
+            r = json.loads(await asyncio.wait_for(self.ws.recv(), 25))
+            if r.get("type") == "control_result" and r.get("request") == kind:
+                return r
+
+    def close(self):
+        try:
+            asyncio.run_coroutine_threadsafe(self._close(), self.loop).result(5)
+        except Exception:
+            pass
+
+    async def _close(self):
+        ws, self.ws = self.ws, None
+        if ws is not None:
+            try:
+                await ws.close()
+            except Exception:
+                pass
+
+
 def reply_text(r, fallback="The server did not answer."):
     if r is None:
         return fallback
@@ -311,48 +424,246 @@ def confirm(parent, question, title=APP_NAME):
 # Pages
 
 class HostPage(wx.Panel):
+    """Run a server on this computer, or control one on a remote computer (VPS) through its
+    control service: Start, Stop, Restart and Save settings act where the server runs."""
+
     def __init__(self, parent, frame):
         super().__init__(parent)
         self.frame = frame
         prefs = frame.prefs.get("host", {})
+        remote = frame.prefs.get("remote", {})
         s = wx.BoxSizer(wx.VERTICAL)
-        s.Add(wx.StaticText(self, label="Run a Manamon 1 server on this computer."), 0, wx.ALL, 6)
+        self.mode = wx.RadioBox(self, label="Where does your server run?",
+                                choices=["This computer", "A remote server (VPS) with the control service"],
+                                majorDimension=1, style=wx.RA_SPECIFY_COLS)
+        self.mode.SetSelection(1 if frame.prefs.get("host_mode") == "remote" else 0)
+        s.Add(self.mode, 0, wx.ALL | wx.EXPAND, 6)
+        # remote connection
+        self.remote_box = wx.BoxSizer(wx.VERTICAL)
+        self.r_host = labelled(self, self.remote_box, "Remote server a&ddress:", lambda: wx.TextCtrl(self, value=remote.get("host", "")))
+        self.r_port = labelled(self, self.remote_box, "Control p&ort:", lambda: wx.SpinCtrl(self, min=1, max=65535, initial=int(remote.get("port", 9590))))
+        self.r_key = labelled(self, self.remote_box, "Control &key (shown at the end of the server setup):", lambda: wx.TextCtrl(self, value=unhide(remote.get("key", "")), style=wx.TE_PASSWORD))
+        self.r_connect = wx.Button(self, label="Connect to the &remote server")
+        self.remote_box.Add(self.r_connect, 0, wx.ALL, 6)
+        s.Add(self.remote_box, 0, wx.EXPAND)
+        # settings (both modes)
         self.name = labelled(self, s, "Server &name:", lambda: wx.TextCtrl(self, value=prefs.get("name", "My Manamon 1 server")))
         self.motd = labelled(self, s, "&Welcome message:", lambda: wx.TextCtrl(self, value=prefs.get("motd", "Welcome!")))
         self.bind = labelled(self, s, "Listen on a&ddress (0.0.0.0 means every network on this computer):", lambda: wx.TextCtrl(self, value=prefs.get("host", "0.0.0.0")))
-        self.port = labelled(self, s, "&Port:", lambda: wx.SpinCtrl(self, min=1, max=65535, initial=int(prefs.get("port", DEFAULT_PORT))))
+        self.port = labelled(self, s, "&Port players use:", lambda: wx.SpinCtrl(self, min=1, max=65535, initial=int(prefs.get("port", DEFAULT_PORT))))
         self.approval = wx.CheckBox(self, label="New accounts need &approval by an owner or admin")
         self.approval.SetValue(bool(prefs.get("approval", False)))
         s.Add(self.approval, 0, wx.ALL, 6)
         self.signups = wx.CheckBox(self, label="Players can &create their own accounts")
         self.signups.SetValue(bool(prefs.get("signups", True)))
         s.Add(self.signups, 0, wx.ALL, 6)
+        self.tray = wx.CheckBox(self, label="&Keep the manager in the system tray when its window is closed or minimized (the server keeps running)")
+        self.tray.SetValue(bool(frame.prefs.get("tray", False)))
+        s.Add(self.tray, 0, wx.ALL, 6)
+        self.startup = wx.CheckBox(self, label="Start the manager and this computer's server when I sign &in to Windows (in the system tray)")
+        self.startup.SetValue(run_at_logon_enabled())
+        s.Add(self.startup, 0, wx.ALL, 6)
         row = wx.BoxSizer(wx.HORIZONTAL)
         self.start_btn = wx.Button(self, label="&Start server")
         self.stop_btn = wx.Button(self, label="S&top server")
+        self.restart_btn = wx.Button(self, label="R&estart server")
+        self.save_btn = wx.Button(self, label="Sa&ve settings")
         self.fw_btn = wx.Button(self, label="Allow through Windows &Firewall")
-        for b in (self.start_btn, self.stop_btn, self.fw_btn):
-            row.Add(b, 0, wx.ALL, 6)
+        for b in (self.start_btn, self.stop_btn, self.restart_btn, self.save_btn, self.fw_btn):
+            row.Add(b, 0, wx.ALL, 4)
         s.Add(row)
         self.status = labelled(self, s, "Status:", lambda: wx.TextCtrl(self, value="Stopped.", style=wx.TE_READONLY))
-        self.log = labelled(self, s, "Server &log:", lambda: wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 160)))
-        s.Add(wx.StaticText(self, label="Players outside your home network can only reach a server on this computer if your router forwards the port to it."), 0, wx.ALL, 6)
+        self.log = labelled(self, s, "Server &log:", lambda: wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 140)))
+        self.log_btn = wx.Button(self, label="Refresh lo&g")
+        s.Add(self.log_btn, 0, wx.ALL, 4)
+        self.hint = wx.StaticText(self, label="")
+        s.Add(self.hint, 0, wx.ALL, 6)
         self.SetSizer(s)
-        self.stop_btn.Disable()
+        self.server = LocalServer(self.add_log, self.on_server_stopped)
+        self.control = ControlClient(self.on_control_lost)
+        self.remote_running = False
+        self.timer = wx.Timer(self)
+        self.Bind(wx.EVT_TIMER, lambda e: self.poll_remote(), self.timer)
+        self.mode.Bind(wx.EVT_RADIOBOX, self.on_mode)
+        self.r_connect.Bind(wx.EVT_BUTTON, self.on_remote_connect)
+        self.tray.Bind(wx.EVT_CHECKBOX, self.on_tray_option)
+        self.startup.Bind(wx.EVT_CHECKBOX, self.on_startup_option)
         self.start_btn.Bind(wx.EVT_BUTTON, self.on_start)
         self.stop_btn.Bind(wx.EVT_BUTTON, self.on_stop)
+        self.restart_btn.Bind(wx.EVT_BUTTON, self.on_restart)
+        self.save_btn.Bind(wx.EVT_BUTTON, self.on_save)
         self.fw_btn.Bind(wx.EVT_BUTTON, self.on_firewall)
-        self.server = LocalServer(self.add_log, self.on_server_stopped)
+        self.log_btn.Bind(wx.EVT_BUTTON, lambda e: self.refresh_remote_log())
+        self.apply_mode()
 
+    # ------------------------------------------------------------------ mode
+    @property
+    def remote(self):
+        return self.mode.GetSelection() == 1
+
+    def on_mode(self, _evt):
+        self.frame.prefs["host_mode"] = "remote" if self.remote else "local"
+        save_prefs(self.frame.prefs)
+        if not self.remote and self.control.connected:
+            self.control.close()
+            self.timer.Stop()
+        self.apply_mode()
+        speak("Remote server: connect with the control key, then Start, Stop and Save settings act on that server." if self.remote
+              else "This computer.")
+
+    def apply_mode(self):
+        remote = self.remote
+        for c in (self.r_host, self.r_port, self.r_key, self.r_connect):
+            c.Show(remote)
+        for c in (self.bind, self.fw_btn, self.startup):
+            c.Show(not remote)
+        self.restart_btn.Show(remote)
+        self.save_btn.Show(remote)
+        self.log_btn.Show(remote)
+        self.Layout()
+        if remote:
+            self.hint.SetLabel("Your server runs on another computer. Its control service (port 9590 by default) starts, stops and configures it. Install it with deploy/setup_manamon_server.sh.")
+            if self.control.connected:
+                self.poll_remote()
+            else:
+                self.status.SetValue("Not connected to the remote server.")
+                for b in (self.start_btn, self.stop_btn, self.restart_btn, self.save_btn, self.log_btn):
+                    b.Disable()
+        else:
+            self.hint.SetLabel("Players outside your home network can only reach a server on this computer if your router forwards the port to it.")
+            running = self.server.running
+            self.status.SetValue("Running." if running else "Stopped.")
+            self.start_btn.Enable(not running)
+            self.stop_btn.Enable(running)
+            for c in (self.name, self.motd, self.bind, self.port, self.approval, self.signups):
+                c.Enable(not running)
+
+    # ------------------------------------------------------------------ local options
     def add_log(self, line):
-        wx.CallAfter(self.log.AppendText, line + "\n")
+        if not self.remote:
+            wx.CallAfter(self.log.AppendText, line + "\n")
+
+    def on_tray_option(self, _evt):
+        self.frame.prefs["tray"] = self.tray.GetValue()
+        save_prefs(self.frame.prefs)
+        speak("The manager now goes to the system tray when closed." if self.tray.GetValue() else "Closing the manager now exits it.")
+
+    def on_startup_option(self, _evt):
+        on = self.startup.GetValue()
+        try:
+            set_run_at_logon(on)
+        except OSError as e:
+            self.startup.SetValue(not on)
+            wx.MessageBox(f"Windows startup could not be changed: {e}", APP_NAME, wx.ICON_ERROR, self)
+            return
+        if on:
+            self.tray.SetValue(True)
+            self.frame.prefs["tray"] = True
+            save_prefs(self.frame.prefs)
+            speak("When you sign in to Windows, the manager starts in the system tray and starts this computer's server.")
+        else:
+            speak("The manager no longer starts with Windows.")
 
     def settings(self):
         return {"name": self.name.GetValue().strip() or "My Manamon 1 server", "motd": self.motd.GetValue().strip(),
                 "host": self.bind.GetValue().strip() or "0.0.0.0", "port": self.port.GetValue(),
                 "approval": self.approval.GetValue(), "signups": self.signups.GetValue()}
 
+    # ------------------------------------------------------------------ remote control
+    def on_remote_connect(self, _evt):
+        host, key = self.r_host.GetValue().strip(), self.r_key.GetValue().strip()
+        if not host or not key:
+            wx.MessageBox("Type the remote server's address and its control key first.", APP_NAME, wx.ICON_INFORMATION, self)
+            return
+        self.status.SetValue(f"Connecting to {host}...")
+        speak(f"Connecting to {host}.")
+        self.r_connect.Disable()
+        port = self.r_port.GetValue()
+
+        def work():
+            ok, msg = self.control.connect(host, port, key)
+            wx.CallAfter(self.after_remote_connect, ok, msg, host, port, key)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def after_remote_connect(self, ok, msg, host, port, key):
+        self.r_connect.Enable()
+        if not ok:
+            self.status.SetValue("Not connected to the remote server.")
+            wx.MessageBox(msg, APP_NAME, wx.ICON_ERROR, self)
+            return
+        self.frame.prefs["remote"] = {"host": host, "port": port, "key": hide(key)}
+        save_prefs(self.frame.prefs)
+        r = self.control.request("get_settings")
+        if r and r.get("ok"):
+            self.name.SetValue(r.get("name", ""))
+            self.motd.SetValue(r.get("motd", ""))
+            self.port.SetValue(int(r.get("port", DEFAULT_PORT)))
+            self.approval.SetValue(bool(r.get("approval")))
+            self.signups.SetValue(bool(r.get("signups", True)))
+        self.poll_remote(announce=True)
+        self.refresh_remote_log()
+        self.timer.Start(5000)
+
+    def poll_remote(self, announce=False):
+        if not self.remote or not self.control.connected:
+            return
+        r = self.control.request("status")
+        if r is None:
+            return
+        was = self.remote_running
+        self.remote_running = bool(r.get("running"))
+        text = f"{r.get('name', '')} is {'running' if self.remote_running else 'stopped'} on {self.r_host.GetValue().strip()}, port {r.get('port')}."
+        if self.remote_running and r.get("uptime"):
+            mins = int(r["uptime"]) // 60
+            text += f" Up for {mins} minutes." if mins else " Just started."
+        if self.status.GetValue() != text:
+            self.status.SetValue(text)
+        if announce:
+            speak(text)
+        elif was != self.remote_running:
+            speak("The server is now " + ("running." if self.remote_running else "stopped."))
+        self.start_btn.Enable(not self.remote_running)
+        self.stop_btn.Enable(self.remote_running)
+        self.restart_btn.Enable(True)
+        self.save_btn.Enable(True)
+        self.log_btn.Enable(True)
+        for c in (self.name, self.motd, self.port, self.approval, self.signups):
+            c.Enable(True)
+
+    def refresh_remote_log(self):
+        r = self.control.request("log")
+        if r and r.get("ok"):
+            self.log.SetValue("\n".join(r.get("lines", [])))
+            self.log.SetInsertionPointEnd()
+
+    def remote_command(self, kind, **fields):
+        r = self.control.request(kind, **fields)
+        if r is None:
+            wx.MessageBox("The remote server's control service did not answer.", APP_NAME, wx.ICON_ERROR, self)
+            return None
+        if r.get("ok"):
+            speak(r.get("message", "Done."))
+        else:
+            wx.MessageBox(r.get("message", "That did not work."), APP_NAME, wx.ICON_ERROR, self)
+        self.remote_running = bool(r.get("running", self.remote_running))
+        self.poll_remote()
+        self.refresh_remote_log()
+        return r
+
+    def on_control_lost(self):
+        self.timer.Stop()
+        if self.remote:
+            self.status.SetValue("Lost the connection to the remote server's control service.")
+            speak("Lost the connection to the remote server.")
+            for b in (self.start_btn, self.stop_btn, self.restart_btn, self.save_btn, self.log_btn):
+                b.Disable()
+
+    # ------------------------------------------------------------------ buttons
     def on_start(self, _evt):
+        if self.remote:
+            self.remote_command("start")
+            return
         st = self.settings()
         self.frame.prefs["host"] = st
         save_prefs(self.frame.prefs)
@@ -374,11 +685,28 @@ class HostPage(wx.Panel):
         self.frame.connect_page.connect_local(st["port"], self.server.has_accounts, st["host"])
 
     def on_stop(self, _evt):
+        if self.remote:
+            if confirm(self, "Stop the server? Everyone online is disconnected, and nobody can join until you start it again."):
+                self.remote_command("stop")
+            return
         if self.frame.client.connected and self.frame.connect_page.host.GetValue() in ("127.0.0.1", "localhost", self.bind.GetValue().strip()):
             self.frame.connect_page.disconnect(silent=True)
         self.server.stop()
 
+    def on_restart(self, _evt):
+        if self.remote and confirm(self, "Restart the server? Everyone online is disconnected and can sign in again a few seconds later."):
+            self.remote_command("restart")
+
+    def on_save(self, _evt):
+        if not self.remote:
+            return
+        st = self.settings()
+        self.remote_command("set_settings", name=st["name"], motd=st["motd"], port=st["port"],
+                            approval=st["approval"], signups=st["signups"])
+
     def on_server_stopped(self):
+        if self.remote:
+            return
         self.status.SetValue("Stopped.")
         speak("Server stopped.")
         self.start_btn.Enable()
@@ -743,6 +1071,101 @@ class SettingsPage(wx.Panel):
         self.refresh()
 
 
+class ControlPage(wx.Panel):
+    """Messages to everyone, the server's recent log, and restarting (works for remote servers)."""
+
+    def __init__(self, parent, frame):
+        super().__init__(parent)
+        self.frame = frame
+        s = wx.BoxSizer(wx.VERTICAL)
+        self.message = labelled(self, s, "&Message to everyone online:", lambda: wx.TextCtrl(self, style=wx.TE_PROCESS_ENTER))
+        send = wx.Button(self, label="&Send to everyone")
+        s.Add(send, 0, wx.ALL, 6)
+        self.log = labelled(self, s, "Server &log (most recent at the end):", lambda: wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 240)))
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        refresh = wx.Button(self, label="&Refresh log")
+        restart = wx.Button(self, label="Res&tart server")
+        row.Add(refresh, 0, wx.ALL, 6)
+        row.Add(restart, 0, wx.ALL, 6)
+        s.Add(row)
+        s.Add(wx.StaticText(self, label="Restart works for servers running as a service, such as on a VPS. For a server running in this manager, use Stop and Start on the Host tab."), 0, wx.ALL, 6)
+        self.SetSizer(s)
+        send.Bind(wx.EVT_BUTTON, self.on_send)
+        self.message.Bind(wx.EVT_TEXT_ENTER, self.on_send)
+        refresh.Bind(wx.EVT_BUTTON, lambda e: self.refresh())
+        restart.Bind(wx.EVT_BUTTON, self.on_restart)
+
+    def refresh(self):
+        r = self.frame.client.admin("log")
+        if r is None or not r.get("ok"):
+            return
+        self.log.SetValue("\n".join(r.get("lines", [])))
+        self.log.SetInsertionPointEnd()
+
+    def on_send(self, _evt):
+        text = self.message.GetValue().strip()
+        if not text:
+            self.message.SetFocus()
+            return
+        r = self.frame.client.admin("announce", message=text)
+        speak(reply_text(r))
+        if r and r.get("ok"):
+            self.message.SetValue("")
+
+    def on_restart(self, _evt):
+        if not confirm(self, "Restart the server? Everyone online is disconnected and can sign in again a few seconds later."):
+            return
+        r = self.frame.client.admin("restart")
+        if r and r.get("ok"):
+            speak(reply_text(r))
+        else:
+            wx.MessageBox(reply_text(r), APP_NAME, wx.ICON_INFORMATION, self)
+
+
+# ------------------------------------------------------------------------------------------------
+# System tray
+
+def make_tray_icon():
+    bmp = wx.Bitmap(32, 32)
+    dc = wx.MemoryDC(bmp)
+    dc.SetBackground(wx.Brush(wx.Colour(40, 90, 170)))
+    dc.Clear()
+    dc.SetTextForeground(wx.WHITE)
+    dc.SetFont(wx.Font(18, wx.FONTFAMILY_SWISS, wx.FONTSTYLE_NORMAL, wx.FONTWEIGHT_BOLD))
+    w, h = dc.GetTextExtent("M")
+    dc.DrawText("M", (32 - w) // 2, (32 - h) // 2)
+    dc.SelectObject(wx.NullBitmap)
+    icon = wx.Icon()
+    icon.CopyFromBitmap(bmp)
+    return icon
+
+
+class TrayIcon(wx.adv.TaskBarIcon):
+    def __init__(self, frame):
+        super().__init__()
+        self.frame = frame
+        self.update_tooltip()
+        self.Bind(wx.adv.EVT_TASKBAR_LEFT_DCLICK, lambda e: frame.show_from_tray())
+
+    def update_tooltip(self):
+        hp = self.frame.host_page
+        running = hp.remote_running if hp.remote else hp.server.running
+        self.SetIcon(make_tray_icon(), APP_NAME + (": server running" if running else ""))
+
+    def CreatePopupMenu(self):
+        menu = wx.Menu()
+        show = menu.Append(wx.ID_ANY, "&Show " + APP_NAME)
+        hp = self.frame.host_page
+        running = hp.remote_running if hp.remote else hp.server.running
+        toggle = menu.Append(wx.ID_ANY, "S&top server" if running else "&Start server")
+        menu.AppendSeparator()
+        quit_item = menu.Append(wx.ID_EXIT, "E&xit")
+        self.Bind(wx.EVT_MENU, lambda e: self.frame.show_from_tray(), show)
+        self.Bind(wx.EVT_MENU, lambda e: self.frame.host_page.on_stop(None) if running else self.frame.host_page.on_start(None), toggle)
+        self.Bind(wx.EVT_MENU, lambda e: self.frame.exit_app(), quit_item)
+        return menu
+
+
 # ------------------------------------------------------------------------------------------------
 # Main window
 
@@ -759,19 +1182,24 @@ class MainFrame(wx.Frame):
         self.online_page = OnlinePage(self.notebook, self)
         self.gifts_page = GiftsPage(self.notebook, self)
         self.settings_page = SettingsPage(self.notebook, self)
+        self.control_page = ControlPage(self.notebook, self)
         self.notebook.AddPage(self.host_page, "Host on this computer")
         self.notebook.AddPage(self.connect_page, "Connect")
         self.notebook.AddPage(self.accounts_page, "Accounts")
         self.notebook.AddPage(self.online_page, "Online")
         self.notebook.AddPage(self.gifts_page, "Gifts")
         self.notebook.AddPage(self.settings_page, "Settings")
+        self.notebook.AddPage(self.control_page, "Server control")
         s = wx.BoxSizer(wx.VERTICAL)
         s.Add(self.notebook, 1, wx.EXPAND | wx.ALL, 4)
         panel.SetSizer(s)
-        self.manage_pages = (self.accounts_page, self.online_page, self.gifts_page, self.settings_page)
+        self.manage_pages = (self.accounts_page, self.online_page, self.gifts_page, self.settings_page, self.control_page)
         self.set_connected(False)
         self.notebook.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self.on_page)
         self.Bind(wx.EVT_CLOSE, self.on_close)
+        self.Bind(wx.EVT_ICONIZE, self.on_iconize)
+        self.tray_icon = None
+        self.exiting = False
 
     def set_connected(self, manage):
         for p in self.manage_pages:
@@ -796,20 +1224,59 @@ class MainFrame(wx.Frame):
     def on_lost(self):
         self.connect_page.on_lost()
 
+    def hide_to_tray(self, announce=True):
+        if self.tray_icon is None:
+            self.tray_icon = TrayIcon(self)
+        else:
+            self.tray_icon.update_tooltip()
+        self.Hide()
+        if announce:
+            speak(APP_NAME + " is in the system tray. Press Windows plus B to reach it.")
+
+    def show_from_tray(self):
+        self.Show()
+        self.Iconize(False)
+        self.Raise()
+        if self.tray_icon is not None:
+            self.tray_icon.RemoveIcon()
+            self.tray_icon.Destroy()
+            self.tray_icon = None
+
+    def on_iconize(self, evt):
+        if evt.IsIconized() and self.prefs.get("tray"):
+            wx.CallAfter(self.hide_to_tray)
+        evt.Skip()
+
+    def exit_app(self):
+        self.exiting = True
+        self.Close()
+
     def on_close(self, evt):
+        if not self.exiting and self.prefs.get("tray") and evt.CanVeto():
+            evt.Veto()
+            self.hide_to_tray()
+            return
         if self.host_page.server.running:
-            if not confirm(self, "The server is running. Closing the manager stops it. Close anyway?"):
+            if evt.CanVeto() and not confirm(self, "The server is running. Exiting the manager stops it. Exit anyway?"):
                 evt.Veto()
+                self.exiting = False
                 return
             self.host_page.server.stop()
         self.client.close()
+        if self.tray_icon is not None:
+            self.tray_icon.RemoveIcon()
+            self.tray_icon.Destroy()
+            self.tray_icon = None
         evt.Skip()
 
 
 def main():
     app = wx.App()
     frame = MainFrame()
-    frame.Show()
+    if "--tray" in sys.argv:  # started with Windows: go straight to the tray
+        frame.hide_to_tray(announce=False)
+    else:
+        frame.Show()
     if "--start" in sys.argv:  # start hosting right away with the saved Host settings
         wx.CallAfter(frame.host_page.on_start, None)
     app.MainLoop()

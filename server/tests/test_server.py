@@ -104,6 +104,15 @@ async def main():
     r = await alice.ask("gifts", type="gifts")
     check(len(r["gifts"]) == 1 and r["gifts"][0]["data"] == gift, "players receive the gift")
 
+    r = await owner.ask("result", type="admin", action="announce", message="Server maintenance soon")
+    check(r["ok"], "owner sends an announcement")
+    n = await alice.recv("notice")
+    check("Server maintenance soon" in n["message"], "players receive the announcement")
+    r = await owner.ask("result", type="admin", action="log")
+    check(r["ok"] and any("registered Alice" in line for line in r["lines"]), "owner reads the server log")
+    r = await owner.ask("result", type="admin", action="restart")
+    check(not r["ok"], "restart refused when the server cannot restart itself")
+
     r = await owner.ask("result", type="admin", action="set_role", username="Alice", role="admin")
     check(r["ok"], "owner makes alice an admin")
     r = await owner.ask("result", type="admin", action="ban", username="Alice")

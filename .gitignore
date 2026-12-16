@@ -14,3 +14,4 @@ manager/.venv/
 manager/build/
 manager/dist/
 manager/*.spec
+manager/dist_next/

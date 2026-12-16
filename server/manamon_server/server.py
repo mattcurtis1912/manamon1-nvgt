@@ -7,8 +7,10 @@ Protocol: JSON text messages over a WebSocket. Every message has a "type". See P
 """
 import asyncio
 import base64
+import collections
 import json
 import logging
+import os
 import re
 import secrets
 import time
@@ -54,10 +56,28 @@ class Room:
         return self.guest if c is self.host else self.host
 
 
+class _RecentLog(logging.Handler):
+    """Keeps the last log lines in memory, so admins can read them from anywhere."""
+
+    def __init__(self, size=300):
+        super().__init__()
+        self.lines = collections.deque(maxlen=size)
+        self.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%Y-%m-%d %H:%M:%S"))
+
+    def emit(self, record):
+        try:
+            self.lines.append(self.format(record))
+        except Exception:
+            pass
+
+
 class ManamonServer:
     def __init__(self, config: dict, db: Database):
         self.config = config
         self.db = db
+        self.recent_log = _RecentLog()
+        log.addHandler(self.recent_log)
+        log.setLevel(logging.INFO)
         self.hasher = PasswordHasher()
         self.clients: set[Client] = set()
         self.rooms: dict[str, Room] = {}
@@ -380,6 +400,36 @@ class ManamonServer:
             await reply(True, "", auto_approve=self.auto_approve(), registration_open=self.registration_open(),
                         name=self.server_name(), motd=self.server_motd(),
                         online=len([o for o in self.clients if o.username]))
+            return
+        if action == "log":
+            await reply(True, "", lines=list(self.recent_log.lines)[-200:])
+            return
+        if action == "announce":
+            text = str(msg.get("message", "")).strip()[:500]
+            if not text:
+                await reply(False, "Type a message to send.")
+                return
+            sent = 0
+            for other in list(self.clients):
+                if other.username:
+                    await other.send({"type": "notice", "message": f"Announcement from {c.username}: {text}"})
+                    sent += 1
+            log.info("announcement from %s: %s", c.username, text)
+            await reply(True, f"Message sent to {sent} players.")
+            return
+        if action == "restart":
+            if c.role != OWNER:
+                await reply(False, "Only an owner can restart the server.")
+                return
+            if not self.config.get("allow_restart"):
+                await reply(False, "This server cannot restart itself. If it runs in the Manamon Server Manager, use Stop and Start there.")
+                return
+            log.info("restart requested by %s", c.username)
+            for other in list(self.clients):
+                if other.username and other is not c:
+                    await other.send({"type": "notice", "message": "The server is restarting. Please sign in again in a moment."})
+            await reply(True, "The server is restarting. Connect again in a few seconds.")
+            asyncio.get_running_loop().call_later(0.5, os._exit, 3)
             return
         if action == "set_info":
             if c.role != OWNER:
