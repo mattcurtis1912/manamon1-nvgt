@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GAME = ROOT / "game"
 ISCC = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Inno Setup 6" / "ISCC.exe"
 GAME_FOLDERS = ["sounds", "rooms", "data"]
-GAME_FILES = ["default_servers.txt", "m1sapi.dll"]
+GAME_FILES = ["m1sapi.dll"]
 FORBIDDEN = (".log", ".db", "control_token", "servers.dat", "manager.json", "debug_tools.on", ".nvgt")
 
 
@@ -41,6 +41,7 @@ def main():
     for name in GAME_FILES:
         shutil.copy2(GAME / name, stage / name)
     shutil.copy2(ROOT / "release_files" / "README.txt", stage / "README.txt")
+    shutil.copy2(ROOT / "release_files" / "default_servers.txt", stage / "default_servers.txt")
 
     print("server manager and VPS files")
     server = stage / "Server"
