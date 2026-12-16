@@ -98,5 +98,15 @@
   "why": "Menu type-ahead: typing the start of an item's name jumps to it",
   "old": "\t\t\t\t\t\t\tv22_2 = false;\n\t\t\t\t\t\t\tif (interact_keys())\n",
   "new": "\t\t\t\t\t\t\tif (m1_menu_type_ahead(this, v3))\n\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\tplay_menu_move_noise();\n\t\t\t\t\t\t\t\tv4 = true;\n\t\t\t\t\t\t\t\tcontinue;\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tv22_2 = false;\n\t\t\t\t\t\t\tif (interact_keys())\n"
+ },
+ {
+  "why": "Online: choose server or direct connection before Host room / Join room",
+  "old": "\t\tv1 = multiple_choice(\"What do you want to do.\", \"Host room[nc]Join room\", \"question\", true, true, true);\n",
+  "new": "\t\tv1 = m1_online_setup_choice();\n"
+ },
+ {
+  "why": "Online: Join room through a server lists the open rooms",
+  "old": "\tv1 = get_input(\"Please enter the IP address or hostname you want to connect to.\", true, -1, false);\n",
+  "new": "\tv1 = m1_use_server_room ? m1_choose_room() : get_input(\"Please enter the IP address or hostname you want to connect to.\", true, -1, false);\n"
  }
 ]

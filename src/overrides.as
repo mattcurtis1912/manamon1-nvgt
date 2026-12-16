@@ -315,6 +315,7 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 			menu_add_item("Replay a story moment", "replay", false);
 		}
 		menu_add_item("Import a Manamon 1 save", "import", false);
+		menu_add_item("Online servers", "online", false);
 		menu_add_item("Options", "options", false);
 		menu_add_item("Learn Game Sounds", "lgs", false);
 		menu_add_item("Exit", "exit", false);
@@ -386,6 +387,10 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 			load(save_data);
 			break;
 		}
+		if (v24 == "online")
+		{
+			m1_online_servers_menu();
+		}
 		if (v24 == "import")
 		{
 			m1_import_save_menu();
@@ -416,4 +421,11 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 	{
 		current_map.play();
 	}
+}
+
+// override: download_gift
+// Unknown gifts come from a community server (the original fetched them from vgstorm.com).
+void download_gift()
+{
+	m1_download_gift_from_server();
 }

@@ -82,7 +82,11 @@ class bgt_network_event {
 	int get_channel() const { return channel; }
 }
 
-bgt_network_event@ bgt_network_request(network@ n) {
+bgt_network_event@ bgt_network_request(m1_network@ n) {
+	return n.request_event();
+}
+
+bgt_network_event@ bgt_network_request_real(network@ n) {
 	bgt_network_event e;
 	const network_event@ ev = n.request();
 	if (ev !is null) {
@@ -109,10 +113,16 @@ void m1_pump() {
 	}
 }
 timer m1_wait_timer;
+timer m1_online_pump_timer;
 void m1_wait(int ms) {
 	wait(ms);
 	m1_wait_timer.restart();
 	m1_poll_keys();
+	// keep a server connection alive (answers pings) while playing
+	if (m1_online_pump_timer.elapsed >= 250) {
+		m1_online_pump_timer.restart();
+		m1_online_keepalive();
+	}
 }
 
 // Debug tracing (only used when the source is generated with M1_TRACE=1). Buffered.

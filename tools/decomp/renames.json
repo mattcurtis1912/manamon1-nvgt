@@ -3,5 +3,6 @@
  "http": "bgt_http",
  "pack_file": "bgt_pack_file",
  "network_event": "bgt_network_event",
- "tts_voice": "m1_tts_voice"
+ "tts_voice": "m1_tts_voice",
+ "network": "m1_network"
 }

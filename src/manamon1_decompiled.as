@@ -3880,7 +3880,7 @@ class wireless_manager
 {
 	array<wireless_manager_item@> peers;
 	bool is_server;
-	network com;
+	m1_network com;
 	int allowed_peers;
 	int self_id;
 	bgt_network_event event;
@@ -3946,7 +3946,7 @@ class wireless_manager
 	bool setup()
 	{
 		int v1;
-		v1 = multiple_choice("What do you want to do.", "Host room[nc]Join room", "question", true, true, true);
+		v1 = m1_online_setup_choice();
 		if (v1 != 0)
 		{
 			if (v1 != 1)
@@ -4364,7 +4364,7 @@ class wireless_manager
 		this.queue.insert_last(p0);
 	}
 
-	network@ get_network_object()
+	m1_network@ get_network_object()
 	{
 		return this.com;
 	}
@@ -54348,6 +54348,7 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 			menu_add_item("Replay a story moment", "replay", false);
 		}
 		menu_add_item("Import a Manamon 1 save", "import", false);
+		menu_add_item("Online servers", "online", false);
 		menu_add_item("Options", "options", false);
 		menu_add_item("Learn Game Sounds", "lgs", false);
 		menu_add_item("Exit", "exit", false);
@@ -54418,6 +54419,10 @@ void play_game(bool p0 = false, string p1 = "V1.1")
 			allow_reset_game = true;
 			load(save_data);
 			break;
+		}
+		if (v24 == "online")
+		{
+			m1_online_servers_menu();
 		}
 		if (v24 == "import")
 		{
@@ -56418,27 +56423,11 @@ void unknown_gift_menu()
 	change_music(v1, true, double(default_volume), true, true);
 }
 
+// OVERRIDDEN (src/overrides.as)
+// Unknown gifts come from a community server (the original fetched them from vgstorm.com).
 void download_gift()
 {
-	string v6;
-	unknown_gift@ v8;
-	string v9;
-	speak("Searching for gift.", false, true, true);
-	v6 = url_get("http://www.vgstorm.com/manamon/gifts/current.mgft");
-	wait_for_voice(false);
-	@v8 = unknown_gift();
-	v9 = v8.read_gift_from_memory(v6);
-	if (v9 != "nogift")
-	{
-		if (v9 == "")
-		{
-			v8.give();
-			return;
-		}
-		speak(v9, true, true, false);
-		return;
-	}
-	speak("There currently are no gifts available for download.", true, true, false);
+	m1_download_gift_from_server();
 }
 
 bool can_access_unknown_gifts()
@@ -57222,7 +57211,7 @@ void initialize_connections(wireless_manager@ p0)
 void connect_to(wireless_manager@ p0)
 {
 	string v1;
-	v1 = get_input("Please enter the IP address or hostname you want to connect to.", true, -1, false);
+	v1 = m1_use_server_room ? m1_choose_room() : get_input("Please enter the IP address or hostname you want to connect to.", true, -1, false);
 	if (v1 != "")
 	{
 		p0.connect_client(v1);

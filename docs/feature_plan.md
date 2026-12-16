@@ -58,9 +58,10 @@ Languages
 Manamon 1's own online play is peer-to-peer (Host room / Join room by IP, ENet). The server (server/)
 adds accounts and rooms and relays the game's own battle/trade messages, so no port forwarding.
 - [x] Server: accounts (argon2), roles, approval, rooms + relay, gifts, admin actions; tests pass
-- [ ] Client: server list (Add server), sign up / log in, Online menu
-- [ ] Client: relay adapter so the game's network code talks through the server
-- [ ] Client: unknown gifts from the server; admin menu in the game
+- [x] Client: server list (Add server), sign up / log in, File menu > Online servers (src/m1_online.as)
+- [x] Client: m1_network replaces the game's network; communication center offers server or direct IP
+- [x] Client: unknown gifts from the server; admin menu (approvals, accounts, roles, settings, gifts)
+- [ ] Two-player test of a full trade and battle through a server (needs two copies of the game)
 - [ ] Decentralised: anyone hosts; in-game server list with Add server (name, host, port)
 - [ ] Roles: owner, admin, user; self sign-up with optional manual approval
 - [ ] Unknown gifts served by the server (original: vgstorm.com/manamon/gifts/current.mgft)
