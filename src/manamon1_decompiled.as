@@ -57415,14 +57415,17 @@ void learn_game_sounds()
 			v15 = string_trim_left(v15, 2);
 		}
 		v17 = pool.play_stationary(v15 + ".wav", v16, true);
+		timer m1_lgs_started;
 		while (true)
 		{
+			waiting(true, true);
 			if (interact_keys())
 			{
 				pool.destroy_sound(v17);
 				v17 = pool.play_stationary(v15 + ".wav", v16, true);
+				m1_lgs_started.restart();
 			}
-			if (pool.sound_is_playing(v17))
+			if (pool.sound_is_playing(v17) || m1_lgs_started.elapsed < 250)
 			{
 				if (backup_keys())
 				{
